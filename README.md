@@ -153,7 +153,8 @@ py -3.12 -m uv run python -m app.evaluate --answers --systems plain agentic   # 
 `--systems plain agentic paperqa2` compares this project's one-shot and agentic modes with PaperQA2 on the same
 questions and metrics; see [eval/README.md](eval/README.md).
 
-Baseline, run on 2026-10-25 over 380 chunks (all parsed from LaTeX), hybrid with `intfloat/multilingual-e5-small`:
+Baseline, run on 2026-12-03 over 380 chunks (all parsed from LaTeX), hybrid with `intfloat/multilingual-e5-small`,
+`+rerank` with `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` over the top 30:
 
 | Retriever | Level | R@1 | R@3 | R@5 | R@8 | MRR |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -163,6 +164,15 @@ Baseline, run on 2026-10-25 over 380 chunks (all parsed from LaTeX), hybrid with
 | hybrid | paper | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 | hybrid | section | 0.66 | 0.94 | 0.97 | 1.00 | 0.79 |
 | hybrid | all gold papers (7 cross) | 0.00 | 0.71 | 0.86 | 0.86 | n/a |
+| bm25+rerank | paper | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| bm25+rerank | section | 0.81 | 0.94 | 1.00 | 1.00 | 0.88 |
+| bm25+rerank | all gold papers (7 cross) | 0.00 | 0.86 | 0.86 | 0.86 | n/a |
+| hybrid+rerank | paper | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| hybrid+rerank | section | 0.81 | 0.97 | 1.00 | 1.00 | 0.89 |
+| hybrid+rerank | all gold papers (7 cross) | 0.00 | 0.86 | 0.86 | 0.86 | n/a |
+
+Reranking puts the right section first for 26 of the 32 questions, against 21 for hybrid alone. It is still off by
+default (`RERANK=off`); its effect on answers and on response time has not been measured.
 
 The question labels are a draft: nobody who knows the papers has reviewed them yet. Answer-level numbers (citation
 precision and recall, quote found, claims supported) need an API key and come from the `--answers` run; they are not
@@ -197,7 +207,7 @@ Tiers follow the project plan.
   - [x] LaTeX-source parsing (done in Tier 1)
   - [x] Claim check: each cited passage is graded against the sentence that cites it
   - [x] Agentic multi-step retrieval: the model searches again and refines its query (built; not yet measured)
-  - [x] Reranking (built, off by default; the retrieval eval scores it as `+rerank` rows once the model can load)
+  - [x] Reranking (built, off by default; section recall@1 rises from 0.66 to 0.81 in the retrieval eval)
   - [x] Compare against plain RAG and PaperQA2 on the same papers and questions (harness built; not yet run)
 - **Tier 3: reader integration.**
   - [x] A citation opens the PDF at its page with the passage highlighted (built in, with PyMuPDF)
