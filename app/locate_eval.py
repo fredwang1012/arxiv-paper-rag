@@ -1,9 +1,10 @@
 """Measure jump-to-passage on the downloaded papers: how often a passage's page and highlight are found in its PDF.
 
-    python -m app.locate_eval [--json out.json]
+    python -m app.locate_eval [--quotes answers.json] [--json out.json]
 
 No LLM and no model. Every chunk is looked up twice: as a "passage" (its whole text, which is what a citation falls
 back to when its quote is not found) and as a "sentence" (one sentence from its middle, standing in for a quote).
+--quotes also looks up the quotes a model chose: every quoted citation in a report written by app.evaluate --answers.
 """
 import argparse
 import json
@@ -14,7 +15,7 @@ from pathlib import Path
 
 import pymupdf
 
-from app import pdflocate
+from app import arxiv, pdflocate
 from app.chunks import _SENTENCE_END, chunk_sections
 from app.config import settings
 from app.corpus import _paper_folders
@@ -73,20 +74,44 @@ def measure(folder: Path) -> list[dict]:
     return rows
 
 
-def summarize(rows: list[dict]) -> dict[str, dict[str, int]]:
-    out = {}
-    for lookup in LOOKUPS:
-        mine = [r for r in rows if r["lookup"] == lookup]
-        out[lookup] = {"lookups": len(mine), "page_found": sum(r["page"] is not None for r in mine),
-                       "page_confirmed": sum(r["confirmed"] for r in mine),
-                       "highlight_found": sum(r["highlight"] for r in mine)}
-        if lookup == "sentence":  # a passage is never matched whole: it is longer than any window
-            out[lookup]["whole_quote"] = sum(r["whole_quote"] for r in mine)
+def measure_quotes(answers: dict) -> list[dict]:
+    """One row per quoted citation in an --answers report: the model's quote looked up, alone, in its paper's PDF.
+
+    Citations without a quote (PaperQA2 does not quote) and papers without a PDF are left out.
+    """
+    rows = []
+    for system, result in answers.items():
+        for question in result.get("questions", []):
+            for citation in question.get("citations", []):
+                quote, pdf = citation.get("quote"), arxiv.paper_dir(str(citation.get("paper_id"))) / "paper.pdf"
+                if not quote or not pdf.is_file():
+                    continue
+                loc = pdflocate.locate(pdf, quote, "")
+                with pymupdf.open(pdf) as doc:
+                    rows.append({"system": system, "question": question.get("id"), "paper": citation["paper_id"],
+                                 "lookup": "quote", "quote": quote, "page": loc.page if loc else None,
+                                 "confirmed": bool(loc) and loc.page in confirmed_pages(pdflocate.page_texts(pdf),
+                                                                                        quote),
+                                 "highlight": bool(loc) and reads_back(doc[loc.page - 1], loc),
+                                 "whole_quote": bool(loc) and loc.needles == [pdflocate._norm(quote)]})
+    return rows
+
+
+def _counts(rows: list[dict], whole: bool) -> dict[str, int]:
+    out = {"lookups": len(rows), "page_found": sum(r["page"] is not None for r in rows),
+           "page_confirmed": sum(r["confirmed"] for r in rows), "highlight_found": sum(r["highlight"] for r in rows)}
+    if whole:  # a passage is never matched whole: it is longer than any window
+        out["whole_quote"] = sum(r["whole_quote"] for r in rows)
     return out
 
 
-def table(summaries: dict[str, dict]) -> str:
-    lines = ["| Paper | Lookup | Lookups | Page found | Page confirmed | Highlight found | Whole quote |",
+def summarize(rows: list[dict]) -> dict[str, dict[str, int]]:
+    return {lookup: _counts([r for r in rows if r["lookup"] == lookup], whole=lookup == "sentence")
+            for lookup in LOOKUPS}
+
+
+def table(summaries: dict[str, dict], first: str = "Paper") -> str:
+    lines = [f"| {first} | Lookup | Lookups | Page found | Page confirmed | Highlight found | Whole quote |",
              "| --- | --- | --- | --- | --- | --- | --- |"]
     for name, summary in summaries.items():
         for lookup, s in summary.items():
@@ -97,6 +122,8 @@ def table(summaries: dict[str, dict]) -> str:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.locate_eval", description=__doc__.splitlines()[0])
+    parser.add_argument("--quotes", type=Path, metavar="ANSWERS_JSON",
+                        help="also look up the model's quotes in this report from app.evaluate --answers")
     parser.add_argument("--json", type=Path, help="write the counts and one row per lookup here")
     args = parser.parse_args(argv)
 
@@ -125,9 +152,28 @@ def main(argv: list[str] | None = None) -> int:
             ids = [r["chunk"] for r in rows if r["lookup"] == lookup and missed(r)]
             if ids:
                 print(f"{lookup}: {label} for {', '.join(ids)}")
+    quotes: dict[str, dict] = {}
+    quote_rows: list[dict] = []
+    if args.quotes:
+        quote_rows = measure_quotes(json.loads(args.quotes.read_text(encoding="utf-8")).get("answers", {}))
+        for system in dict.fromkeys(r["system"] for r in quote_rows):
+            quotes[system] = _counts([r for r in quote_rows if r["system"] == system], whole=True)
+        print()
+        print(f"Model quotes in {args.quotes.name}, each looked up alone in its paper:")
+        print()
+        print(table({system: {"quote": counts} for system, counts in quotes.items()}, first="System"))
+        print()
+        for system in quotes:
+            for label, missed in (("no page", lambda r: r["page"] is None),
+                                  ("no highlight", lambda r: r["page"] is not None and not r["highlight"])):
+                ids = sorted({r["question"] for r in quote_rows if r["system"] == system and missed(r)})
+                if ids:
+                    print(f"{system}: {label} for {', '.join(ids)}")
     if args.json:
         report = {"date": datetime.now().astimezone().isoformat(timespec="seconds"), "papers": papers, "all": total,
                   "lookups": rows}
+        if args.quotes:
+            report |= {"quotes": quotes, "quote_lookups": quote_rows}
         args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(json.dumps(report, indent=1) + "\n", encoding="utf-8")
         print(f"\nPer-lookup detail: {args.json}")
