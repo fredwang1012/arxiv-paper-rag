@@ -103,11 +103,16 @@ The PDF endpoint spends no API credit, so it has its own limit, on by default: `
 per visitor address.
 
 ```bash
-docker build -t arxiv-paper-rag .                                   # BM25 only, small image
-docker build -t arxiv-paper-rag --build-arg EXTRAS="--extra embed" .   # hybrid search (adds PyTorch)
+docker build -t arxiv-paper-rag .                                   # BM25 only: about 400 MB
+docker build -t arxiv-paper-rag --build-arg EXTRAS="--extra embed" .   # hybrid search: about 7 GB (see below)
 docker run -p 8000:8000 -e ANTHROPIC_API_KEY=... -e ALLOWED_HOSTS=rag.example.org \
   -e ASK_LIMIT_PER_HOUR=10 -e ASK_LIMIT_PER_DAY=200 arxiv-paper-rag
 ```
+
+Both builds are checked in CI (the `docker` workflow) whenever the `Dockerfile`, the lock file or the reading list
+changes: the image is built, the server must refuse to start without a spend guard, and the running container must
+serve every paper on the list. The hybrid image is large because the Linux PyTorch wheels bring the CUDA libraries
+with them, which a CPU host never uses; it also took 11 minutes to build against 1.5 for the BM25 one.
 
 Any host that runs a container works (Fly.io, Render, Railway, Cloud Run); put HTTPS in front, and set
 `FORWARDED_ALLOW_IPS` to the proxy's address so the limits count visitors rather than the proxy. The limits are kept
