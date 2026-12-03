@@ -10,6 +10,7 @@ recall, keyword hits and the claim check are computed exactly as for the other s
 """
 import asyncio
 import csv
+import os
 import re
 import shutil
 from pathlib import Path
@@ -71,6 +72,12 @@ def to_answer(session, corpus: Corpus) -> Answer:
     return Answer(text, citations, passages, sorted(marked - cited), sorted(cited - marked))
 
 
+def export_key(environ=os.environ) -> None:
+    """Put a key from .env into the environment, where LiteLLM looks for it; a key already there is kept."""
+    if settings.anthropic_api_key is not None:
+        environ.setdefault("ANTHROPIC_API_KEY", settings.anthropic_api_key.get_secret_value())
+
+
 def _llm_config(name: str) -> dict:
     # no temperature: current Claude models reject sampling parameters, and PaperQA2's default config sends one
     return {"name": name, "model_list": [{"model_name": name, "litellm_params": {"model": name}}]}
@@ -105,6 +112,7 @@ class PaperQA2:
         except ImportError as e:
             raise RuntimeError(f"paper-qa is not installed; run with `uv run --with {PIN} ...`") from e
         self.corpus, self._query = corpus, agent_query
+        export_key()
         root = root or settings.data_dir / "paperqa2"
         papers = stage(corpus, root)
         llm = f"anthropic/{settings.llm_model}"

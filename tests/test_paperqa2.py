@@ -3,9 +3,11 @@ import csv
 from types import SimpleNamespace
 
 import pytest
+from pydantic import SecretStr
 
 from app import answer as answer_mod
 from app import arxiv, paperqa2
+from app.config import settings
 from app.llm import LLMError
 from tests.test_agent import two_papers
 from tests.test_answer import FakeLLM
@@ -80,6 +82,21 @@ def test_stage_copies_pdfs_and_writes_a_manifest(tmp_path):
 def test_llm_config_sends_no_sampling_parameters():
     cfg = paperqa2._llm_config("anthropic/claude-opus-5-5")
     assert cfg["model_list"][0]["litellm_params"] == {"model": "anthropic/claude-opus-5-5"}
+
+
+def test_key_from_the_env_file_is_exported_for_litellm(monkeypatch):
+    # LiteLLM reads the key from the environment; a key in .env is only in the settings
+    monkeypatch.setattr(settings, "anthropic_api_key", SecretStr("test-key-not-real"))
+    env: dict[str, str] = {}
+    paperqa2.export_key(env)
+    assert env == {"ANTHROPIC_API_KEY": "test-key-not-real"}
+    env = {"ANTHROPIC_API_KEY": "from-the-shell"}
+    paperqa2.export_key(env)
+    assert env == {"ANTHROPIC_API_KEY": "from-the-shell"}  # a key already in the environment wins
+    monkeypatch.setattr(settings, "anthropic_api_key", None)
+    env = {}
+    paperqa2.export_key(env)
+    assert env == {}
 
 
 def test_missing_package_and_failures_are_clear(monkeypatch):
