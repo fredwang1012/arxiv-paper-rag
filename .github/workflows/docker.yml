@@ -1,0 +1,80 @@
+name: docker
+
+# Builds the image and checks that the container serves the reading list. The build downloads the papers from arXiv,
+# so it runs only when something the image depends on changes, or by hand.
+on:
+  pull_request:
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - pyproject.toml
+      - uv.lock
+      - .python-version
+      - readinglist.toml
+      - .github/workflows/docker.yml
+  push:
+    branches: [main]
+    paths:
+      - Dockerfile
+      - .dockerignore
+      - pyproject.toml
+      - uv.lock
+      - .python-version
+      - readinglist.toml
+      - .github/workflows/docker.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 1  # one build at a time, so arXiv sees one polite client
+      matrix:
+        include:
+          - search: bm25
+            extras: ""
+          - search: hybrid
+            extras: "--extra embed"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image (${{ matrix.search }} search)
+        run: docker build -t arxiv-paper-rag --build-arg EXTRAS="${{ matrix.extras }}" .
+      - name: Report the image size
+        run: |
+          size=$(docker image inspect arxiv-paper-rag --format '{{.Size}}')
+          echo "${{ matrix.search }} image: $((size / 1000000)) MB" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The server refuses to start without a spend guard
+        run: |
+          if docker run --rm arxiv-paper-rag; then
+            echo "The server started with no API_TOKEN and no limits."
+            exit 1
+          fi
+      - name: Start the container
+        # the token is a throwaway for this job: no model is called and nothing outside the runner can reach the port
+        run: docker run -d --name app -p 8000:8000 -e API_TOKEN=ci-only -e ALLOWED_HOSTS=localhost arxiv-paper-rag
+      - name: The reading list is served
+        run: |
+          for attempt in $(seq 1 60); do
+            if curl -fsS -o papers.json http://localhost:8000/api/papers; then break; fi
+            sleep 2
+          done
+          python3 .github/check_papers.py papers.json readinglist.toml
+      - name: The page, a PDF and a passage location are served, and questions need the token
+        run: |
+          curl -fsS -o /dev/null http://localhost:8000/
+          paper=$(python3 -c "import json; print(json.load(open('papers.json'))[0]['id'])")
+          curl -fsS -o paper.pdf "http://localhost:8000/api/papers/$paper/pdf"
+          head -c 4 paper.pdf | grep -q '%PDF'
+          curl -fsS -o location.json "http://localhost:8000/api/papers/$paper/locate?chunk=$paper%23c0"
+          python3 -c "import json; d = json.load(open('location.json')); assert d['page'] and d['rects'], d; print('first chunk is on page', d['page'])"
+          status=$(curl -s -o /dev/null -w '%{http_code}' -X POST -H 'Content-Type: application/json' -d '{"question": "x"}' http://localhost:8000/api/ask)
+          echo "POST /api/ask without a token: HTTP $status"
+          test "$status" = 401
+      - name: Container log
+        if: always()
+        run: docker logs app || true
