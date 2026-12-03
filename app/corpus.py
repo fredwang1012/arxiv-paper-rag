@@ -95,6 +95,11 @@ def build(data_dir: Path | None = None) -> Corpus:
     index_dir = data_dir / "index"
 
     cached = _load_cached(index_dir, manifest)
+    if not cached and embedder is None:
+        # no embedder this time (EMBED=off, or the extra is missing): read the chunks of an embedded cache and leave
+        # the cache as it is, so the next run with the embedder does not embed every chunk again
+        embedded = _load_cached(index_dir, {**manifest, "embed": "e5"})
+        cached = (embedded[0], None) if embedded else None
     if cached:
         chunks, embeddings = cached
     else:
