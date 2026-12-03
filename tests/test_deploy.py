@@ -113,6 +113,27 @@ def test_pdf_is_served_plain_while_the_renderer_is_busy(client, monkeypatch):
     assert r.status_code == 200 and r.content == pdf.read_bytes()
 
 
+def test_locate_requests_count_against_the_pdf_limit(client, monkeypatch):
+    write_pdf(arxiv.paper_dir("1111.0001") / "paper.pdf", PAGES)
+    monkeypatch.setattr(settings, "pdf_limit_per_hour", 2)
+    urls = ["/api/papers/1111.0001/locate", "/api/papers/1111.0001/pdf", "/api/papers/1111.0001/locate"]
+    assert [client.get(u, params={"quote": "hum quietly in the dark"}).status_code for u in urls] == [200, 200, 429]
+
+
+def test_locate_asks_to_retry_while_the_renderer_is_busy(client, monkeypatch):
+    write_pdf(arxiv.paper_dir("1111.0001") / "paper.pdf", PAGES)
+    monkeypatch.setattr(main, "RENDER_WAIT_S", 0.01)
+    for _ in range(main.RENDER_SLOTS):  # every slot taken by another request
+        assert main._render.acquire(timeout=1)
+    try:
+        r = client.get("/api/papers/1111.0001/locate", params={"quote": "hum quietly in the dark"})
+    finally:
+        for _ in range(main.RENDER_SLOTS):
+            main._render.release()
+    assert r.status_code == 503 and r.headers["retry-after"] == "1"
+    assert client.get("/api/papers/1111.0001/locate", params={"quote": "hum quietly in the dark"}).json()["page"] == 1
+
+
 def test_pdf_responses_may_be_cached_by_the_browser_only(client):
     write_pdf(arxiv.paper_dir("1111.0001") / "paper.pdf", PAGES)
     for params in ({}, {"quote": "hum quietly in the dark"}):

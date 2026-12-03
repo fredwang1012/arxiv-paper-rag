@@ -1,0 +1,5945 @@
+{
+ "date": "2026-12-03T15:14:39-05:00",
+ "papers": {
+  "1511.06279": {
+   "passage": {
+    "lookups": 55,
+    "page_found": 55,
+    "page_confirmed": 54,
+    "highlight_found": 55
+   },
+   "sentence": {
+    "lookups": 53,
+    "page_found": 53,
+    "page_confirmed": 53,
+    "highlight_found": 53,
+    "whole_quote": 35
+   }
+  },
+  "1710.01813": {
+   "passage": {
+    "lookups": 57,
+    "page_found": 57,
+    "page_confirmed": 57,
+    "highlight_found": 57
+   },
+   "sentence": {
+    "lookups": 54,
+    "page_found": 54,
+    "page_confirmed": 54,
+    "highlight_found": 54,
+    "whole_quote": 30
+   }
+  },
+  "1803.01840": {
+   "passage": {
+    "lookups": 66,
+    "page_found": 66,
+    "page_confirmed": 66,
+    "highlight_found": 66
+   },
+   "sentence": {
+    "lookups": 65,
+    "page_found": 65,
+    "page_confirmed": 65,
+    "highlight_found": 65,
+    "whole_quote": 37
+   }
+  },
+  "2003.06085": {
+   "passage": {
+    "lookups": 63,
+    "page_found": 63,
+    "page_confirmed": 63,
+    "highlight_found": 63
+   },
+   "sentence": {
+    "lookups": 56,
+    "page_found": 56,
+    "page_confirmed": 56,
+    "highlight_found": 56,
+    "whole_quote": 33
+   }
+  },
+  "2206.11795": {
+   "passage": {
+    "lookups": 139,
+    "page_found": 139,
+    "page_confirmed": 139,
+    "highlight_found": 139
+   },
+   "sentence": {
+    "lookups": 123,
+    "page_found": 123,
+    "page_confirmed": 123,
+    "highlight_found": 123,
+    "whole_quote": 76
+   }
+  }
+ },
+ "all": {
+  "passage": {
+   "lookups": 380,
+   "page_found": 380,
+   "page_confirmed": 379,
+   "highlight_found": 380
+  },
+  "sentence": {
+   "lookups": 351,
+   "page_found": 351,
+   "page_confirmed": 351,
+   "highlight_found": 351,
+   "whole_quote": 211
+  }
+ },
+ "lookups": [
+  {
+   "chunk": "1511.06279#c0",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c0",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c1",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c1",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c2",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c2",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c3",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c3",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c4",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c4",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c5",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c5",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c6",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c6",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c7",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c7",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c8",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": false,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c8",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c9",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c9",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c10",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c10",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c11",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c11",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c12",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c12",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c13",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c13",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c14",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c14",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c15",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c15",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c16",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c16",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c17",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c17",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c18",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c18",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c19",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c19",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c20",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c20",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c21",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c22",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c23",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c23",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c24",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c24",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c25",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c25",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c26",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c26",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c27",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c27",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c28",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c28",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c29",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c29",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c30",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c30",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c31",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c31",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c32",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c32",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c33",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c33",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c34",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c34",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c35",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c35",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c36",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c36",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c37",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c37",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c38",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c38",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c39",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c39",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c40",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c40",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c41",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c41",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c42",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c42",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c43",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c43",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c44",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c44",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c45",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c45",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c46",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c46",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c47",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c47",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c48",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c48",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c49",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c49",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c50",
+   "lookup": "passage",
+   "page": 12,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c50",
+   "lookup": "sentence",
+   "page": 12,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c51",
+   "lookup": "passage",
+   "page": 12,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c51",
+   "lookup": "sentence",
+   "page": 12,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1511.06279#c52",
+   "lookup": "passage",
+   "page": 13,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c52",
+   "lookup": "sentence",
+   "page": 13,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c53",
+   "lookup": "passage",
+   "page": 13,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c53",
+   "lookup": "sentence",
+   "page": 13,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c54",
+   "lookup": "passage",
+   "page": 13,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1511.06279#c54",
+   "lookup": "sentence",
+   "page": 13,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c0",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c0",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c1",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c1",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c2",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c2",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c3",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c3",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c4",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c4",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c5",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c5",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c6",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c7",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c7",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c8",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c8",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c9",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c9",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c10",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c10",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c11",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c11",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c12",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c12",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c13",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c13",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c14",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c14",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c15",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c15",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c16",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c16",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c17",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c17",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c18",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c18",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c19",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c19",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c20",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c20",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c21",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c21",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c22",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c22",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c23",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c23",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c24",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c25",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c25",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c26",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c27",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c27",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c28",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c28",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c29",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c29",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c30",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c30",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c31",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c31",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c32",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c32",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c33",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c33",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c34",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c34",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c35",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c35",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c36",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c36",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c37",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c37",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c38",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c38",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c39",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c39",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c40",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c40",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c41",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c41",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c42",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c42",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c43",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c43",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c44",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c44",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c45",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c45",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c46",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c46",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c47",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c47",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c48",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c48",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c49",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c49",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c50",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c50",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c51",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c51",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c52",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c52",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c53",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c53",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c54",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c54",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1710.01813#c55",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c55",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c56",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1710.01813#c56",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c0",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c0",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c1",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c1",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c2",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c2",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c3",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c3",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c4",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c4",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c5",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c5",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c6",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c6",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c7",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c7",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c8",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c8",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c9",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c9",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c10",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c10",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c11",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c11",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c12",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c12",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c13",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c13",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c14",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c14",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c15",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c15",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c16",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c16",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c17",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c17",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c18",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c18",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c19",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c19",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c20",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c20",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c21",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c21",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c22",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c22",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c23",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c23",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c24",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c24",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c25",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c25",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c26",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c26",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c27",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c27",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c28",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c28",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c29",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c29",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c30",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c30",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c31",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c31",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c32",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c32",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c33",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c33",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c34",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c34",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c35",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c35",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c36",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c36",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c37",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c37",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c38",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c38",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c39",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c39",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c40",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c40",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c41",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c41",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c42",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c42",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c43",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c43",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c44",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c44",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c45",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c45",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c46",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c46",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c47",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c47",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c48",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c48",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c49",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c49",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c50",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c50",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c51",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c51",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c52",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c52",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c53",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c53",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c54",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c54",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c55",
+   "lookup": "passage",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c55",
+   "lookup": "sentence",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c56",
+   "lookup": "passage",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c56",
+   "lookup": "sentence",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c57",
+   "lookup": "passage",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c57",
+   "lookup": "sentence",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c58",
+   "lookup": "passage",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c58",
+   "lookup": "sentence",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c59",
+   "lookup": "passage",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c59",
+   "lookup": "sentence",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c60",
+   "lookup": "passage",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c60",
+   "lookup": "sentence",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c61",
+   "lookup": "passage",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c61",
+   "lookup": "sentence",
+   "page": 11,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "1803.01840#c62",
+   "lookup": "passage",
+   "page": 12,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c62",
+   "lookup": "sentence",
+   "page": 12,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c63",
+   "lookup": "passage",
+   "page": 12,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c63",
+   "lookup": "sentence",
+   "page": 12,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c64",
+   "lookup": "passage",
+   "page": 12,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c65",
+   "lookup": "passage",
+   "page": 12,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "1803.01840#c65",
+   "lookup": "sentence",
+   "page": 12,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c0",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c0",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c1",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c1",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c2",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c2",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c3",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c3",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c4",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c4",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c5",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c5",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c6",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c6",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c7",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c7",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c8",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c8",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c9",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c10",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c10",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c11",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c11",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c12",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c12",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c13",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c13",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c14",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c14",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c15",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c15",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c16",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c16",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c17",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c17",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c18",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c18",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c19",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c20",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c21",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c22",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c22",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c23",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c23",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c24",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c24",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c25",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c25",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c26",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c26",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c27",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c27",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c28",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c28",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c29",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c29",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c30",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c30",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c31",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c31",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c32",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c32",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c33",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c33",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c34",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c34",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c35",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c35",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c36",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c36",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c37",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c37",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c38",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c38",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c39",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c39",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c40",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c40",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c41",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c42",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c42",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c43",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c44",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c44",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c45",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c45",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c46",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c46",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c47",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c47",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c48",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c48",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c49",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c49",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c50",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c50",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c51",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c51",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c52",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c52",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c53",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c54",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c54",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c55",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c55",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c56",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c56",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2003.06085#c57",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c57",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c58",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c58",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c59",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c59",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c60",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c60",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c61",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c61",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c62",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2003.06085#c62",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c0",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c0",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c1",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c1",
+   "lookup": "sentence",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c2",
+   "lookup": "passage",
+   "page": 1,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c2",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c3",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c3",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c4",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c4",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c5",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c5",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c6",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c6",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c7",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c8",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c8",
+   "lookup": "sentence",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c9",
+   "lookup": "passage",
+   "page": 2,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c9",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c10",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c11",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c11",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c12",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c12",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c13",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c13",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c14",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c14",
+   "lookup": "sentence",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c15",
+   "lookup": "passage",
+   "page": 3,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c16",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c16",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c17",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c17",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c18",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c18",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c19",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c20",
+   "lookup": "passage",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c20",
+   "lookup": "sentence",
+   "page": 4,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c21",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c21",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c22",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c23",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c23",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c24",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c24",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c25",
+   "lookup": "passage",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c25",
+   "lookup": "sentence",
+   "page": 5,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c26",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c27",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c28",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c28",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c29",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c29",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c30",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c30",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c31",
+   "lookup": "passage",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c31",
+   "lookup": "sentence",
+   "page": 6,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c32",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c32",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c33",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c33",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c34",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c34",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c35",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c35",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c36",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c36",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c37",
+   "lookup": "passage",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c37",
+   "lookup": "sentence",
+   "page": 7,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c38",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c38",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c39",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c39",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c40",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c40",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c41",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c41",
+   "lookup": "sentence",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c42",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c42",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c43",
+   "lookup": "passage",
+   "page": 8,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c43",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c44",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c44",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c45",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c45",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c46",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c46",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c47",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c47",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c48",
+   "lookup": "passage",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c48",
+   "lookup": "sentence",
+   "page": 9,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c49",
+   "lookup": "passage",
+   "page": 10,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c49",
+   "lookup": "sentence",
+   "page": 10,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c50",
+   "lookup": "passage",
+   "page": 10,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c50",
+   "lookup": "sentence",
+   "page": 10,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c51",
+   "lookup": "passage",
+   "page": 15,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c52",
+   "lookup": "passage",
+   "page": 16,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c52",
+   "lookup": "sentence",
+   "page": 16,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c53",
+   "lookup": "passage",
+   "page": 16,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c53",
+   "lookup": "sentence",
+   "page": 16,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c54",
+   "lookup": "passage",
+   "page": 17,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c54",
+   "lookup": "sentence",
+   "page": 17,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c55",
+   "lookup": "passage",
+   "page": 17,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c55",
+   "lookup": "sentence",
+   "page": 17,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c56",
+   "lookup": "passage",
+   "page": 17,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c57",
+   "lookup": "passage",
+   "page": 17,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c57",
+   "lookup": "sentence",
+   "page": 17,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c58",
+   "lookup": "passage",
+   "page": 17,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c59",
+   "lookup": "passage",
+   "page": 17,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c59",
+   "lookup": "sentence",
+   "page": 17,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c60",
+   "lookup": "passage",
+   "page": 18,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c60",
+   "lookup": "sentence",
+   "page": 18,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c61",
+   "lookup": "passage",
+   "page": 18,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c61",
+   "lookup": "sentence",
+   "page": 18,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c62",
+   "lookup": "passage",
+   "page": 18,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c62",
+   "lookup": "sentence",
+   "page": 18,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c63",
+   "lookup": "passage",
+   "page": 18,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c63",
+   "lookup": "sentence",
+   "page": 18,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c64",
+   "lookup": "passage",
+   "page": 18,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c64",
+   "lookup": "sentence",
+   "page": 18,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c65",
+   "lookup": "passage",
+   "page": 19,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c65",
+   "lookup": "sentence",
+   "page": 19,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c66",
+   "lookup": "passage",
+   "page": 19,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c66",
+   "lookup": "sentence",
+   "page": 19,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c67",
+   "lookup": "passage",
+   "page": 19,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c67",
+   "lookup": "sentence",
+   "page": 20,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c68",
+   "lookup": "passage",
+   "page": 20,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c68",
+   "lookup": "sentence",
+   "page": 20,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c69",
+   "lookup": "passage",
+   "page": 20,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c69",
+   "lookup": "sentence",
+   "page": 20,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c70",
+   "lookup": "passage",
+   "page": 20,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c70",
+   "lookup": "sentence",
+   "page": 20,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c71",
+   "lookup": "passage",
+   "page": 20,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c72",
+   "lookup": "passage",
+   "page": 20,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c72",
+   "lookup": "sentence",
+   "page": 20,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c73",
+   "lookup": "passage",
+   "page": 20,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c73",
+   "lookup": "sentence",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c74",
+   "lookup": "passage",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c74",
+   "lookup": "sentence",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c75",
+   "lookup": "passage",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c75",
+   "lookup": "sentence",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c76",
+   "lookup": "passage",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c76",
+   "lookup": "sentence",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c77",
+   "lookup": "passage",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c77",
+   "lookup": "sentence",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c78",
+   "lookup": "passage",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c78",
+   "lookup": "sentence",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c79",
+   "lookup": "passage",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c79",
+   "lookup": "sentence",
+   "page": 22,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c80",
+   "lookup": "passage",
+   "page": 21,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c80",
+   "lookup": "sentence",
+   "page": 22,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c81",
+   "lookup": "passage",
+   "page": 22,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c81",
+   "lookup": "sentence",
+   "page": 23,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c82",
+   "lookup": "passage",
+   "page": 23,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c82",
+   "lookup": "sentence",
+   "page": 23,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c83",
+   "lookup": "passage",
+   "page": 22,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c83",
+   "lookup": "sentence",
+   "page": 22,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c84",
+   "lookup": "passage",
+   "page": 23,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c84",
+   "lookup": "sentence",
+   "page": 23,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c85",
+   "lookup": "passage",
+   "page": 23,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c85",
+   "lookup": "sentence",
+   "page": 23,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c86",
+   "lookup": "passage",
+   "page": 23,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c86",
+   "lookup": "sentence",
+   "page": 23,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c87",
+   "lookup": "passage",
+   "page": 23,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c87",
+   "lookup": "sentence",
+   "page": 24,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c88",
+   "lookup": "passage",
+   "page": 24,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c88",
+   "lookup": "sentence",
+   "page": 24,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c89",
+   "lookup": "passage",
+   "page": 24,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c89",
+   "lookup": "sentence",
+   "page": 24,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c90",
+   "lookup": "passage",
+   "page": 24,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c90",
+   "lookup": "sentence",
+   "page": 24,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c91",
+   "lookup": "passage",
+   "page": 24,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c91",
+   "lookup": "sentence",
+   "page": 24,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c92",
+   "lookup": "passage",
+   "page": 24,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c92",
+   "lookup": "sentence",
+   "page": 24,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c93",
+   "lookup": "passage",
+   "page": 25,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c93",
+   "lookup": "sentence",
+   "page": 25,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c94",
+   "lookup": "passage",
+   "page": 25,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c94",
+   "lookup": "sentence",
+   "page": 25,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c95",
+   "lookup": "passage",
+   "page": 25,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c95",
+   "lookup": "sentence",
+   "page": 25,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c96",
+   "lookup": "passage",
+   "page": 25,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c96",
+   "lookup": "sentence",
+   "page": 25,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c97",
+   "lookup": "passage",
+   "page": 25,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c98",
+   "lookup": "passage",
+   "page": 25,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c98",
+   "lookup": "sentence",
+   "page": 25,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c99",
+   "lookup": "passage",
+   "page": 26,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c99",
+   "lookup": "sentence",
+   "page": 26,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c100",
+   "lookup": "passage",
+   "page": 26,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c100",
+   "lookup": "sentence",
+   "page": 26,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c101",
+   "lookup": "passage",
+   "page": 26,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c101",
+   "lookup": "sentence",
+   "page": 26,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c102",
+   "lookup": "passage",
+   "page": 26,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c102",
+   "lookup": "sentence",
+   "page": 26,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c103",
+   "lookup": "passage",
+   "page": 26,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c103",
+   "lookup": "sentence",
+   "page": 27,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c104",
+   "lookup": "passage",
+   "page": 27,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c104",
+   "lookup": "sentence",
+   "page": 27,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c105",
+   "lookup": "passage",
+   "page": 27,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c105",
+   "lookup": "sentence",
+   "page": 27,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c106",
+   "lookup": "passage",
+   "page": 27,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c106",
+   "lookup": "sentence",
+   "page": 27,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c107",
+   "lookup": "passage",
+   "page": 27,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c107",
+   "lookup": "sentence",
+   "page": 28,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c108",
+   "lookup": "passage",
+   "page": 28,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c109",
+   "lookup": "passage",
+   "page": 27,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c110",
+   "lookup": "passage",
+   "page": 27,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c111",
+   "lookup": "passage",
+   "page": 27,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c112",
+   "lookup": "passage",
+   "page": 28,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c112",
+   "lookup": "sentence",
+   "page": 28,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c113",
+   "lookup": "passage",
+   "page": 28,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c113",
+   "lookup": "sentence",
+   "page": 28,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c114",
+   "lookup": "passage",
+   "page": 28,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c114",
+   "lookup": "sentence",
+   "page": 28,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c115",
+   "lookup": "passage",
+   "page": 28,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c115",
+   "lookup": "sentence",
+   "page": 28,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c116",
+   "lookup": "passage",
+   "page": 29,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c116",
+   "lookup": "sentence",
+   "page": 29,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c117",
+   "lookup": "passage",
+   "page": 29,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c117",
+   "lookup": "sentence",
+   "page": 29,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c118",
+   "lookup": "passage",
+   "page": 29,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c118",
+   "lookup": "sentence",
+   "page": 29,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c119",
+   "lookup": "passage",
+   "page": 29,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c119",
+   "lookup": "sentence",
+   "page": 29,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c120",
+   "lookup": "passage",
+   "page": 29,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c120",
+   "lookup": "sentence",
+   "page": 30,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c121",
+   "lookup": "passage",
+   "page": 30,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c121",
+   "lookup": "sentence",
+   "page": 30,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c122",
+   "lookup": "passage",
+   "page": 30,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c122",
+   "lookup": "sentence",
+   "page": 30,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c123",
+   "lookup": "passage",
+   "page": 31,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c123",
+   "lookup": "sentence",
+   "page": 31,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c124",
+   "lookup": "passage",
+   "page": 30,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c124",
+   "lookup": "sentence",
+   "page": 30,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c125",
+   "lookup": "passage",
+   "page": 30,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c125",
+   "lookup": "sentence",
+   "page": 30,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c126",
+   "lookup": "passage",
+   "page": 31,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c126",
+   "lookup": "sentence",
+   "page": 31,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c127",
+   "lookup": "passage",
+   "page": 31,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c127",
+   "lookup": "sentence",
+   "page": 31,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c128",
+   "lookup": "passage",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c128",
+   "lookup": "sentence",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c129",
+   "lookup": "passage",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c129",
+   "lookup": "sentence",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c130",
+   "lookup": "passage",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c130",
+   "lookup": "sentence",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c131",
+   "lookup": "passage",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c131",
+   "lookup": "sentence",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c132",
+   "lookup": "passage",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c132",
+   "lookup": "sentence",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c133",
+   "lookup": "passage",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c133",
+   "lookup": "sentence",
+   "page": 32,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c134",
+   "lookup": "passage",
+   "page": 33,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c134",
+   "lookup": "sentence",
+   "page": 33,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c135",
+   "lookup": "passage",
+   "page": 33,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c135",
+   "lookup": "sentence",
+   "page": 33,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c136",
+   "lookup": "passage",
+   "page": 34,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c136",
+   "lookup": "sentence",
+   "page": 34,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c137",
+   "lookup": "passage",
+   "page": 34,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c137",
+   "lookup": "sentence",
+   "page": 34,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  },
+  {
+   "chunk": "2206.11795#c138",
+   "lookup": "passage",
+   "page": 34,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": false
+  },
+  {
+   "chunk": "2206.11795#c138",
+   "lookup": "sentence",
+   "page": 34,
+   "confirmed": true,
+   "highlight": true,
+   "whole_quote": true
+  }
+ ]
+}
