@@ -1,5 +1,5 @@
 {
-  "date": "2026-10-25T00:48:59-04:00",
+  "date": "2026-12-03T02:48:18-05:00",
   "questions_file": "eval/questions.jsonl",
   "n_questions": 32,
   "ks": [
@@ -3771,6 +3771,3772 @@
               "paper_id": "2206.11795",
               "section": "A Collecting Internet Data > A.1 Initial Unclean Dataset Curation",
               "score": 0.8068
+            }
+          ]
+        }
+      ]
+    },
+    "bm25+rerank": {
+      "summary": {
+        "paper": {
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "recall@8": 1.0,
+          "mrr": 1.0
+        },
+        "section": {
+          "recall@1": 0.8125,
+          "recall@3": 0.9375,
+          "recall@5": 1.0,
+          "recall@8": 1.0,
+          "mrr": 0.8802083333333334
+        },
+        "all_papers": {
+          "recall@1": 0.0,
+          "recall@3": 0.8571428571428571,
+          "recall@5": 0.8571428571428571,
+          "recall@8": 0.8571428571428571,
+          "questions": 7
+        }
+      },
+      "questions": [
+        {
+          "id": "npi-components",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c0",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": 10.8397
+            },
+            {
+              "chunk_id": "1710.01813#c21",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 10.2299
+            },
+            {
+              "chunk_id": "1710.01813#c23",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 7.2721
+            },
+            {
+              "chunk_id": "1710.01813#c20",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 4.8719
+            },
+            {
+              "chunk_id": "1511.06279#c2",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": 4.2964
+            },
+            {
+              "chunk_id": "1511.06279#c3",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": 4.1057
+            },
+            {
+              "chunk_id": "1511.06279#c14",
+              "paper_id": "1511.06279",
+              "section": "3 Model",
+              "score": 3.6431
+            },
+            {
+              "chunk_id": "1710.01813#c22",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 3.2618
+            }
+          ]
+        },
+        {
+          "id": "npi-core-stop",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c13",
+              "paper_id": "1511.06279",
+              "section": "3 Model",
+              "score": 7.9695
+            },
+            {
+              "chunk_id": "1710.01813#c20",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 4.5924
+            },
+            {
+              "chunk_id": "1710.01813#c8",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": 1.6786
+            },
+            {
+              "chunk_id": "1511.06279#c3",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": 1.3349
+            },
+            {
+              "chunk_id": "1511.06279#c45",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.3 Learning new programs with a fixed core",
+              "score": 1.1958
+            },
+            {
+              "chunk_id": "1710.01813#c22",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 0.9715
+            },
+            {
+              "chunk_id": "1710.01813#c21",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 0.5673
+            },
+            {
+              "chunk_id": "1710.01813#c23",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": -1.0502
+            }
+          ]
+        },
+        {
+          "id": "npi-training",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 4,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c4",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": 8.1784
+            },
+            {
+              "chunk_id": "1511.06279#c1",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": 6.5691
+            },
+            {
+              "chunk_id": "1511.06279#c54",
+              "paper_id": "1511.06279",
+              "section": "6 Appendix > 6.3 Additional experiment on addition generalization",
+              "score": 3.0283
+            },
+            {
+              "chunk_id": "1511.06279#c28",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": 2.0515
+            },
+            {
+              "chunk_id": "1511.06279#c43",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": 1.5299
+            },
+            {
+              "chunk_id": "1710.01813#c14",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": 1.2198
+            },
+            {
+              "chunk_id": "1710.01813#c32",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 0.6369
+            },
+            {
+              "chunk_id": "1511.06279#c27",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": 0.4009
+            }
+          ]
+        },
+        {
+          "id": "npi-sort-length",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c40",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": 5.8934
+            },
+            {
+              "chunk_id": "1511.06279#c39",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": 3.4833
+            },
+            {
+              "chunk_id": "1511.06279#c41",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": 1.536
+            },
+            {
+              "chunk_id": "1511.06279#c51",
+              "paper_id": "1511.06279",
+              "section": "6 Appendix > 6.2 Generated execution trace of BUBBLESORT",
+              "score": 0.8463
+            },
+            {
+              "chunk_id": "1511.06279#c42",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": -0.0525
+            },
+            {
+              "chunk_id": "1511.06279#c6",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": -0.6062
+            },
+            {
+              "chunk_id": "1511.06279#c54",
+              "paper_id": "1511.06279",
+              "section": "6 Appendix > 6.3 Additional experiment on addition generalization",
+              "score": -0.9121
+            },
+            {
+              "chunk_id": "1511.06279#c47",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.4 Solving multiple tasks with a single network",
+              "score": -1.4316
+            }
+          ]
+        },
+        {
+          "id": "npi-act",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c23",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.1 Inference",
+              "score": 3.2687
+            },
+            {
+              "chunk_id": "1511.06279#c13",
+              "paper_id": "1511.06279",
+              "section": "3 Model",
+              "score": 1.9881
+            },
+            {
+              "chunk_id": "1511.06279#c14",
+              "paper_id": "1511.06279",
+              "section": "3 Model",
+              "score": 1.9525
+            },
+            {
+              "chunk_id": "1511.06279#c18",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.1 Inference",
+              "score": 0.8046
+            },
+            {
+              "chunk_id": "1511.06279#c0",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": 0.5277
+            },
+            {
+              "chunk_id": "1511.06279#c4",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": -0.1209
+            },
+            {
+              "chunk_id": "1511.06279#c39",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": -0.1554
+            },
+            {
+              "chunk_id": "1511.06279#c22",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.1 Inference",
+              "score": -0.5054
+            }
+          ]
+        },
+        {
+          "id": "ntp-components",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c23",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 10.7419
+            },
+            {
+              "chunk_id": "1710.01813#c24",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 8.5797
+            },
+            {
+              "chunk_id": "1710.01813#c21",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 7.9751
+            },
+            {
+              "chunk_id": "1710.01813#c5",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 4.7062
+            },
+            {
+              "chunk_id": "1710.01813#c26",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 4.3197
+            },
+            {
+              "chunk_id": "1710.01813#c14",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": 4.1538
+            },
+            {
+              "chunk_id": "1710.01813#c2",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 3.9217
+            },
+            {
+              "chunk_id": "1710.01813#c54",
+              "paper_id": "1710.01813",
+              "section": "9 Discussion & Future Work",
+              "score": 3.9039
+            }
+          ]
+        },
+        {
+          "id": "ntp-scoping",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c47",
+              "paper_id": "1710.01813",
+              "section": "7 Experiment 2: Block Stacking",
+              "score": 2.6792
+            },
+            {
+              "chunk_id": "1710.01813#c39",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 0.3855
+            },
+            {
+              "chunk_id": "1710.01813#c0",
+              "paper_id": "1710.01813",
+              "section": "Abstract",
+              "score": -2.7385
+            },
+            {
+              "chunk_id": "1710.01813#c28",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": -2.8339
+            },
+            {
+              "chunk_id": "1710.01813#c31",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": -3.9846
+            },
+            {
+              "chunk_id": "1710.01813#c4",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": -4.081
+            },
+            {
+              "chunk_id": "1710.01813#c40",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": -4.3103
+            },
+            {
+              "chunk_id": "1710.01813#c17",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation",
+              "score": -4.448
+            }
+          ]
+        },
+        {
+          "id": "ntp-apis",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c25",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 8.0011
+            },
+            {
+              "chunk_id": "1710.01813#c0",
+              "paper_id": "1710.01813",
+              "section": "Abstract",
+              "score": 5.7638
+            },
+            {
+              "chunk_id": "1710.01813#c8",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": 4.4468
+            },
+            {
+              "chunk_id": "1710.01813#c54",
+              "paper_id": "1710.01813",
+              "section": "9 Discussion & Future Work",
+              "score": 1.6287
+            },
+            {
+              "chunk_id": "1710.01813#c4",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 1.3018
+            },
+            {
+              "chunk_id": "1710.01813#c5",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 0.6242
+            },
+            {
+              "chunk_id": "1710.01813#c38",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": -0.5099
+            },
+            {
+              "chunk_id": "1710.01813#c3",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": -1.3402
+            }
+          ]
+        },
+        {
+          "id": "ntp-generalization",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c6",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 10.8116
+            },
+            {
+              "chunk_id": "1710.01813#c37",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 10.7035
+            },
+            {
+              "chunk_id": "1710.01813#c34",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 10.6441
+            },
+            {
+              "chunk_id": "1710.01813#c52",
+              "paper_id": "1710.01813",
+              "section": "8 Experiment 3: Table Clean-up",
+              "score": 7.5259
+            },
+            {
+              "chunk_id": "1710.01813#c54",
+              "paper_id": "1710.01813",
+              "section": "9 Discussion & Future Work",
+              "score": 7.4659
+            },
+            {
+              "chunk_id": "1710.01813#c40",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 7.423
+            },
+            {
+              "chunk_id": "1710.01813#c7",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 7.0087
+            },
+            {
+              "chunk_id": "1710.01813#c46",
+              "paper_id": "1710.01813",
+              "section": "7 Experiment 2: Block Stacking",
+              "score": 6.6465
+            }
+          ]
+        },
+        {
+          "id": "ntp-sorting-tasks",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c41",
+              "paper_id": "1710.01813",
+              "section": "6 Experiment 1: Object Sorting",
+              "score": 9.0124
+            },
+            {
+              "chunk_id": "1710.01813#c42",
+              "paper_id": "1710.01813",
+              "section": "6 Experiment 1: Object Sorting",
+              "score": 4.4182
+            },
+            {
+              "chunk_id": "1710.01813#c39",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 3.8434
+            },
+            {
+              "chunk_id": "1710.01813#c2",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 3.4379
+            },
+            {
+              "chunk_id": "1710.01813#c47",
+              "paper_id": "1710.01813",
+              "section": "7 Experiment 2: Block Stacking",
+              "score": 3.3438
+            },
+            {
+              "chunk_id": "1710.01813#c36",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 3.0866
+            },
+            {
+              "chunk_id": "1710.01813#c49",
+              "paper_id": "1710.01813",
+              "section": "7 Experiment 2: Block Stacking > 7.2 NTP with Visual State",
+              "score": 2.8227
+            },
+            {
+              "chunk_id": "1710.01813#c37",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 2.5141
+            }
+          ]
+        },
+        {
+          "id": "taco-sketch",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c53",
+              "paper_id": "1803.01840",
+              "section": "7 Conclusion",
+              "score": 8.8005
+            },
+            {
+              "chunk_id": "1803.01840#c19",
+              "paper_id": "1803.01840",
+              "section": "3 Preliminaries > 3.3 Sequence Alignment",
+              "score": 7.2993
+            },
+            {
+              "chunk_id": "1803.01840#c38",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.1 Nav-World Domain",
+              "score": 7.1379
+            },
+            {
+              "chunk_id": "1803.01840#c10",
+              "paper_id": "1803.01840",
+              "section": "2 Related Work",
+              "score": 6.9109
+            },
+            {
+              "chunk_id": "1803.01840#c15",
+              "paper_id": "1803.01840",
+              "section": "3 Preliminaries > 3.2 Modular Learning from Demonstration",
+              "score": 6.575
+            },
+            {
+              "chunk_id": "1803.01840#c37",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.1 Nav-World Domain",
+              "score": 6.2108
+            },
+            {
+              "chunk_id": "1803.01840#c51",
+              "paper_id": "1803.01840",
+              "section": "6 Discussion",
+              "score": 6.0924
+            },
+            {
+              "chunk_id": "1803.01840#c41",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.2 Craft Domain",
+              "score": 6.0838
+            }
+          ]
+        },
+        {
+          "id": "taco-alignment",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c23",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.1 Naively Adapted CTC",
+              "score": 9.9804
+            },
+            {
+              "chunk_id": "1803.01840#c11",
+              "paper_id": "1803.01840",
+              "section": "2 Related Work",
+              "score": 5.517
+            },
+            {
+              "chunk_id": "1803.01840#c42",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.2 Craft Domain",
+              "score": 3.7125
+            },
+            {
+              "chunk_id": "1803.01840#c40",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.1 Nav-World Domain",
+              "score": 3.5012
+            },
+            {
+              "chunk_id": "1803.01840#c22",
+              "paper_id": "1803.01840",
+              "section": "4 Methods",
+              "score": 2.6723
+            },
+            {
+              "chunk_id": "1803.01840#c16",
+              "paper_id": "1803.01840",
+              "section": "3 Preliminaries > 3.2 Modular Learning from Demonstration",
+              "score": 2.6452
+            },
+            {
+              "chunk_id": "1803.01840#c26",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.2 Temporal Alignment for Control (TACO)",
+              "score": 2.4784
+            },
+            {
+              "chunk_id": "1803.01840#c28",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.2 Temporal Alignment for Control (TACO)",
+              "score": 2.201
+            }
+          ]
+        },
+        {
+          "id": "taco-stop",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 2,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c50",
+              "paper_id": "1803.01840",
+              "section": "6 Discussion",
+              "score": 5.22
+            },
+            {
+              "chunk_id": "1803.01840#c30",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.2 Temporal Alignment for Control (TACO)",
+              "score": 2.5357
+            },
+            {
+              "chunk_id": "1803.01840#c15",
+              "paper_id": "1803.01840",
+              "section": "3 Preliminaries > 3.2 Modular Learning from Demonstration",
+              "score": 2.2145
+            },
+            {
+              "chunk_id": "1803.01840#c5",
+              "paper_id": "1803.01840",
+              "section": "1 Introduction",
+              "score": 1.3384
+            },
+            {
+              "chunk_id": "1803.01840#c58",
+              "paper_id": "1803.01840",
+              "section": "B Detailed Results",
+              "score": 1.3263
+            },
+            {
+              "chunk_id": "1803.01840#c64",
+              "paper_id": "1803.01840",
+              "section": "C CTC Probabilistic Sub-Policy Training",
+              "score": 1.2383
+            },
+            {
+              "chunk_id": "1803.01840#c32",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.2 Temporal Alignment for Control (TACO)",
+              "score": 1.1752
+            },
+            {
+              "chunk_id": "1803.01840#c46",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": 1.0936
+            }
+          ]
+        },
+        {
+          "id": "taco-dropout",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c32",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.2 Temporal Alignment for Control (TACO)",
+              "score": 3.6328
+            },
+            {
+              "chunk_id": "1803.01840#c56",
+              "paper_id": "1803.01840",
+              "section": "A Technical Details > A.1 Implementation Details and Architecture",
+              "score": 3.0417
+            },
+            {
+              "chunk_id": "1803.01840#c55",
+              "paper_id": "1803.01840",
+              "section": "A Technical Details > A.1 Implementation Details and Architecture",
+              "score": 1.3927
+            },
+            {
+              "chunk_id": "1803.01840#c10",
+              "paper_id": "1803.01840",
+              "section": "2 Related Work",
+              "score": 0.8363
+            },
+            {
+              "chunk_id": "1803.01840#c42",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.2 Craft Domain",
+              "score": 0.7564
+            },
+            {
+              "chunk_id": "1803.01840#c45",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": 0.4164
+            },
+            {
+              "chunk_id": "1803.01840#c14",
+              "paper_id": "1803.01840",
+              "section": "3 Preliminaries > 3.1 Behavioural Cloning",
+              "score": -0.1332
+            },
+            {
+              "chunk_id": "1803.01840#c6",
+              "paper_id": "1803.01840",
+              "section": "1 Introduction",
+              "score": -0.3948
+            }
+          ]
+        },
+        {
+          "id": "taco-dial",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 2,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c46",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": 5.7205
+            },
+            {
+              "chunk_id": "1803.01840#c44",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain",
+              "score": 4.1249
+            },
+            {
+              "chunk_id": "1803.01840#c47",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": 3.3768
+            },
+            {
+              "chunk_id": "1803.01840#c48",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.2 Image Space Dial Domain",
+              "score": 3.3457
+            },
+            {
+              "chunk_id": "1803.01840#c45",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": 3.1737
+            },
+            {
+              "chunk_id": "1803.01840#c49",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.2 Image Space Dial Domain",
+              "score": 2.7582
+            },
+            {
+              "chunk_id": "1803.01840#c6",
+              "paper_id": "1803.01840",
+              "section": "1 Introduction",
+              "score": 2.7457
+            },
+            {
+              "chunk_id": "1803.01840#c53",
+              "paper_id": "1803.01840",
+              "section": "7 Conclusion",
+              "score": 2.6852
+            }
+          ]
+        },
+        {
+          "id": "gti-stages",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c1",
+              "paper_id": "2003.06085",
+              "section": "Abstract",
+              "score": 9.962
+            },
+            {
+              "chunk_id": "2003.06085#c7",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": 9.3172
+            },
+            {
+              "chunk_id": "2003.06085#c22",
+              "paper_id": "2003.06085",
+              "section": "4 Method",
+              "score": 6.0329
+            },
+            {
+              "chunk_id": "2003.06085#c24",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 1: Multimodal Imitation Learning to Generate Novel Behaviors",
+              "score": 3.8251
+            },
+            {
+              "chunk_id": "2003.06085#c33",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 2: Goal-Directed Imitation of Novel Behaviors",
+              "score": 3.1649
+            },
+            {
+              "chunk_id": "2003.06085#c36",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 2: Goal-Directed Imitation of Novel Behaviors",
+              "score": 2.669
+            },
+            {
+              "chunk_id": "2003.06085#c32",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 1: Multimodal Imitation Learning to Generate Novel Behaviors",
+              "score": 2.2942
+            },
+            {
+              "chunk_id": "2003.06085#c60",
+              "paper_id": "2003.06085",
+              "section": "6 Conclusion",
+              "score": 0.746
+            }
+          ]
+        },
+        {
+          "id": "gti-intersection",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c17",
+              "paper_id": "2003.06085",
+              "section": "3 Problem Formulation",
+              "score": 5.882
+            },
+            {
+              "chunk_id": "2003.06085#c4",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": 5.5467
+            },
+            {
+              "chunk_id": "2003.06085#c1",
+              "paper_id": "2003.06085",
+              "section": "Abstract",
+              "score": 5.1323
+            },
+            {
+              "chunk_id": "2003.06085#c60",
+              "paper_id": "2003.06085",
+              "section": "6 Conclusion",
+              "score": 3.9297
+            },
+            {
+              "chunk_id": "2003.06085#c7",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": 3.5939
+            },
+            {
+              "chunk_id": "2003.06085#c61",
+              "paper_id": "2003.06085",
+              "section": "6 Conclusion",
+              "score": 2.8533
+            },
+            {
+              "chunk_id": "2003.06085#c37",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments",
+              "score": 1.9236
+            },
+            {
+              "chunk_id": "2003.06085#c51",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": 0.4824
+            }
+          ]
+        },
+        {
+          "id": "gti-gmm-prior",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c27",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 1: Multimodal Imitation Learning to Generate Novel Behaviors",
+              "score": 6.9277
+            },
+            {
+              "chunk_id": "2003.06085#c8",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": 1.7239
+            },
+            {
+              "chunk_id": "2003.06085#c5",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": 0.6085
+            },
+            {
+              "chunk_id": "2003.06085#c45",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.1 Simulation Experiments > Evaluation of Simulation Experiments",
+              "score": -0.733
+            },
+            {
+              "chunk_id": "2003.06085#c28",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 1: Multimodal Imitation Learning to Generate Novel Behaviors",
+              "score": -1.39
+            },
+            {
+              "chunk_id": "2003.06085#c29",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 1: Multimodal Imitation Learning to Generate Novel Behaviors",
+              "score": -1.9437
+            },
+            {
+              "chunk_id": "2003.06085#c35",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 2: Goal-Directed Imitation of Novel Behaviors",
+              "score": -2.1035
+            },
+            {
+              "chunk_id": "2003.06085#c48",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": -3.4751
+            }
+          ]
+        },
+        {
+          "id": "gti-pandakitchen",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c36",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 2: Goal-Directed Imitation of Novel Behaviors",
+              "score": 4.8135
+            },
+            {
+              "chunk_id": "2003.06085#c49",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": 2.7388
+            },
+            {
+              "chunk_id": "2003.06085#c51",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": 2.4152
+            },
+            {
+              "chunk_id": "2003.06085#c44",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.1 Simulation Experiments > Evaluation of Simulation Experiments",
+              "score": 0.3889
+            },
+            {
+              "chunk_id": "2003.06085#c53",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": -0.1245
+            },
+            {
+              "chunk_id": "2003.06085#c1",
+              "paper_id": "2003.06085",
+              "section": "Abstract",
+              "score": -0.478
+            },
+            {
+              "chunk_id": "2003.06085#c17",
+              "paper_id": "2003.06085",
+              "section": "3 Problem Formulation",
+              "score": -1.2286
+            },
+            {
+              "chunk_id": "2003.06085#c45",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.1 Simulation Experiments > Evaluation of Simulation Experiments",
+              "score": -1.5212
+            }
+          ]
+        },
+        {
+          "id": "gti-baselines",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c37",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments",
+              "score": 7.9426
+            },
+            {
+              "chunk_id": "2003.06085#c60",
+              "paper_id": "2003.06085",
+              "section": "6 Conclusion",
+              "score": 0.2477
+            },
+            {
+              "chunk_id": "2003.06085#c1",
+              "paper_id": "2003.06085",
+              "section": "Abstract",
+              "score": 0.2052
+            },
+            {
+              "chunk_id": "2003.06085#c7",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": -0.0255
+            },
+            {
+              "chunk_id": "2003.06085#c4",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": -0.7246
+            },
+            {
+              "chunk_id": "2003.06085#c61",
+              "paper_id": "2003.06085",
+              "section": "6 Conclusion",
+              "score": -2.2161
+            },
+            {
+              "chunk_id": "1803.01840#c46",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": -3.2865
+            },
+            {
+              "chunk_id": "2003.06085#c5",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": -3.5036
+            }
+          ]
+        },
+        {
+          "id": "vpt-idm",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 3,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c90",
+              "paper_id": "2206.11795",
+              "section": "D Inverse Dynamics Model Training Details > D.3 Generating Pseudo Labels with the IDM",
+              "score": 10.7664
+            },
+            {
+              "chunk_id": "2206.11795#c5",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 10.7306
+            },
+            {
+              "chunk_id": "2206.11795#c16",
+              "paper_id": "2206.11795",
+              "section": "3 Methods",
+              "score": 10.6654
+            },
+            {
+              "chunk_id": "2206.11795#c20",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.1 Performance of the Inverse Dynamics Model",
+              "score": 6.4032
+            },
+            {
+              "chunk_id": "2206.11795#c45",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.6 Effect of Inverse Dynamics Model Quality on Behavioral Cloning",
+              "score": 6.3816
+            },
+            {
+              "chunk_id": "2206.11795#c13",
+              "paper_id": "2206.11795",
+              "section": "2 Preliminaries and Related Work",
+              "score": 6.3785
+            },
+            {
+              "chunk_id": "2206.11795#c46",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.6 Effect of Inverse Dynamics Model Quality on Behavioral Cloning",
+              "score": 6.2556
+            },
+            {
+              "chunk_id": "2206.11795#c21",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.1 Performance of the Inverse Dynamics Model",
+              "score": 5.5826
+            }
+          ]
+        },
+        {
+          "id": "vpt-kl-loss",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c109",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 10.5469
+            },
+            {
+              "chunk_id": "2206.11795#c36",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 9.9737
+            },
+            {
+              "chunk_id": "2206.11795#c111",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 9.1536
+            },
+            {
+              "chunk_id": "2206.11795#c110",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 8.7843
+            },
+            {
+              "chunk_id": "2206.11795#c40",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 8.2162
+            },
+            {
+              "chunk_id": "2206.11795#c108",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 6.44
+            },
+            {
+              "chunk_id": "2206.11795#c38",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 6.1789
+            },
+            {
+              "chunk_id": "2206.11795#c106",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 6.0566
+            }
+          ]
+        },
+        {
+          "id": "vpt-diamond",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c35",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 7.8806
+            },
+            {
+              "chunk_id": "2206.11795#c38",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 6.3706
+            },
+            {
+              "chunk_id": "2206.11795#c9",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 5.1917
+            },
+            {
+              "chunk_id": "2206.11795#c40",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 5.1006
+            },
+            {
+              "chunk_id": "2206.11795#c114",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 4.5979
+            },
+            {
+              "chunk_id": "2206.11795#c34",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 4.5606
+            },
+            {
+              "chunk_id": "2206.11795#c117",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 4.128
+            },
+            {
+              "chunk_id": "2206.11795#c39",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 3.8386
+            }
+          ]
+        },
+        {
+          "id": "vpt-null-action",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c92",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.2 Null Action Filtering",
+              "score": 8.8705
+            },
+            {
+              "chunk_id": "2206.11795#c93",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.2 Null Action Filtering",
+              "score": 5.6509
+            },
+            {
+              "chunk_id": "2206.11795#c94",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.3 Joint Hierarchical Action Space",
+              "score": 2.9114
+            },
+            {
+              "chunk_id": "2206.11795#c95",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.3 Joint Hierarchical Action Space",
+              "score": 2.8308
+            },
+            {
+              "chunk_id": "2206.11795#c100",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.3 Joint Hierarchical Action Space",
+              "score": 2.713
+            },
+            {
+              "chunk_id": "2206.11795#c111",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": -0.8045
+            },
+            {
+              "chunk_id": "2206.11795#c60",
+              "paper_id": "2206.11795",
+              "section": "A Collecting Internet Data > A.2 Training a Model to Filter out Unclean Video Segments > A.2.1 Label Collection",
+              "score": -0.805
+            },
+            {
+              "chunk_id": "2206.11795#c108",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": -1.044
+            }
+          ]
+        },
+        {
+          "id": "vpt-interface",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c8",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 8.7096
+            },
+            {
+              "chunk_id": "2206.11795#c9",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 2.6908
+            },
+            {
+              "chunk_id": "2206.11795#c7",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 2.6463
+            },
+            {
+              "chunk_id": "2206.11795#c25",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.2 VPT Foundation Model Training and Zero-Shot Performance",
+              "score": 2.6304
+            },
+            {
+              "chunk_id": "2206.11795#c75",
+              "paper_id": "2206.11795",
+              "section": "C Minecraft environment details",
+              "score": 2.3882
+            },
+            {
+              "chunk_id": "2206.11795#c65",
+              "paper_id": "2206.11795",
+              "section": "B Contractor Data > B.1 Recording Contractor Play",
+              "score": 1.947
+            },
+            {
+              "chunk_id": "2206.11795#c66",
+              "paper_id": "2206.11795",
+              "section": "B Contractor Data > B.1 Recording Contractor Play",
+              "score": 1.7792
+            },
+            {
+              "chunk_id": "2206.11795#c26",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.2 VPT Foundation Model Training and Zero-Shot Performance",
+              "score": 1.3335
+            }
+          ]
+        },
+        {
+          "id": "x-ntp-vs-npi-core",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 2,
+          "all_papers_rank": 3,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c24",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 6.735
+            },
+            {
+              "chunk_id": "1710.01813#c20",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 6.3402
+            },
+            {
+              "chunk_id": "1511.06279#c13",
+              "paper_id": "1511.06279",
+              "section": "3 Model",
+              "score": 4.9361
+            },
+            {
+              "chunk_id": "1511.06279#c48",
+              "paper_id": "1511.06279",
+              "section": "5 Conclusion",
+              "score": 1.8487
+            },
+            {
+              "chunk_id": "1511.06279#c0",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": 1.4797
+            },
+            {
+              "chunk_id": "1511.06279#c40",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": 1.0201
+            },
+            {
+              "chunk_id": "1511.06279#c23",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.1 Inference",
+              "score": 0.6589
+            },
+            {
+              "chunk_id": "1511.06279#c14",
+              "paper_id": "1511.06279",
+              "section": "3 Model",
+              "score": 0.4875
+            }
+          ]
+        },
+        {
+          "id": "x-supervision",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 3,
+          "all_papers_rank": 3,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c1",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": 2.6172
+            },
+            {
+              "chunk_id": "1710.01813#c31",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 2.4983
+            },
+            {
+              "chunk_id": "1803.01840#c10",
+              "paper_id": "1803.01840",
+              "section": "2 Related Work",
+              "score": 1.1834
+            },
+            {
+              "chunk_id": "1803.01840#c41",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.2 Craft Domain",
+              "score": 1.1175
+            },
+            {
+              "chunk_id": "1803.01840#c52",
+              "paper_id": "1803.01840",
+              "section": "6 Discussion",
+              "score": -0.1641
+            },
+            {
+              "chunk_id": "1710.01813#c32",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": -0.2579
+            },
+            {
+              "chunk_id": "1511.06279#c24",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": -0.9158
+            },
+            {
+              "chunk_id": "1710.01813#c14",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": -0.9697
+            }
+          ]
+        },
+        {
+          "id": "x-behavioral-cloning",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 4,
+          "gold_papers_found": 2,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c102",
+              "paper_id": "2206.11795",
+              "section": "F Behavioral Cloning Fine-Tuning",
+              "score": 0.9857
+            },
+            {
+              "chunk_id": "2206.11795#c5",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 0.6227
+            },
+            {
+              "chunk_id": "2206.11795#c6",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 0.4093
+            },
+            {
+              "chunk_id": "2206.11795#c32",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.3 Fine-Tuning with Behavioral Cloning",
+              "score": -0.3062
+            },
+            {
+              "chunk_id": "2206.11795#c45",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.6 Effect of Inverse Dynamics Model Quality on Behavioral Cloning",
+              "score": -0.3578
+            },
+            {
+              "chunk_id": "1803.01840#c23",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.1 Naively Adapted CTC",
+              "score": -0.6848
+            },
+            {
+              "chunk_id": "2206.11795#c91",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.1 Foundation Model Architecture",
+              "score": -0.9371
+            },
+            {
+              "chunk_id": "2206.11795#c98",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.3 Joint Hierarchical Action Space",
+              "score": -0.9382
+            }
+          ]
+        },
+        {
+          "id": "x-curriculum",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 2,
+          "all_papers_rank": 2,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c27",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": 0.4656
+            },
+            {
+              "chunk_id": "1710.01813#c32",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": -0.5623
+            },
+            {
+              "chunk_id": "1511.06279#c28",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": -3.5871
+            },
+            {
+              "chunk_id": "1511.06279#c4",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": -3.68
+            },
+            {
+              "chunk_id": "1511.06279#c26",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": -4.1445
+            },
+            {
+              "chunk_id": "1511.06279#c2",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": -4.2147
+            },
+            {
+              "chunk_id": "1511.06279#c1",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": -5.0531
+            },
+            {
+              "chunk_id": "1710.01813#c21",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": -5.2164
+            }
+          ]
+        },
+        {
+          "id": "x-decomposition",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 3,
+          "gold_papers_found": 2,
+          "all_papers_rank": 3,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c3",
+              "paper_id": "1803.01840",
+              "section": "1 Introduction",
+              "score": 3.0636
+            },
+            {
+              "chunk_id": "1803.01840#c10",
+              "paper_id": "1803.01840",
+              "section": "2 Related Work",
+              "score": 3.0488
+            },
+            {
+              "chunk_id": "1710.01813#c4",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 2.6634
+            },
+            {
+              "chunk_id": "1710.01813#c15",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": 2.4532
+            },
+            {
+              "chunk_id": "1803.01840#c50",
+              "paper_id": "1803.01840",
+              "section": "6 Discussion",
+              "score": 2.3045
+            },
+            {
+              "chunk_id": "1710.01813#c0",
+              "paper_id": "1710.01813",
+              "section": "Abstract",
+              "score": 2.2584
+            },
+            {
+              "chunk_id": "1803.01840#c0",
+              "paper_id": "1803.01840",
+              "section": "Abstract",
+              "score": 2.1118
+            },
+            {
+              "chunk_id": "1710.01813#c34",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 1.7776
+            }
+          ]
+        },
+        {
+          "id": "x-real-robots",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 2,
+          "all_papers_rank": 2,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c46",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": 2.144
+            },
+            {
+              "chunk_id": "1710.01813#c36",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 1.773
+            },
+            {
+              "chunk_id": "2003.06085#c48",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": 0.2241
+            },
+            {
+              "chunk_id": "1710.01813#c53",
+              "paper_id": "1710.01813",
+              "section": "8 Experiment 3: Table Clean-up",
+              "score": -0.155
+            },
+            {
+              "chunk_id": "2003.06085#c59",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments > Evaluation of Real Robot Experiments",
+              "score": -1.4253
+            },
+            {
+              "chunk_id": "1710.01813#c35",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": -1.8549
+            },
+            {
+              "chunk_id": "2003.06085#c47",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": -2.0172
+            },
+            {
+              "chunk_id": "2003.06085#c53",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": -2.058
+            }
+          ]
+        },
+        {
+          "id": "x-forgetting",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 2,
+          "all_papers_rank": 2,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c44",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.3 Learning new programs with a fixed core",
+              "score": -1.3545
+            },
+            {
+              "chunk_id": "2206.11795#c109",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": -3.3104
+            },
+            {
+              "chunk_id": "2206.11795#c111",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": -4.1434
+            },
+            {
+              "chunk_id": "2206.11795#c36",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": -4.6137
+            },
+            {
+              "chunk_id": "2206.11795#c35",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": -5.3306
+            },
+            {
+              "chunk_id": "2206.11795#c41",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": -5.9341
+            },
+            {
+              "chunk_id": "2206.11795#c129",
+              "paper_id": "2206.11795",
+              "section": "I Text Conditioning",
+              "score": -7.8692
+            },
+            {
+              "chunk_id": "1803.01840#c0",
+              "paper_id": "1803.01840",
+              "section": "Abstract",
+              "score": -8.3299
+            }
+          ]
+        }
+      ]
+    },
+    "hybrid+rerank": {
+      "summary": {
+        "paper": {
+          "recall@1": 1.0,
+          "recall@3": 1.0,
+          "recall@5": 1.0,
+          "recall@8": 1.0,
+          "mrr": 1.0
+        },
+        "section": {
+          "recall@1": 0.8125,
+          "recall@3": 0.96875,
+          "recall@5": 1.0,
+          "recall@8": 1.0,
+          "mrr": 0.8880208333333334
+        },
+        "all_papers": {
+          "recall@1": 0.0,
+          "recall@3": 0.8571428571428571,
+          "recall@5": 0.8571428571428571,
+          "recall@8": 0.8571428571428571,
+          "questions": 7
+        }
+      },
+      "questions": [
+        {
+          "id": "npi-components",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c0",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": 10.8397
+            },
+            {
+              "chunk_id": "1710.01813#c21",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 10.2299
+            },
+            {
+              "chunk_id": "1710.01813#c23",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 7.2721
+            },
+            {
+              "chunk_id": "1710.01813#c20",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 4.8719
+            },
+            {
+              "chunk_id": "1511.06279#c1",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": 4.8472
+            },
+            {
+              "chunk_id": "1511.06279#c50",
+              "paper_id": "1511.06279",
+              "section": "6 Appendix > 6.1 Listing of learned programs",
+              "score": 4.6901
+            },
+            {
+              "chunk_id": "1511.06279#c2",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": 4.2964
+            },
+            {
+              "chunk_id": "1511.06279#c3",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": 4.1057
+            }
+          ]
+        },
+        {
+          "id": "npi-core-stop",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c13",
+              "paper_id": "1511.06279",
+              "section": "3 Model",
+              "score": 7.9695
+            },
+            {
+              "chunk_id": "1710.01813#c20",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 4.5924
+            },
+            {
+              "chunk_id": "1710.01813#c8",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": 1.6786
+            },
+            {
+              "chunk_id": "1511.06279#c3",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": 1.3349
+            },
+            {
+              "chunk_id": "1511.06279#c45",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.3 Learning new programs with a fixed core",
+              "score": 1.1958
+            },
+            {
+              "chunk_id": "1710.01813#c22",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 0.9715
+            },
+            {
+              "chunk_id": "1710.01813#c21",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 0.5673
+            },
+            {
+              "chunk_id": "1710.01813#c23",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": -1.0502
+            }
+          ]
+        },
+        {
+          "id": "npi-training",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 4,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c4",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": 8.1784
+            },
+            {
+              "chunk_id": "1511.06279#c1",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": 6.5691
+            },
+            {
+              "chunk_id": "1511.06279#c54",
+              "paper_id": "1511.06279",
+              "section": "6 Appendix > 6.3 Additional experiment on addition generalization",
+              "score": 3.0283
+            },
+            {
+              "chunk_id": "1511.06279#c28",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": 2.0515
+            },
+            {
+              "chunk_id": "1511.06279#c43",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": 1.5299
+            },
+            {
+              "chunk_id": "1710.01813#c14",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": 1.2198
+            },
+            {
+              "chunk_id": "1710.01813#c32",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 0.6369
+            },
+            {
+              "chunk_id": "1511.06279#c27",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": 0.4009
+            }
+          ]
+        },
+        {
+          "id": "npi-sort-length",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c40",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": 5.8934
+            },
+            {
+              "chunk_id": "1511.06279#c39",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": 3.4833
+            },
+            {
+              "chunk_id": "1511.06279#c41",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": 1.536
+            },
+            {
+              "chunk_id": "1511.06279#c51",
+              "paper_id": "1511.06279",
+              "section": "6 Appendix > 6.2 Generated execution trace of BUBBLESORT",
+              "score": 0.8463
+            },
+            {
+              "chunk_id": "1511.06279#c42",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": -0.0525
+            },
+            {
+              "chunk_id": "1511.06279#c6",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": -0.6062
+            },
+            {
+              "chunk_id": "1511.06279#c54",
+              "paper_id": "1511.06279",
+              "section": "6 Appendix > 6.3 Additional experiment on addition generalization",
+              "score": -0.9121
+            },
+            {
+              "chunk_id": "1511.06279#c47",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.4 Solving multiple tasks with a single network",
+              "score": -1.4316
+            }
+          ]
+        },
+        {
+          "id": "npi-act",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c23",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.1 Inference",
+              "score": 3.2687
+            },
+            {
+              "chunk_id": "1511.06279#c13",
+              "paper_id": "1511.06279",
+              "section": "3 Model",
+              "score": 1.9881
+            },
+            {
+              "chunk_id": "1511.06279#c14",
+              "paper_id": "1511.06279",
+              "section": "3 Model",
+              "score": 1.9525
+            },
+            {
+              "chunk_id": "1511.06279#c18",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.1 Inference",
+              "score": 0.8046
+            },
+            {
+              "chunk_id": "1511.06279#c0",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": 0.5277
+            },
+            {
+              "chunk_id": "1511.06279#c4",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": -0.1209
+            },
+            {
+              "chunk_id": "1511.06279#c39",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": -0.1554
+            },
+            {
+              "chunk_id": "1511.06279#c22",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.1 Inference",
+              "score": -0.5054
+            }
+          ]
+        },
+        {
+          "id": "ntp-components",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c23",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 10.7419
+            },
+            {
+              "chunk_id": "1710.01813#c24",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 8.5797
+            },
+            {
+              "chunk_id": "1710.01813#c21",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 7.9751
+            },
+            {
+              "chunk_id": "1710.01813#c5",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 4.7062
+            },
+            {
+              "chunk_id": "1710.01813#c26",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 4.3197
+            },
+            {
+              "chunk_id": "1710.01813#c14",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": 4.1538
+            },
+            {
+              "chunk_id": "1710.01813#c2",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 3.9217
+            },
+            {
+              "chunk_id": "1710.01813#c54",
+              "paper_id": "1710.01813",
+              "section": "9 Discussion & Future Work",
+              "score": 3.9039
+            }
+          ]
+        },
+        {
+          "id": "ntp-scoping",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c47",
+              "paper_id": "1710.01813",
+              "section": "7 Experiment 2: Block Stacking",
+              "score": 2.6792
+            },
+            {
+              "chunk_id": "1710.01813#c39",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 0.3855
+            },
+            {
+              "chunk_id": "1710.01813#c54",
+              "paper_id": "1710.01813",
+              "section": "9 Discussion & Future Work",
+              "score": -2.6824
+            },
+            {
+              "chunk_id": "1710.01813#c0",
+              "paper_id": "1710.01813",
+              "section": "Abstract",
+              "score": -2.7385
+            },
+            {
+              "chunk_id": "1710.01813#c28",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": -2.8339
+            },
+            {
+              "chunk_id": "1710.01813#c15",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": -3.1524
+            },
+            {
+              "chunk_id": "1710.01813#c5",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": -3.5514
+            },
+            {
+              "chunk_id": "1710.01813#c31",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": -3.9846
+            }
+          ]
+        },
+        {
+          "id": "ntp-apis",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c25",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 8.0011
+            },
+            {
+              "chunk_id": "1710.01813#c0",
+              "paper_id": "1710.01813",
+              "section": "Abstract",
+              "score": 5.7638
+            },
+            {
+              "chunk_id": "1710.01813#c8",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": 4.4468
+            },
+            {
+              "chunk_id": "1710.01813#c54",
+              "paper_id": "1710.01813",
+              "section": "9 Discussion & Future Work",
+              "score": 1.6287
+            },
+            {
+              "chunk_id": "1710.01813#c4",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 1.3018
+            },
+            {
+              "chunk_id": "1710.01813#c5",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 0.6242
+            },
+            {
+              "chunk_id": "1710.01813#c38",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": -0.5099
+            },
+            {
+              "chunk_id": "1710.01813#c3",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": -1.3402
+            }
+          ]
+        },
+        {
+          "id": "ntp-generalization",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c6",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 10.8116
+            },
+            {
+              "chunk_id": "1710.01813#c37",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 10.7035
+            },
+            {
+              "chunk_id": "1710.01813#c34",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 10.6441
+            },
+            {
+              "chunk_id": "1710.01813#c52",
+              "paper_id": "1710.01813",
+              "section": "8 Experiment 3: Table Clean-up",
+              "score": 7.5259
+            },
+            {
+              "chunk_id": "1710.01813#c54",
+              "paper_id": "1710.01813",
+              "section": "9 Discussion & Future Work",
+              "score": 7.4659
+            },
+            {
+              "chunk_id": "1710.01813#c40",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 7.423
+            },
+            {
+              "chunk_id": "1710.01813#c7",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 7.0087
+            },
+            {
+              "chunk_id": "1710.01813#c46",
+              "paper_id": "1710.01813",
+              "section": "7 Experiment 2: Block Stacking",
+              "score": 6.6465
+            }
+          ]
+        },
+        {
+          "id": "ntp-sorting-tasks",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c41",
+              "paper_id": "1710.01813",
+              "section": "6 Experiment 1: Object Sorting",
+              "score": 9.0124
+            },
+            {
+              "chunk_id": "1710.01813#c42",
+              "paper_id": "1710.01813",
+              "section": "6 Experiment 1: Object Sorting",
+              "score": 4.4182
+            },
+            {
+              "chunk_id": "1710.01813#c39",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 3.8434
+            },
+            {
+              "chunk_id": "1710.01813#c2",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 3.4379
+            },
+            {
+              "chunk_id": "1710.01813#c47",
+              "paper_id": "1710.01813",
+              "section": "7 Experiment 2: Block Stacking",
+              "score": 3.3438
+            },
+            {
+              "chunk_id": "1710.01813#c36",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 3.0866
+            },
+            {
+              "chunk_id": "1710.01813#c49",
+              "paper_id": "1710.01813",
+              "section": "7 Experiment 2: Block Stacking > 7.2 NTP with Visual State",
+              "score": 2.8227
+            },
+            {
+              "chunk_id": "1710.01813#c37",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 2.5141
+            }
+          ]
+        },
+        {
+          "id": "taco-sketch",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c53",
+              "paper_id": "1803.01840",
+              "section": "7 Conclusion",
+              "score": 8.8005
+            },
+            {
+              "chunk_id": "1803.01840#c52",
+              "paper_id": "1803.01840",
+              "section": "6 Discussion",
+              "score": 7.628
+            },
+            {
+              "chunk_id": "1803.01840#c19",
+              "paper_id": "1803.01840",
+              "section": "3 Preliminaries > 3.3 Sequence Alignment",
+              "score": 7.2993
+            },
+            {
+              "chunk_id": "1803.01840#c38",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.1 Nav-World Domain",
+              "score": 7.1379
+            },
+            {
+              "chunk_id": "1803.01840#c10",
+              "paper_id": "1803.01840",
+              "section": "2 Related Work",
+              "score": 6.9109
+            },
+            {
+              "chunk_id": "1803.01840#c15",
+              "paper_id": "1803.01840",
+              "section": "3 Preliminaries > 3.2 Modular Learning from Demonstration",
+              "score": 6.575
+            },
+            {
+              "chunk_id": "1803.01840#c37",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.1 Nav-World Domain",
+              "score": 6.2108
+            },
+            {
+              "chunk_id": "1803.01840#c51",
+              "paper_id": "1803.01840",
+              "section": "6 Discussion",
+              "score": 6.0924
+            }
+          ]
+        },
+        {
+          "id": "taco-alignment",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c23",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.1 Naively Adapted CTC",
+              "score": 9.9804
+            },
+            {
+              "chunk_id": "1803.01840#c11",
+              "paper_id": "1803.01840",
+              "section": "2 Related Work",
+              "score": 5.517
+            },
+            {
+              "chunk_id": "1803.01840#c42",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.2 Craft Domain",
+              "score": 3.7125
+            },
+            {
+              "chunk_id": "1803.01840#c40",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.1 Nav-World Domain",
+              "score": 3.5012
+            },
+            {
+              "chunk_id": "1803.01840#c22",
+              "paper_id": "1803.01840",
+              "section": "4 Methods",
+              "score": 2.6723
+            },
+            {
+              "chunk_id": "1803.01840#c16",
+              "paper_id": "1803.01840",
+              "section": "3 Preliminaries > 3.2 Modular Learning from Demonstration",
+              "score": 2.6452
+            },
+            {
+              "chunk_id": "1803.01840#c26",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.2 Temporal Alignment for Control (TACO)",
+              "score": 2.4784
+            },
+            {
+              "chunk_id": "1803.01840#c28",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.2 Temporal Alignment for Control (TACO)",
+              "score": 2.201
+            }
+          ]
+        },
+        {
+          "id": "taco-stop",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 2,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c50",
+              "paper_id": "1803.01840",
+              "section": "6 Discussion",
+              "score": 5.22
+            },
+            {
+              "chunk_id": "1803.01840#c30",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.2 Temporal Alignment for Control (TACO)",
+              "score": 2.5357
+            },
+            {
+              "chunk_id": "1803.01840#c15",
+              "paper_id": "1803.01840",
+              "section": "3 Preliminaries > 3.2 Modular Learning from Demonstration",
+              "score": 2.2145
+            },
+            {
+              "chunk_id": "1803.01840#c5",
+              "paper_id": "1803.01840",
+              "section": "1 Introduction",
+              "score": 1.3384
+            },
+            {
+              "chunk_id": "1803.01840#c58",
+              "paper_id": "1803.01840",
+              "section": "B Detailed Results",
+              "score": 1.3263
+            },
+            {
+              "chunk_id": "1803.01840#c64",
+              "paper_id": "1803.01840",
+              "section": "C CTC Probabilistic Sub-Policy Training",
+              "score": 1.2383
+            },
+            {
+              "chunk_id": "1803.01840#c32",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.2 Temporal Alignment for Control (TACO)",
+              "score": 1.1752
+            },
+            {
+              "chunk_id": "1803.01840#c46",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": 1.0936
+            }
+          ]
+        },
+        {
+          "id": "taco-dropout",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c32",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.2 Temporal Alignment for Control (TACO)",
+              "score": 3.6328
+            },
+            {
+              "chunk_id": "1803.01840#c56",
+              "paper_id": "1803.01840",
+              "section": "A Technical Details > A.1 Implementation Details and Architecture",
+              "score": 3.0417
+            },
+            {
+              "chunk_id": "1803.01840#c55",
+              "paper_id": "1803.01840",
+              "section": "A Technical Details > A.1 Implementation Details and Architecture",
+              "score": 1.3927
+            },
+            {
+              "chunk_id": "1803.01840#c10",
+              "paper_id": "1803.01840",
+              "section": "2 Related Work",
+              "score": 0.8363
+            },
+            {
+              "chunk_id": "1803.01840#c42",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.2 Craft Domain",
+              "score": 0.7564
+            },
+            {
+              "chunk_id": "1803.01840#c45",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": 0.4164
+            },
+            {
+              "chunk_id": "1803.01840#c14",
+              "paper_id": "1803.01840",
+              "section": "3 Preliminaries > 3.1 Behavioural Cloning",
+              "score": -0.1332
+            },
+            {
+              "chunk_id": "1803.01840#c6",
+              "paper_id": "1803.01840",
+              "section": "1 Introduction",
+              "score": -0.3948
+            }
+          ]
+        },
+        {
+          "id": "taco-dial",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 2,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c46",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": 5.7205
+            },
+            {
+              "chunk_id": "1803.01840#c44",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain",
+              "score": 4.1249
+            },
+            {
+              "chunk_id": "1803.01840#c47",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": 3.3768
+            },
+            {
+              "chunk_id": "1803.01840#c48",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.2 Image Space Dial Domain",
+              "score": 3.3457
+            },
+            {
+              "chunk_id": "1803.01840#c45",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": 3.1737
+            },
+            {
+              "chunk_id": "1803.01840#c49",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.2 Image Space Dial Domain",
+              "score": 2.7582
+            },
+            {
+              "chunk_id": "1803.01840#c6",
+              "paper_id": "1803.01840",
+              "section": "1 Introduction",
+              "score": 2.7457
+            },
+            {
+              "chunk_id": "1803.01840#c53",
+              "paper_id": "1803.01840",
+              "section": "7 Conclusion",
+              "score": 2.6852
+            }
+          ]
+        },
+        {
+          "id": "gti-stages",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c1",
+              "paper_id": "2003.06085",
+              "section": "Abstract",
+              "score": 9.962
+            },
+            {
+              "chunk_id": "2003.06085#c7",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": 9.3172
+            },
+            {
+              "chunk_id": "2003.06085#c22",
+              "paper_id": "2003.06085",
+              "section": "4 Method",
+              "score": 6.0329
+            },
+            {
+              "chunk_id": "2003.06085#c24",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 1: Multimodal Imitation Learning to Generate Novel Behaviors",
+              "score": 3.8251
+            },
+            {
+              "chunk_id": "2003.06085#c33",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 2: Goal-Directed Imitation of Novel Behaviors",
+              "score": 3.1649
+            },
+            {
+              "chunk_id": "2003.06085#c26",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 1: Multimodal Imitation Learning to Generate Novel Behaviors",
+              "score": 2.7317
+            },
+            {
+              "chunk_id": "2003.06085#c36",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 2: Goal-Directed Imitation of Novel Behaviors",
+              "score": 2.669
+            },
+            {
+              "chunk_id": "2003.06085#c25",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 1: Multimodal Imitation Learning to Generate Novel Behaviors",
+              "score": 2.6076
+            }
+          ]
+        },
+        {
+          "id": "gti-intersection",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c17",
+              "paper_id": "2003.06085",
+              "section": "3 Problem Formulation",
+              "score": 5.882
+            },
+            {
+              "chunk_id": "2003.06085#c4",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": 5.5467
+            },
+            {
+              "chunk_id": "2003.06085#c1",
+              "paper_id": "2003.06085",
+              "section": "Abstract",
+              "score": 5.1323
+            },
+            {
+              "chunk_id": "2003.06085#c60",
+              "paper_id": "2003.06085",
+              "section": "6 Conclusion",
+              "score": 3.9297
+            },
+            {
+              "chunk_id": "2003.06085#c7",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": 3.5939
+            },
+            {
+              "chunk_id": "2003.06085#c61",
+              "paper_id": "2003.06085",
+              "section": "6 Conclusion",
+              "score": 2.8533
+            },
+            {
+              "chunk_id": "2003.06085#c37",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments",
+              "score": 1.9236
+            },
+            {
+              "chunk_id": "2003.06085#c51",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": 0.4824
+            }
+          ]
+        },
+        {
+          "id": "gti-gmm-prior",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c27",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 1: Multimodal Imitation Learning to Generate Novel Behaviors",
+              "score": 6.9277
+            },
+            {
+              "chunk_id": "2003.06085#c8",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": 1.7239
+            },
+            {
+              "chunk_id": "2003.06085#c5",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": 0.6085
+            },
+            {
+              "chunk_id": "2003.06085#c45",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.1 Simulation Experiments > Evaluation of Simulation Experiments",
+              "score": -0.733
+            },
+            {
+              "chunk_id": "2003.06085#c28",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 1: Multimodal Imitation Learning to Generate Novel Behaviors",
+              "score": -1.39
+            },
+            {
+              "chunk_id": "2003.06085#c29",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 1: Multimodal Imitation Learning to Generate Novel Behaviors",
+              "score": -1.9437
+            },
+            {
+              "chunk_id": "2003.06085#c35",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 2: Goal-Directed Imitation of Novel Behaviors",
+              "score": -2.1035
+            },
+            {
+              "chunk_id": "2003.06085#c48",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": -3.4751
+            }
+          ]
+        },
+        {
+          "id": "gti-pandakitchen",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c36",
+              "paper_id": "2003.06085",
+              "section": "4 Method > Stage 2: Goal-Directed Imitation of Novel Behaviors",
+              "score": 4.8135
+            },
+            {
+              "chunk_id": "2003.06085#c49",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": 2.7388
+            },
+            {
+              "chunk_id": "2003.06085#c51",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": 2.4152
+            },
+            {
+              "chunk_id": "2003.06085#c44",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.1 Simulation Experiments > Evaluation of Simulation Experiments",
+              "score": 0.3889
+            },
+            {
+              "chunk_id": "2003.06085#c53",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": -0.1245
+            },
+            {
+              "chunk_id": "2003.06085#c1",
+              "paper_id": "2003.06085",
+              "section": "Abstract",
+              "score": -0.478
+            },
+            {
+              "chunk_id": "2003.06085#c17",
+              "paper_id": "2003.06085",
+              "section": "3 Problem Formulation",
+              "score": -1.2286
+            },
+            {
+              "chunk_id": "2003.06085#c45",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.1 Simulation Experiments > Evaluation of Simulation Experiments",
+              "score": -1.5212
+            }
+          ]
+        },
+        {
+          "id": "gti-baselines",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c37",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments",
+              "score": 7.9426
+            },
+            {
+              "chunk_id": "2003.06085#c60",
+              "paper_id": "2003.06085",
+              "section": "6 Conclusion",
+              "score": 0.2477
+            },
+            {
+              "chunk_id": "2003.06085#c1",
+              "paper_id": "2003.06085",
+              "section": "Abstract",
+              "score": 0.2052
+            },
+            {
+              "chunk_id": "2003.06085#c7",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": -0.0255
+            },
+            {
+              "chunk_id": "2003.06085#c4",
+              "paper_id": "2003.06085",
+              "section": "1 Introduction",
+              "score": -0.7246
+            },
+            {
+              "chunk_id": "2003.06085#c61",
+              "paper_id": "2003.06085",
+              "section": "6 Conclusion",
+              "score": -2.2161
+            },
+            {
+              "chunk_id": "1803.01840#c46",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.3 Dial Domain > 5.3.1 Joint Space Dial Domain",
+              "score": -3.2865
+            },
+            {
+              "chunk_id": "2003.06085#c45",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.1 Simulation Experiments > Evaluation of Simulation Experiments",
+              "score": -3.3932
+            }
+          ]
+        },
+        {
+          "id": "vpt-idm",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 3,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c90",
+              "paper_id": "2206.11795",
+              "section": "D Inverse Dynamics Model Training Details > D.3 Generating Pseudo Labels with the IDM",
+              "score": 10.7664
+            },
+            {
+              "chunk_id": "2206.11795#c5",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 10.7306
+            },
+            {
+              "chunk_id": "2206.11795#c16",
+              "paper_id": "2206.11795",
+              "section": "3 Methods",
+              "score": 10.6654
+            },
+            {
+              "chunk_id": "2206.11795#c20",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.1 Performance of the Inverse Dynamics Model",
+              "score": 6.4032
+            },
+            {
+              "chunk_id": "2206.11795#c45",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.6 Effect of Inverse Dynamics Model Quality on Behavioral Cloning",
+              "score": 6.3816
+            },
+            {
+              "chunk_id": "2206.11795#c13",
+              "paper_id": "2206.11795",
+              "section": "2 Preliminaries and Related Work",
+              "score": 6.3785
+            },
+            {
+              "chunk_id": "2206.11795#c46",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.6 Effect of Inverse Dynamics Model Quality on Behavioral Cloning",
+              "score": 6.2556
+            },
+            {
+              "chunk_id": "2206.11795#c21",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.1 Performance of the Inverse Dynamics Model",
+              "score": 5.5826
+            }
+          ]
+        },
+        {
+          "id": "vpt-kl-loss",
+          "type": "method",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c109",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 10.5469
+            },
+            {
+              "chunk_id": "2206.11795#c36",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 9.9737
+            },
+            {
+              "chunk_id": "2206.11795#c111",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 9.1536
+            },
+            {
+              "chunk_id": "2206.11795#c110",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 8.7843
+            },
+            {
+              "chunk_id": "2206.11795#c40",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 8.2162
+            },
+            {
+              "chunk_id": "2206.11795#c108",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 6.44
+            },
+            {
+              "chunk_id": "2206.11795#c38",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 6.1789
+            },
+            {
+              "chunk_id": "2206.11795#c106",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 6.0566
+            }
+          ]
+        },
+        {
+          "id": "vpt-diamond",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c35",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 7.8806
+            },
+            {
+              "chunk_id": "2206.11795#c38",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 6.3706
+            },
+            {
+              "chunk_id": "2206.11795#c9",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 5.1917
+            },
+            {
+              "chunk_id": "2206.11795#c40",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 5.1006
+            },
+            {
+              "chunk_id": "2206.11795#c114",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 4.5979
+            },
+            {
+              "chunk_id": "2206.11795#c34",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 4.5606
+            },
+            {
+              "chunk_id": "2206.11795#c117",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": 4.128
+            },
+            {
+              "chunk_id": "2206.11795#c39",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": 3.8386
+            }
+          ]
+        },
+        {
+          "id": "vpt-null-action",
+          "type": "term",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c92",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.2 Null Action Filtering",
+              "score": 8.8705
+            },
+            {
+              "chunk_id": "2206.11795#c93",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.2 Null Action Filtering",
+              "score": 5.6509
+            },
+            {
+              "chunk_id": "2206.11795#c94",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.3 Joint Hierarchical Action Space",
+              "score": 2.9114
+            },
+            {
+              "chunk_id": "2206.11795#c95",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.3 Joint Hierarchical Action Space",
+              "score": 2.8308
+            },
+            {
+              "chunk_id": "2206.11795#c100",
+              "paper_id": "2206.11795",
+              "section": "E Foundation Model Behavioral Cloning > E.3 Joint Hierarchical Action Space",
+              "score": 2.713
+            },
+            {
+              "chunk_id": "2206.11795#c111",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": -0.8045
+            },
+            {
+              "chunk_id": "2206.11795#c60",
+              "paper_id": "2206.11795",
+              "section": "A Collecting Internet Data > A.2 Training a Model to Filter out Unclean Video Segments > A.2.1 Label Collection",
+              "score": -0.805
+            },
+            {
+              "chunk_id": "2206.11795#c53",
+              "paper_id": "2206.11795",
+              "section": "A Collecting Internet Data > A.1 Initial Unclean Dataset Curation",
+              "score": -1.0268
+            }
+          ]
+        },
+        {
+          "id": "vpt-interface",
+          "type": "factual",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 1,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c8",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 8.7096
+            },
+            {
+              "chunk_id": "2206.11795#c9",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 2.6908
+            },
+            {
+              "chunk_id": "2206.11795#c7",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 2.6463
+            },
+            {
+              "chunk_id": "2206.11795#c25",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.2 VPT Foundation Model Training and Zero-Shot Performance",
+              "score": 2.6304
+            },
+            {
+              "chunk_id": "2206.11795#c75",
+              "paper_id": "2206.11795",
+              "section": "C Minecraft environment details",
+              "score": 2.3883
+            },
+            {
+              "chunk_id": "2206.11795#c65",
+              "paper_id": "2206.11795",
+              "section": "B Contractor Data > B.1 Recording Contractor Play",
+              "score": 1.947
+            },
+            {
+              "chunk_id": "2206.11795#c66",
+              "paper_id": "2206.11795",
+              "section": "B Contractor Data > B.1 Recording Contractor Play",
+              "score": 1.7792
+            },
+            {
+              "chunk_id": "2206.11795#c26",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.2 VPT Foundation Model Training and Zero-Shot Performance",
+              "score": 1.3335
+            }
+          ]
+        },
+        {
+          "id": "x-ntp-vs-npi-core",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 2,
+          "all_papers_rank": 3,
+          "hits": [
+            {
+              "chunk_id": "1710.01813#c24",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 6.735
+            },
+            {
+              "chunk_id": "1710.01813#c20",
+              "paper_id": "1710.01813",
+              "section": "3 Problem Formulation > 3.1 Neural Programmer-Interpreter (NPI)",
+              "score": 6.3402
+            },
+            {
+              "chunk_id": "1511.06279#c13",
+              "paper_id": "1511.06279",
+              "section": "3 Model",
+              "score": 4.9361
+            },
+            {
+              "chunk_id": "1511.06279#c48",
+              "paper_id": "1511.06279",
+              "section": "5 Conclusion",
+              "score": 1.8487
+            },
+            {
+              "chunk_id": "1511.06279#c0",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": 1.4797
+            },
+            {
+              "chunk_id": "1511.06279#c40",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.2 Sample complexity and generalization",
+              "score": 1.0201
+            },
+            {
+              "chunk_id": "1511.06279#c23",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.1 Inference",
+              "score": 0.6589
+            },
+            {
+              "chunk_id": "1511.06279#c14",
+              "paper_id": "1511.06279",
+              "section": "3 Model",
+              "score": 0.4875
+            }
+          ]
+        },
+        {
+          "id": "x-supervision",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 3,
+          "all_papers_rank": 3,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c1",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": 2.6172
+            },
+            {
+              "chunk_id": "1710.01813#c31",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": 2.4983
+            },
+            {
+              "chunk_id": "1803.01840#c10",
+              "paper_id": "1803.01840",
+              "section": "2 Related Work",
+              "score": 1.1834
+            },
+            {
+              "chunk_id": "1803.01840#c41",
+              "paper_id": "1803.01840",
+              "section": "5 Experiments > 5.2 Craft Domain",
+              "score": 1.1175
+            },
+            {
+              "chunk_id": "1803.01840#c52",
+              "paper_id": "1803.01840",
+              "section": "6 Discussion",
+              "score": -0.1641
+            },
+            {
+              "chunk_id": "1710.01813#c32",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": -0.2579
+            },
+            {
+              "chunk_id": "1803.01840#c50",
+              "paper_id": "1803.01840",
+              "section": "6 Discussion",
+              "score": -0.8652
+            },
+            {
+              "chunk_id": "1511.06279#c24",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": -0.9158
+            }
+          ]
+        },
+        {
+          "id": "x-behavioral-cloning",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 2,
+          "gold_papers_found": 2,
+          "all_papers_rank": null,
+          "hits": [
+            {
+              "chunk_id": "2206.11795#c102",
+              "paper_id": "2206.11795",
+              "section": "F Behavioral Cloning Fine-Tuning",
+              "score": 0.9857
+            },
+            {
+              "chunk_id": "1803.01840#c14",
+              "paper_id": "1803.01840",
+              "section": "3 Preliminaries > 3.1 Behavioural Cloning",
+              "score": 0.6448
+            },
+            {
+              "chunk_id": "2206.11795#c5",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 0.6227
+            },
+            {
+              "chunk_id": "2206.11795#c6",
+              "paper_id": "2206.11795",
+              "section": "1 Introduction",
+              "score": 0.4093
+            },
+            {
+              "chunk_id": "2206.11795#c32",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.3 Fine-Tuning with Behavioral Cloning",
+              "score": -0.3062
+            },
+            {
+              "chunk_id": "2206.11795#c29",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.3 Fine-Tuning with Behavioral Cloning",
+              "score": -0.3095
+            },
+            {
+              "chunk_id": "2206.11795#c45",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.6 Effect of Inverse Dynamics Model Quality on Behavioral Cloning",
+              "score": -0.3578
+            },
+            {
+              "chunk_id": "1803.01840#c23",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.1 Naively Adapted CTC",
+              "score": -0.6848
+            }
+          ]
+        },
+        {
+          "id": "x-curriculum",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 2,
+          "all_papers_rank": 2,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c27",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": 0.4656
+            },
+            {
+              "chunk_id": "1710.01813#c32",
+              "paper_id": "1710.01813",
+              "section": "4 Neural Task Programming",
+              "score": -0.5623
+            },
+            {
+              "chunk_id": "1511.06279#c28",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": -3.5871
+            },
+            {
+              "chunk_id": "1511.06279#c4",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": -3.68
+            },
+            {
+              "chunk_id": "1511.06279#c26",
+              "paper_id": "1511.06279",
+              "section": "3 Model > 3.2 Training",
+              "score": -4.1445
+            },
+            {
+              "chunk_id": "1511.06279#c2",
+              "paper_id": "1511.06279",
+              "section": "1 Introduction",
+              "score": -4.2147
+            },
+            {
+              "chunk_id": "1511.06279#c0",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": -4.2241
+            },
+            {
+              "chunk_id": "1511.06279#c1",
+              "paper_id": "1511.06279",
+              "section": "Abstract",
+              "score": -5.0531
+            }
+          ]
+        },
+        {
+          "id": "x-decomposition",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 3,
+          "gold_papers_found": 2,
+          "all_papers_rank": 3,
+          "hits": [
+            {
+              "chunk_id": "1803.01840#c3",
+              "paper_id": "1803.01840",
+              "section": "1 Introduction",
+              "score": 3.0636
+            },
+            {
+              "chunk_id": "1803.01840#c10",
+              "paper_id": "1803.01840",
+              "section": "2 Related Work",
+              "score": 3.0488
+            },
+            {
+              "chunk_id": "1710.01813#c4",
+              "paper_id": "1710.01813",
+              "section": "1 Introduction",
+              "score": 2.6634
+            },
+            {
+              "chunk_id": "1710.01813#c15",
+              "paper_id": "1710.01813",
+              "section": "2 Background & Related work",
+              "score": 2.4531
+            },
+            {
+              "chunk_id": "1803.01840#c50",
+              "paper_id": "1803.01840",
+              "section": "6 Discussion",
+              "score": 2.3045
+            },
+            {
+              "chunk_id": "1710.01813#c0",
+              "paper_id": "1710.01813",
+              "section": "Abstract",
+              "score": 2.2584
+            },
+            {
+              "chunk_id": "1803.01840#c0",
+              "paper_id": "1803.01840",
+              "section": "Abstract",
+              "score": 2.1118
+            },
+            {
+              "chunk_id": "1710.01813#c34",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 1.7776
+            }
+          ]
+        },
+        {
+          "id": "x-real-robots",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 2,
+          "all_papers_rank": 2,
+          "hits": [
+            {
+              "chunk_id": "2003.06085#c46",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": 2.144
+            },
+            {
+              "chunk_id": "1710.01813#c36",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": 1.773
+            },
+            {
+              "chunk_id": "2003.06085#c48",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": 0.2241
+            },
+            {
+              "chunk_id": "1710.01813#c53",
+              "paper_id": "1710.01813",
+              "section": "8 Experiment 3: Table Clean-up",
+              "score": -0.155
+            },
+            {
+              "chunk_id": "2003.06085#c59",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments > Evaluation of Real Robot Experiments",
+              "score": -1.4253
+            },
+            {
+              "chunk_id": "1710.01813#c35",
+              "paper_id": "1710.01813",
+              "section": "5 Experimental Setup",
+              "score": -1.8549
+            },
+            {
+              "chunk_id": "2003.06085#c47",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": -2.0172
+            },
+            {
+              "chunk_id": "2003.06085#c53",
+              "paper_id": "2003.06085",
+              "section": "5 Experiments > 5.2 Real World Robot Manipulation Experiments",
+              "score": -2.058
+            }
+          ]
+        },
+        {
+          "id": "x-forgetting",
+          "type": "cross",
+          "paper_rank": 1,
+          "section_rank": 1,
+          "gold_papers_found": 2,
+          "all_papers_rank": 2,
+          "hits": [
+            {
+              "chunk_id": "1511.06279#c44",
+              "paper_id": "1511.06279",
+              "section": "4 Experiments > 4.3 Learning new programs with a fixed core",
+              "score": -1.3545
+            },
+            {
+              "chunk_id": "2206.11795#c111",
+              "paper_id": "2206.11795",
+              "section": "G Reinforcement Learning Fine-Tuning > G.1 Reinforcement Learning Fine-Tuning Training Details",
+              "score": -4.1434
+            },
+            {
+              "chunk_id": "2206.11795#c36",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": -4.6137
+            },
+            {
+              "chunk_id": "2206.11795#c35",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": -5.3306
+            },
+            {
+              "chunk_id": "2206.11795#c41",
+              "paper_id": "2206.11795",
+              "section": "4 Results > 4.4 Fine-Tuning with Reinforcement Learning",
+              "score": -5.9341
+            },
+            {
+              "chunk_id": "2206.11795#c129",
+              "paper_id": "2206.11795",
+              "section": "I Text Conditioning",
+              "score": -7.8692
+            },
+            {
+              "chunk_id": "1803.01840#c32",
+              "paper_id": "1803.01840",
+              "section": "4 Methods > 4.2 Temporal Alignment for Control (TACO)",
+              "score": -8.3169
+            },
+            {
+              "chunk_id": "1803.01840#c0",
+              "paper_id": "1803.01840",
+              "section": "Abstract",
+              "score": -8.3299
             }
           ]
         }

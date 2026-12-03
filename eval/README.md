@@ -113,8 +113,9 @@ Answers (`--answers`, k = 8 passages):
 
 ## Baseline (retrieval)
 
-Run on 2026-10-25 over 380 chunks from the 5 papers (all parsed from LaTeX), with the `embed` extra installed
-(`intfloat/multilingual-e5-small`):
+Run on 2026-12-03 over 380 chunks from the 5 papers (all parsed from LaTeX), with the `embed` extra installed
+(`intfloat/multilingual-e5-small`; `+rerank` rows use `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` over the top 30).
+The bm25 and hybrid rows are unchanged from the 2026-10-25 run:
 
 ```bash
 py -3.12 -m uv run python -m app.evaluate --json eval/baseline.json
@@ -128,6 +129,12 @@ py -3.12 -m uv run python -m app.evaluate --json eval/baseline.json
 | hybrid | paper | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 | hybrid | section | 0.66 | 0.94 | 0.97 | 1.00 | 0.79 |
 | hybrid | all gold papers (7 cross) | 0.00 | 0.71 | 0.86 | 0.86 | n/a |
+| bm25+rerank | paper | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| bm25+rerank | section | 0.81 | 0.94 | 1.00 | 1.00 | 0.88 |
+| bm25+rerank | all gold papers (7 cross) | 0.00 | 0.86 | 0.86 | 0.86 | n/a |
+| hybrid+rerank | paper | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
+| hybrid+rerank | section | 0.81 | 0.97 | 1.00 | 1.00 | 0.89 |
+| hybrid+rerank | all gold papers (7 cross) | 0.00 | 0.86 | 0.86 | 0.86 | n/a |
 
 Per-question ranks and hits are in `baseline.json`. Answer-level numbers are not in yet: they need an API key and come
 from the `--answers` run.
@@ -147,6 +154,14 @@ How to read it:
     higher-ranked "5.3.1 Joint Space Dial Domain" chunks do not name the JACO arm or the PIN task.
   - The TACO method questions (`taco-sketch`, `taco-alignment`, `taco-stop`) find the right section only at rank 2,
     behind chunks that mention the same terms without defining them.
+- Reranking fixes most of these. With hybrid+rerank the gold section is first for 26 of the 32 questions (21 without)
+  and in the top 5 for all of them. `npi-act` moves from rank 8 to 1, `taco-dial` from 5 to 2, and `taco-sketch` and
+  `taco-alignment` from 2 to 1. Against hybrid it moves 8 questions up and 4 down: `vpt-idm` (1 to 3),
+  `x-behavioral-cloning` (1 to 2), `x-decomposition` (2 to 3) and `npi-training` (3 to 4).
+- With reranking, BM25 and hybrid first stages end up almost level (section MRR 0.88 and 0.89), so on this set the
+  cross-encoder matters more than the embedder.
+- `RERANK` is still `off` by default. These are retrieval numbers on draft labels; whether reranking improves the
+  answers, and what it adds to response time, has not been measured.
 
 ### Label history
 
