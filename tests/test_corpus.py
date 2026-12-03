@@ -5,6 +5,7 @@ import os
 from dataclasses import asdict
 
 import numpy as np
+import pytest
 
 from app import corpus
 from app.arxiv import PaperMeta, paper_dir
@@ -113,6 +114,18 @@ def test_hybrid_finds_a_paraphrase_that_bm25_misses():
     assert hybrid.search("car")[0].chunk.id == "p#c0"
 
 
+def test_hybrid_score_is_six_parts_embedding_to_four_parts_bm25():
+    chunks = [Chunk("p#c0", "p", ["1 A"], "The car stopped by a tree."),
+              Chunk("p#c1", "p", ["1 B"], "A cat, a feline, a car.")]
+    texts = [c.text for c in chunks]
+    fake = FakeEmbedder()
+    embeddings = fake.embed_passages(texts)
+    cosine = embeddings @ fake.embed_query("car")
+    assert cosine[0] != cosine[1]
+    expected = 0.6 * cosine + 0.4 * Index(chunks, texts).scores("car")  # a BM25-only index scores by BM25 alone
+    assert Index(chunks, texts, embeddings, fake).scores("car") == pytest.approx(expected)
+
+
 def test_embedding_count_mismatch_falls_back_to_bm25():
     chunks = [Chunk("p#c0", "p", ["1 A"], "x")]
     fake = FakeEmbedder()
@@ -219,6 +232,27 @@ def test_one_bad_paper_does_not_break_the_build(monkeypatch, caplog):
         c = corpus.build()
     assert {x.paper_id for x in c.chunks} == {"1111.0002"}
     assert "1111.0001" in caplog.text and "MemoryError" in caplog.text
+
+
+@pytest.mark.parametrize("content", ["[]", "{not json", '{"id": "1111.0001"}'])
+def test_unreadable_meta_skips_that_paper_and_keeps_the_rest(content, caplog):
+    add_paper(meta("1111.0001"), {"Intro": "Bad paper words."})
+    add_paper(meta("1111.0002", "Good"), {"Intro": "Good paper words."})
+    (paper_dir("1111.0001") / "meta.json").write_text(content)
+    with caplog.at_level("WARNING"):
+        c = corpus.build()
+    assert set(c.metas) == {"1111.0002"} and {x.paper_id for x in c.chunks} == {"1111.0002"}
+    assert "1111.0001" in caplog.text and "meta.json" in caplog.text
+
+
+def test_damaged_pdf_of_a_paper_without_source_skips_that_paper(caplog):
+    add_paper(meta("1111.0002", "Good"), {"Intro": "Good paper words."})
+    folder = add_paper(meta("1111.0001"), {})
+    (folder / "source.gz").unlink()
+    (folder / "paper.pdf").write_bytes(b"%PDF-1.4 not really")
+    with caplog.at_level("WARNING"):
+        c = corpus.build()
+    assert {x.paper_id for x in c.chunks} == {"1111.0002"} and "1111.0001" in caplog.text
 
 
 def test_latex_failure_falls_back_to_the_pdf(tmp_path, monkeypatch):

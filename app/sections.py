@@ -23,7 +23,7 @@ class Section:
 def _paper_id(paper_dir: Path) -> str:
     try:
         return json.loads((paper_dir / "meta.json").read_text(encoding="utf-8"))["id"]
-    except (OSError, ValueError, KeyError):
+    except (OSError, ValueError, KeyError, TypeError):  # TypeError: valid JSON that is not an object
         return paper_dir.name  # the folder name is the id with "/" replaced by "_"
 
 

@@ -81,8 +81,15 @@ def _save_cache(index_dir: Path, manifest: dict, chunks: list[Chunk], embeddings
 def build(data_dir: Path | None = None) -> Corpus:
     """Load the downloaded papers, reusing the cached chunks and embeddings when nothing has changed."""
     data_dir = data_dir or settings.data_dir
-    folders = _paper_folders(data_dir)
-    metas = {m.id: m for m in map(_read_meta, folders)}
+    folders, metas = [], {}
+    for folder in _paper_folders(data_dir):
+        try:
+            m = _read_meta(folder)
+        except (OSError, ValueError, TypeError) as e:  # damaged, not an object, or fields missing
+            log.warning("skipping paper %s: unreadable meta.json (%s)", folder.name, type(e).__name__)
+            continue
+        folders.append(folder)
+        metas[m.id] = m
     embedder = get_embedder()
     manifest = {"schema": SCHEMA, "papers": sorted(metas), "files": _fingerprint(folders), "embed": "e5" if embedder else "off"}
     index_dir = data_dir / "index"
