@@ -68,7 +68,10 @@ Open **http://localhost:8000**. `GET /api/papers` lists the papers. `POST /api/a
 `{claim, passage, verdict, reason}` per cited sentence and passage; if the check itself fails, `verify_error` says
 why and the answer is still returned. Each citation also has `pdf_page` (or `null`). `GET
 /api/papers/{id}/pdf?quote=...&chunk=...` returns the paper's PDF with the quote, or failing that the cited chunk,
-highlighted; only ids on the reading list are served. With no credentials at all (no
+highlighted; only ids on the reading list are served. It needs no token (the citation links are plain links, and
+the papers are public) but answers 429 with `Retry-After` after `PDF_LIMIT_PER_HOUR` requests from one address, and
+it builds at most two highlighted copies at a time: a request that would have to wait gets the PDF without the
+highlight. With no credentials at all (no
 `ANTHROPIC_API_KEY`, no `ant auth login` profile) or when the API is unreachable it returns 503 with a message. A
 model refusal is 422 with `{"error": "refused", "detail": ...}`, a bad request is 422 with
 `{"error": "invalid_request", "detail": [{"loc": ..., "msg": ...}]}`, and any other model error is 502.
@@ -78,7 +81,7 @@ Settings come from the environment or a `.env` file at the repo root; see [.env.
 `true`), `VERIFY_MODEL` (default: same as `LLM_MODEL`), `VERIFY_EFFORT` (default `low`), `AGENTIC` (default `false`), `AGENT_ROUNDS` (default `3`), `RERANK` (`off` or `auto`, default `off`),
 `RERANK_MODEL` (default `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`), `RERANK_DEPTH` (default `30`), `EMBED` (`auto` or `off`),
 `DATA_DIR`, `ARXIV_DELAY_S`, `ALLOWED_HOSTS`, `API_TOKEN`, `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY` (both
-default `0`, no limit).
+default `0`, no limit), and `PDF_LIMIT_PER_HOUR` (default `120`; `0` is no limit).
 
 ## Deploying
 
@@ -89,6 +92,9 @@ runs `python -m app.serve`, which listens on `0.0.0.0:$PORT` with proxy headers 
   (questions in total) are, so strangers cannot spend your API credit without limit; over a limit, `/api/ask`
   answers 429 with `Retry-After`. A public demo would use the limits, since visitors have no token.
 - `ALLOWED_HOSTS` names the public hostname.
+
+The PDF endpoint spends no API credit, so it has its own limit, on by default: `PDF_LIMIT_PER_HOUR` (120) requests
+per visitor address.
 
 ```bash
 docker build -t arxiv-paper-rag .                                   # BM25 only, small image

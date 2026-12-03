@@ -1,12 +1,13 @@
-"""Spend limits on /api/ask and the guarded production entry point."""
+"""Spend limits on /api/ask, load limits on the PDF endpoint and the guarded production entry point."""
 import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from app import main, serve
-from app.config import settings
+from app import arxiv, main, pdflocate, serve
+from app.config import Settings, settings
 from app.ratelimit import DAY, HOUR, RateLimiter
 from tests.test_answer import make_corpus
+from tests.test_pdflocate import PAGES, write_pdf
 from tests.test_surfaces import good_llm
 
 
@@ -52,6 +53,7 @@ def test_refused_questions_are_not_counted():
 def client(monkeypatch):
     monkeypatch.setattr(main, "_corpus", None)
     monkeypatch.setattr(main, "_limiter", None)
+    monkeypatch.setattr(main, "_pdf_limiter", None)
     monkeypatch.setattr(main, "_llm", good_llm())
     make_corpus()
     return TestClient(main.app, base_url="http://localhost")
@@ -78,6 +80,45 @@ def test_bad_token_is_refused_before_it_counts(client, monkeypatch):
 def test_no_limits_by_default(client):
     for _ in range(5):
         assert client.post("/api/ask", json={"question": "widgets hum", "verify": False}).status_code == 200
+
+
+def test_pdf_requests_are_limited_per_visitor(client, monkeypatch):
+    write_pdf(arxiv.paper_dir("1111.0001") / "paper.pdf", PAGES)
+    monkeypatch.setattr(settings, "pdf_limit_per_hour", 2)
+    assert [client.get("/api/papers/1111.0001/pdf").status_code for _ in range(2)] == [200, 200]
+    r = client.get("/api/papers/1111.0001/pdf", params={"quote": "hum quietly in the dark"})
+    assert r.status_code == 429 and int(r.headers["retry-after"]) > 3000
+    assert client.get("/api/papers").status_code == 200  # only PDFs are limited
+    assert client.post("/api/ask", json={"question": "widgets hum", "verify": False}).status_code == 200
+
+
+def test_pdf_limit_is_on_unless_set_to_zero(client, monkeypatch):
+    assert Settings.model_fields["pdf_limit_per_hour"].default > 0
+    write_pdf(arxiv.paper_dir("1111.0001") / "paper.pdf", PAGES)
+    monkeypatch.setattr(settings, "pdf_limit_per_hour", 0)
+    assert {client.get("/api/papers/1111.0001/pdf").status_code for _ in range(5)} == {200}
+
+
+def test_pdf_is_served_plain_while_the_renderer_is_busy(client, monkeypatch):
+    pdf = write_pdf(arxiv.paper_dir("1111.0001") / "paper.pdf", PAGES)
+    monkeypatch.setattr(main, "RENDER_WAIT_S", 0.01)
+    monkeypatch.setattr(pdflocate, "highlighted", lambda *a: pytest.fail("rendered past the cap"))
+    for _ in range(main.RENDER_SLOTS):  # every slot taken by another request
+        assert main._render.acquire(timeout=1)
+    try:
+        r = client.get("/api/papers/1111.0001/pdf", params={"quote": "hum quietly in the dark"})
+    finally:
+        for _ in range(main.RENDER_SLOTS):
+            main._render.release()
+    assert r.status_code == 200 and r.content == pdf.read_bytes()
+
+
+def test_pdf_responses_may_be_cached_by_the_browser_only(client):
+    write_pdf(arxiv.paper_dir("1111.0001") / "paper.pdf", PAGES)
+    for params in ({}, {"quote": "hum quietly in the dark"}):
+        r = client.get("/api/papers/1111.0001/pdf", params=params)
+        assert r.status_code == 200 and r.headers["cache-control"] == "private, max-age=3600"
+        assert r.headers["x-content-type-options"] == "nosniff" and "inline" in r.headers["content-disposition"]
 
 
 def test_serve_refuses_without_a_spend_guard_or_public_host(monkeypatch, capsys):
