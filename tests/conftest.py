@@ -20,3 +20,4 @@ def _isolated_settings(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "api_token", None)
     monkeypatch.setattr(settings, "ask_limit_per_hour", 0)
     monkeypatch.setattr(settings, "ask_limit_per_day", 0)
+    monkeypatch.setattr(settings, "pdf_limit_per_hour", 0)

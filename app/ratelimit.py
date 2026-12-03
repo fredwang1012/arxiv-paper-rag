@@ -1,4 +1,4 @@
-"""Spend limits for POST /api/ask: questions per client per hour, and questions per day across all clients.
+"""Request limits: questions per client per hour and per day across all clients (POST /api/ask), and PDF requests.
 
 In memory, per process: enough for one small server. Behind a proxy, run uvicorn with --proxy-headers (and
 --forwarded-allow-ips set to the proxy) so the client address is the visitor's, not the proxy's.

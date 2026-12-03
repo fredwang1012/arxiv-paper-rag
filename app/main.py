@@ -41,6 +41,11 @@ _lock = threading.Lock()
 _corpus: Corpus | None = None
 _llm: LLM | None = None
 _limiter: RateLimiter | None = None
+_pdf_limiter: RateLimiter | None = None
+# Highlighted copies being built at once: each holds a whole PDF in memory twice (the document and its new bytes).
+# A request that cannot get a slot within RENDER_WAIT_S is served the plain file instead.
+RENDER_SLOTS, RENDER_WAIT_S = 2, 2.0
+_render = threading.BoundedSemaphore(RENDER_SLOTS)
 
 
 def get_limiter() -> RateLimiter:
@@ -51,6 +56,15 @@ def get_limiter() -> RateLimiter:
         if _limiter is None or (_limiter.per_client_hour, _limiter.per_day) != limits:
             _limiter = RateLimiter(*limits)
         return _limiter
+
+
+def get_pdf_limiter() -> RateLimiter:
+    """PDF requests per client per hour, counted apart from questions; rebuilt when the limit changes."""
+    global _pdf_limiter
+    with _lock:
+        if _pdf_limiter is None or _pdf_limiter.per_client_hour != settings.pdf_limit_per_hour:
+            _pdf_limiter = RateLimiter(settings.pdf_limit_per_hour, 0)
+        return _pdf_limiter
 
 
 def get_corpus() -> Corpus:
@@ -131,10 +145,22 @@ def guard_ask(request: Request, x_api_token: str | None = Header(default=None)) 
         if x_api_token is None or not secrets.compare_digest(x_api_token.encode(), expected):
             raise HTTPException(401, "A valid X-API-Token header is required.")
     if settings.ask_limit_per_hour or settings.ask_limit_per_day:
-        wait = get_limiter().check(request.client.host if request.client else "unknown")
-        if wait is not None:
-            raise HTTPException(429, "Too many questions; try again later.",
-                                headers={"Retry-After": str(max(1, int(wait) + 1))})
+        _count(get_limiter(), request, "Too many questions; try again later.")
+
+
+def _count(limiter: RateLimiter, request: Request, refusal: str) -> None:
+    wait = limiter.check(request.client.host if request.client else "unknown")
+    if wait is not None:
+        raise HTTPException(429, refusal, headers={"Retry-After": str(max(1, int(wait) + 1))})
+
+
+def guard_pdf(request: Request) -> None:
+    """Limit PDF requests per visitor: each one sends megabytes and may rebuild the file with highlights.
+
+    No token here: the citation links are plain links, which cannot send a header, and the papers are public.
+    """
+    if settings.pdf_limit_per_hour:
+        _count(get_pdf_limiter(), request, "Too many PDF requests; try again later.")
 
 
 @app.post("/api/ask", dependencies=[Depends(guard_ask)])
@@ -153,25 +179,33 @@ def ask_endpoint(req: AskRequest) -> dict:
         raise HTTPException(502, error_message(e))
 
 
-@app.get("/api/papers/{paper_id}/pdf")
+@app.get("/api/papers/{paper_id}/pdf", dependencies=[Depends(guard_pdf)])
 def paper_pdf(paper_id: str, quote: str = Query(default="", max_length=1000),
               chunk: str = Query(default="", max_length=100)) -> Response:
-    """The paper's PDF, with the quote (or the cited chunk's text) highlighted when it can be found."""
+    """The paper's PDF, with the quote (or the cited chunk's text) highlighted when it can be found.
+
+    The plain file is streamed from disk. Highlighting is skipped while RENDER_SLOTS other requests are doing it.
+    """
     c = get_corpus()
     if paper_id not in c.metas:  # only listed papers: the id never reaches the file system unchecked
         raise HTTPException(404, "No such paper.")
     pdf = arxiv.paper_dir(paper_id) / "paper.pdf"
     if not pdf.is_file():
         raise HTTPException(404, "This paper's PDF has not been downloaded.")
+    headers = {"Content-Disposition": f'inline; filename="{paper_id.replace("/", "_")}.pdf"',
+               "X-Content-Type-Options": "nosniff",
+               "Cache-Control": "private, max-age=3600"}  # the same citation reopened costs nothing
     passage = next((ch.text for ch in c.chunks if ch.id == chunk and ch.paper_id == paper_id), "")
-    try:
-        loc = pdflocate.locate(pdf, quote, passage) if quote or passage else None
-        body = pdflocate.highlighted(pdf, loc) if loc else pdf.read_bytes()
-    except Exception:  # an unreadable PDF: serve it as it is and let the viewer cope
-        body = pdf.read_bytes()
-    return Response(body, media_type="application/pdf", headers={
-        "Content-Disposition": f'inline; filename="{paper_id.replace("/", "_")}.pdf"',
-        "X-Content-Type-Options": "nosniff"})
+    if (quote or passage) and _render.acquire(timeout=RENDER_WAIT_S):
+        try:
+            loc = pdflocate.locate(pdf, quote, passage)
+            if loc:
+                return Response(pdflocate.highlighted(pdf, loc), media_type="application/pdf", headers=headers)
+        except Exception:  # an unreadable PDF: serve it as it is and let the viewer cope
+            pass
+        finally:
+            _render.release()
+    return FileResponse(pdf, media_type="application/pdf", headers=headers)
 
 
 @app.get("/")

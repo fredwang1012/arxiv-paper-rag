@@ -39,6 +39,8 @@ class Settings(BaseSettings):
     # spend limits for POST /api/ask (0 = no limit): questions per client address per hour, and per day in total
     ask_limit_per_hour: int = 0
     ask_limit_per_day: int = 0
+    # load limit for GET /api/papers/{id}/pdf (0 = no limit): PDF requests per client address per hour
+    pdf_limit_per_hour: int = 120
 
     @field_validator("allowed_hosts", mode="before")
     @classmethod
