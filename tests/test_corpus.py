@@ -193,6 +193,29 @@ def test_embeddings_are_cached_and_embed_mode_change_rebuilds(monkeypatch):
     assert corpus.build().index.mode == "bm25"  # mode differs from the cached one
 
 
+def test_a_run_without_the_embedder_keeps_the_embedded_cache(monkeypatch):
+    add_paper(meta(), {"Cars": "The automobile stopped.", "Trees": "The oak grew tall."})
+    fake = FakeEmbedder()
+    monkeypatch.setattr(corpus, "get_embedder", lambda: fake)
+    corpus.build()
+    index_dir = settings.data_dir / "index"
+    saved = {p.name: p.read_bytes() for p in index_dir.iterdir()}
+    chunked = []
+    real = corpus.chunk_sections
+    monkeypatch.setattr(corpus, "chunk_sections", lambda s: chunked.append(1) or real(s))
+
+    monkeypatch.setattr(corpus, "get_embedder", lambda: None)  # EMBED=off, or the extra is not installed
+    plain = corpus.build()
+    assert plain.index.mode == "bm25" and plain.search("automobile")
+    assert chunked == []  # the cached chunks were read
+    assert {p.name: p.read_bytes() for p in index_dir.iterdir()} == saved  # and the cache was left as it was
+
+    embedded = []
+    monkeypatch.setattr(fake, "embed_passages", lambda t: embedded.append(1))
+    monkeypatch.setattr(corpus, "get_embedder", lambda: fake)
+    assert corpus.build().index.mode == "hybrid" and embedded == []  # so the next embedded run embeds nothing
+
+
 def test_embedding_failure_falls_back_to_bm25(monkeypatch, caplog):
     add_paper(meta(), {"Intro": "Some text."})
 
