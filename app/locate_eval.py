@@ -38,8 +38,7 @@ def confirmed_pages(pages: list[str], text: str) -> set[int]:
     A page counts when it holds more than a tenth of the runs and at least half as many as the best page, so a text
     that crosses a page break confirms both pages.
     """
-    words = [w for w in pdflocate._norm(text).split() if not pdflocate._LATEX_WORD.search(w)]
-    runs = {" ".join(words[i:i + 3]) for i in range(len(words) - 2)}
+    runs = pdflocate.runs(text)
     if not runs:
         return set()
     shares = [sum(run in page for run in runs) / len(runs) for page in pages]

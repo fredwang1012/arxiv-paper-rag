@@ -61,3 +61,8 @@ def test_keywords_do_not_echo_the_question():
     echoes = [f"{q.id}: {kw!r}" for q in load_questions(QUESTIONS) for kw in q.keywords
               if kw.lower() in q.question.lower()]
     assert not echoes, "\n".join(echoes)
+
+
+def test_every_question_has_a_short_reference_answer():
+    for q in load_questions(QUESTIONS):
+        assert 10 <= len(q.answer) <= 700, q.id  # a few sentences at most: what a correct answer has to say
