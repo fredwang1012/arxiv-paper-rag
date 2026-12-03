@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Callable
 
 from app import corpus as corpus_mod
+from app import paperqa2  # the adapter itself imports paper-qa only when it is used
 from app.answer import Answer, ask, check_support
 from app.chunks import search_text
 from app.config import ROOT, settings
@@ -186,8 +187,7 @@ def system_runner(system: str, corpus: corpus_mod.Corpus, llm: LLM, verify: bool
     if system in ("plain", "agentic"):
         return lambda question: ask(question, corpus, llm, k=ANSWER_K, verify=verify, agentic=system == "agentic")
     if system == "paperqa2":
-        from app.paperqa2 import PaperQA2  # needs paper-qa, which only the comparison run installs
-        pqa = PaperQA2(corpus)
+        pqa = paperqa2.PaperQA2(corpus)  # needs paper-qa, which only the comparison run installs
 
         def run(question: str) -> Answer:
             a = pqa.ask(question)
@@ -348,7 +348,7 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         systems = list(dict.fromkeys(args.systems))
         if "paperqa2" in systems and importlib.util.find_spec("paperqa") is None:
             print("paperqa2 needs paper-qa, which is not installed. Run the comparison with it added:\n"
-                  "  uv run --with paper-qa==2026.8.12 python -m app.evaluate --answers --systems ... ", file=sys.stderr)
+                  f"  uv run {paperqa2.WITH} python -m app.evaluate --answers --systems ... ", file=sys.stderr)
             return 1
         n = len(questions)
         print(f"\n--answers asks {n} questions of {', '.join(systems)}, with {settings.llm_model} at effort "
