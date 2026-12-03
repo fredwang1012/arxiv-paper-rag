@@ -21,8 +21,23 @@ def reading_list_ids() -> list[str]:
 
 
 FETCH_ERRORS = (urllib.error.URLError, OSError, EOFError, gzip.BadGzipFile)  # HTTPError is a URLError
-FETCH_FAILED = ("arXiv unreachable or throttling (HTTP 429) \u2014 papers already saved are kept; "
-                "try again in a few minutes")
+KEPT = "Papers already saved are kept"
+
+
+def fetch_failure(e: BaseException) -> str:
+    """One line saying what stopped the fetch: status codes and error classes only, never the response text."""
+    if isinstance(e, urllib.error.HTTPError):
+        if e.code in (429, 503):
+            return f"arXiv is throttling requests (HTTP {e.code}). {KEPT}; try again in a few minutes."
+        return f"arXiv answered HTTP {e.code}. {KEPT}."
+    if isinstance(e, arxiv.FetchError):
+        return f"{e}. {KEPT}; try again in a few minutes."
+    if isinstance(e, (EOFError, gzip.BadGzipFile)):
+        return f"arXiv sent an incomplete or damaged file. {KEPT}; try again."
+    if isinstance(e, OSError) and not isinstance(e, urllib.error.URLError) and e.filename is not None:
+        # an OSError that names a file came from saving one (no permission, disk full), not from the network
+        return f"Could not write {e.filename} ({e.strerror or type(e).__name__}). {KEPT}."
+    return f"arXiv could not be reached ({type(e).__name__}). {KEPT}; try again in a few minutes."
 
 
 def _saved_meta(paper_id: str) -> arxiv.PaperMeta | None:
@@ -44,8 +59,8 @@ def cmd_fetch(_args) -> int:
         for m in metas:
             arxiv.download(m)
             print(f"{m.id}  {m.title}")
-    except FETCH_ERRORS:
-        print(FETCH_FAILED, file=sys.stderr)
+    except FETCH_ERRORS as e:
+        print(fetch_failure(e), file=sys.stderr)
         return 1
     print(f"Fetched {len(metas)} papers into {arxiv.settings.data_dir / 'papers'}")
     return 0

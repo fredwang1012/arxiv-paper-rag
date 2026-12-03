@@ -146,17 +146,24 @@ def test_page_served_and_never_uses_innerhtml(monkeypatch):
 
 # ---------- credentials, fetch failures, empty corpus, validation ----------
 
-@pytest.fixture
-def no_credentials(monkeypatch, tmp_path):
-    """The real SDK client, no key, no profile, pointed at a dead local port: nothing can leave the machine."""
+@pytest.fixture(params=["config-dir-empty", "config-dir-unset"])
+def no_credentials(request, monkeypatch, tmp_path):
+    """The real SDK client, no key, no profile, pointed at a dead local port: nothing can leave the machine.
+
+    The SDK fails in two ways. Told where its config folder is and finding it empty, it raises CredentialsError;
+    left to its default folder, which does not exist under the empty home, it raises a plain TypeError.
+    """
     for var in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_PROFILE"):
         monkeypatch.delenv(var, raising=False)
     empty = tmp_path / "empty-home"
     empty.mkdir()
     for var in ("ANTHROPIC_CONFIG_DIR", "APPDATA", "HOME", "USERPROFILE", "XDG_CONFIG_HOME"):
         monkeypatch.setenv(var, str(empty))
+    if request.param == "config-dir-unset":
+        monkeypatch.delenv("ANTHROPIC_CONFIG_DIR")
     monkeypatch.setenv("ANTHROPIC_BASE_URL", "http://127.0.0.1:9")
     monkeypatch.setattr(settings, "anthropic_api_key", None)
+    return request.param
 
 
 def ask_with(llm):
@@ -164,8 +171,10 @@ def ask_with(llm):
 
 
 def test_real_sdk_without_credentials_is_llm_unavailable(no_credentials):
-    with pytest.raises(LLMUnavailable, match="ANTHROPIC_API_KEY"):
+    with pytest.raises(LLMUnavailable, match="ANTHROPIC_API_KEY") as info:
         ask_with(AnthropicLLM())
+    raised = {"config-dir-empty": "CredentialsError", "config-dir-unset": "TypeError"}[no_credentials]
+    assert type(info.value.__cause__).__name__ == raised  # each state reaches its own branch of the mapping
 
 
 def test_cli_without_credentials_prints_friendly_line(no_credentials, capsys):
@@ -226,10 +235,19 @@ def test_fetch_with_everything_cached_makes_no_request(two_ids, monkeypatch, cap
     assert "Fetched 2 papers" in capsys.readouterr().out
 
 
-@pytest.mark.parametrize("exc", [
-    urllib.error.HTTPError("u", 429, "Too Many Requests", None, None), urllib.error.URLError("no route"),
-    OSError("reset"), EOFError(), gzip.BadGzipFile("bad"), TimeoutError("slow")])
-def test_fetch_failures_are_one_line_exit_1(two_ids, monkeypatch, capsys, exc):
+@pytest.mark.parametrize("exc, says", [
+    (urllib.error.HTTPError("u", 429, "Too Many Requests", None, None), "arXiv is throttling requests (HTTP 429)"),
+    (urllib.error.HTTPError("u", 503, "Unavailable", None, None), "arXiv is throttling requests (HTTP 503)"),
+    (urllib.error.HTTPError("u", 404, "Not Found", None, None), "arXiv answered HTTP 404"),
+    (urllib.error.URLError("no route"), "arXiv could not be reached (URLError)"),
+    (OSError("reset"), "arXiv could not be reached (OSError)"),
+    (TimeoutError("slow"), "arXiv could not be reached (TimeoutError)"),
+    (EOFError(), "arXiv sent an incomplete or damaged file"),
+    (gzip.BadGzipFile("bad"), "arXiv sent an incomplete or damaged file"),
+    (arxiv.FetchError("arXiv returned something other than the source for 1111.0002 (throttled?)"),
+     "something other than the source for 1111.0002"),
+])
+def test_fetch_failures_say_what_happened_in_one_line(two_ids, monkeypatch, capsys, exc, says):
     write_meta("1111.0001")  # already saved: kept
     monkeypatch.setattr(arxiv.time, "sleep", lambda s: None)
 
@@ -239,9 +257,24 @@ def test_fetch_failures_are_one_line_exit_1(two_ids, monkeypatch, capsys, exc):
     monkeypatch.setattr(arxiv, "_http_get", broken)
     assert cli.main(["fetch"]) == 1
     err = capsys.readouterr().err
-    assert "arXiv unreachable or throttling" in err and "Traceback" not in err
+    assert says in err and "Papers already saved are kept" in err and "Traceback" not in err
+    assert "429" in says or "429" not in err  # only a 429 is called a 429
     assert len(err.strip().splitlines()) == 1
     assert (arxiv.paper_dir("1111.0001") / "meta.json").exists()
+
+
+def test_fetch_that_cannot_write_names_the_file_not_arxiv(two_ids, monkeypatch, capsys):
+    write_meta("1111.0001")
+    write_meta("1111.0002")
+
+    def full_disk(meta):
+        raise PermissionError(13, "Permission denied", "data/papers/1111.0001/paper.pdf.part")
+
+    monkeypatch.setattr(arxiv, "download", full_disk)
+    assert cli.main(["fetch"]) == 1
+    err = capsys.readouterr().err
+    assert "Could not write data/papers/1111.0001/paper.pdf.part (Permission denied)" in err
+    assert "arXiv" not in err and "Traceback" not in err and len(err.strip().splitlines()) == 1
 
 
 def test_fetch_asks_only_for_missing_metadata(two_ids, monkeypatch, capsys):

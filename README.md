@@ -45,8 +45,9 @@ py -3.12 -m uv run python -m app.cli ask "How does the NPI core decide when to s
 
 `ask` prints the answer, its references and the claim check; `--no-verify` skips the check (one call instead of
 two), and `--agentic` lets the model search again before answering. `papers` lists what is downloaded. `fetch`, `index` and `papers` need no API key; only `ask` calls the model. Without
-credentials `ask` prints one line saying so and exits with status 1. `fetch` skips papers already saved; if arXiv is
-unreachable or throttling it prints one line and exits with status 1, keeping what was saved.
+credentials `ask` prints one line saying so and exits with status 1. `fetch` skips papers already saved; if it
+fails it prints one line saying why (arXiv throttling with its HTTP status, arXiv not reachable, a damaged download,
+or a file that could not be written) and exits with status 1, keeping what was saved.
 
 For the web page and API:
 

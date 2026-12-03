@@ -51,5 +51,13 @@ def test_corrupt_source_gz_falls_back_to_pdf(tmp_path):
     assert [x.source for x in load_sections(tmp_path)] == ["pdf"]
 
 
+def test_meta_that_is_not_an_object_leaves_the_folder_name_as_the_id(tmp_path):
+    folder = tmp_path / "1111.0001"
+    folder.mkdir()
+    (folder / "meta.json").write_text("[]")
+    make_pdf(folder / "paper.pdf", ["Only page."])
+    assert [s.paper_id for s in load_sections(folder)] == ["1111.0001"]
+
+
 def test_nothing_usable_gives_empty_list(tmp_path):
     assert load_sections(tmp_path) == []
