@@ -61,7 +61,7 @@ py -3.12 -m uv run python -m app.evaluate --k 1 3 5 8 --json out.json
 py -3.12 -m uv run python -m app.evaluate --answers              # one LLM call per question, asks first
 py -3.12 -m uv run python -m app.evaluate --answers --yes --json out.json
 py -3.12 -m uv run python -m app.evaluate --answers --systems plain agentic          # compare two systems
-py -3.12 -m uv run --with paper-qa==2026.8.12 python -m app.evaluate --answers --systems plain agentic paperqa2
+py -3.12 -m uv run --no-sync --with paper-qa==2026.8.12 --with fhlmi==0.46.2 python -m app.evaluate --answers --systems paperqa2
 ```
 
 `--systems` picks what answers the questions; the answers JSON then holds one result per system, and the table one
@@ -73,7 +73,24 @@ row per system:
   model (through LiteLLM), the same multilingual-e5 embedder and a local manifest, so it looks nothing up online. Its
   answer cites contexts by id; those become numbered passages and `[n]` markers, so citation precision and recall,
   keyword hits and the claim check are computed the same way. PaperQA2 does not quote, so its quote-found rate is
-  n/a. paper-qa is not a project dependency: `uv run --with` adds it for that run only.
+  n/a. paper-qa is not a project dependency: `uv run --with` adds it for that run only, and `--no-sync` keeps uv
+  from removing the `embed` extra from the project's environment while it does. What the adapter
+  (`app/paperqa2.py`) changes from PaperQA2's defaults, and why:
+  - `fhlmi` (PaperQA2's LLM client) is pinned to 0.46.2. paper-qa 2026.8.12 calls a method that fhlmi 0.47 and
+    later no longer have, so without the pin every question fails.
+  - Text only. By default PaperQA2 also parses figures and tables and describes them with an OpenAI model; this
+    project reads text only and the run has no OpenAI key.
+  - No forced tool call. PaperQA2's agent sends `tool_choice="required"` on every turn, which `claude-opus-5-5`
+    rejects, so the parameter is dropped and the model chooses its tools freely.
+  - One embedder, one PDF at a time. PaperQA2 loads the embedding model again for every PDF and every query and
+    keeps the copies: indexing passed 2.7 GB before the last of the five PDFs. With one shared copy a question
+    peaks near 1.6 GB.
+  - The claim check grades each claim against the source text of the context it cites (PaperQA2's chunks are
+    5,000 characters, about seven times this project's), not against PaperQA2's own summary of that text.
+  - A run whose agent raised an exception is recorded as an error. PaperQA2 itself answers "I cannot answer" in
+    that case, which would otherwise count as a declined answer.
+  - Not changed: PaperQA2 embeds without the `query:` / `passage:` prefixes that e5 models are trained with and
+    that this project adds, so its dense search is somewhat weaker than it could be.
 
 Hybrid retrieval is scored only when the optional embedder is installed
 (`py -3.12 -m uv sync --extra embed`); otherwise the run says it skipped it. With the same extra, each retriever also
@@ -136,8 +153,7 @@ py -3.12 -m uv run python -m app.evaluate --json eval/baseline.json
 | hybrid+rerank | section | 0.81 | 0.97 | 1.00 | 1.00 | 0.89 |
 | hybrid+rerank | all gold papers (7 cross) | 0.00 | 0.86 | 0.86 | 0.86 | n/a |
 
-Per-question ranks and hits are in `baseline.json`. Answer-level numbers are not in yet: they need an API key and come
-from the `--answers` run.
+Per-question ranks and hits are in `baseline.json`. Answer-level numbers are in [Baseline (answers)](#baseline-answers).
 
 How to read it:
 
@@ -163,19 +179,76 @@ How to read it:
 - `RERANK` is still `off` by default. These are retrieval numbers on draft labels; whether reranking improves the
   answers, and what it adds to response time, has not been measured.
 
+## Baseline (answers)
+
+Run on 2026-12-03 on the same 32 questions and 380 chunks, all three systems with `claude-opus-5-5` at effort
+`medium` and the claim check on (`claude-opus-5-5` at effort `low`). Per-question answers, citations and verdicts
+are in `answers.json`.
+
+| System | Model | Answered | Errors | Citation precision | Citation recall | Quote found | Supported | Unsupported | Keyword hit | Cannot answer |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plain | claude-opus-5-5 (medium) | 32 | 0 | 0.97 | 0.96 | 1.00 | 0.85 | 0.00 | 0.80 | 0.03 |
+| agentic | claude-opus-5-5 (medium) | 32 | 0 | 0.93 | 1.00 | 1.00 | 0.86 | 0.01 | 0.85 | 0.00 |
+| paperqa2 | claude-opus-5-5 (medium) | 32 | 0 | 0.95 | 0.98 | n/a | 0.64 | 0.08 | 0.70 | 0.00 |
+
+How the run was made:
+
+- `plain` and `agentic` used BM25 search (`EMBED=off`), not hybrid: the laptop the run was made on did not have the
+  memory to hold the embedder next to everything else. Hybrid finds the gold section first a little more often
+  (0.66 against 0.59), so these two rows are, if anything, slightly low. Reranking was off.
+- `paperqa2` ran with the settings listed under [Running it](#running-it). It was stopped once by a memory guard
+  after 6 questions and continued from the 7th; the JSON holds the rows of both parts.
+- One `paperqa2` question, `x-curriculum`, was asked a second time. PaperQA2 had marked its first answer as unsure,
+  and the adapter then dropped that answer's citations and scored it as declined. The adapter now keeps them; the
+  first answer could not be re-scored because its context ids had not been saved.
+
+How to read it:
+
+- All three cite the right papers. Precision below 1 is almost always the NTP paper cited for a question about NPI:
+  NTP summarises NPI, so the citation is fair, and the labels list only NPI as gold. That is 2 questions for
+  `plain`, 3 for `agentic` and 3 for `paperqa2`.
+- Every quote the model gave is in the passage it cites (165 of 165 for `plain`, 184 of 184 for `agentic`).
+- The claim check is where the systems differ. Of the (sentence, passage) pairs it graded, 85% (`plain`, 147 of
+  173) and 86% (`agentic`, 166 of 193) are supported and nearly all the rest are partial: 0 and 2 pairs are
+  unsupported. For `paperqa2`, 64% (235 of 369) are supported and 8% (29) are unsupported, spread over 19 of the 32
+  questions.
+- Part of that gap comes from how PaperQA2 cites. It writes the answer from its own summaries of 5,000-character
+  spans and puts several of them after one sentence, so more of its pairs are a passage that covers only some of
+  the sentence (1.4 passages per cited sentence against 1.1). Counted by sentence instead, a cited sentence has at
+  least one passage that fully supports it in 92% of cases for `plain` (141 of 154), 94% for `agentic` (161 of
+  171) and 81% for `paperqa2` (211 of 261). The gap narrows and does not close.
+- `agentic` ran a follow-up search on 12 of the 32 questions (20 searches). Its clearest gain is `npi-act`: BM25
+  does not put NPI's definition of the ACT program in the first 8 passages, `plain` says the passages do not
+  describe it, and `agentic` searches the NPI paper for it and answers. It also finds the third paper for
+  `x-behavioral-cloning`. That is the whole difference in citation recall (1.00 against 0.96). The extra passages
+  cost a little precision on two cross-paper questions.
+- `paperqa2` writes about twice as much (242 words an answer against 127 and 136) and cites every gold paper
+  except on `x-curriculum`, where it describes NPI's curriculum and says its sources do not name the paper that
+  borrows it. `plain` and `agentic` both name NTP there.
+- Keyword hit is the weakest of these measures: it looks for exact strings taken from this project's own parse of
+  the papers, and a correct answer can use other words. `gti-intersection` and `x-supervision` score 0 for `plain`
+  and `agentic` with answers that read as correct. Treat it as a rough signal, and less so for `paperqa2`, which
+  reads the PDFs and not the LaTeX.
+- What this does not show: whether an answer is correct. No one has graded the answers against the papers, the
+  claim check is itself a model judging a model, and the question labels are still a draft. Each system was run
+  once, so differences of a few points are within what a second run could change.
+
 ## Jump to passage
 
 How often a cited passage is found in its paper's PDF. No LLM and no model: about half a minute on the five papers.
 
 ```bash
-py -3.12 -m uv run python -m app.locate_eval --json eval/locate.json
+py -3.12 -m uv run python -m app.locate_eval --quotes eval/answers.json --json eval/locate.json
 ```
 
 Every chunk is looked up twice, the two ways a citation is:
 
 - **passage**: by the chunk's whole text. This is the fallback when a citation's quote is not found.
-- **sentence**: by one sentence from the middle of the chunk (8 to 40 words), standing in for a model's quote. Real
-  quotes come from `--answers` runs, which need an API key; none have been run yet. 29 chunks have no such sentence.
+- **sentence**: by one sentence from the middle of the chunk (8 to 40 words), standing in for a model's quote.
+  29 chunks have no such sentence.
+
+`--quotes` adds the quotes a model chose: every quoted citation in an `--answers` report is looked up alone in its
+paper's PDF (**quote**), without the passage to fall back on.
 
 Run on 2026-12-03 over the same 380 chunks:
 
@@ -193,6 +266,13 @@ Run on 2026-12-03 over the same 380 chunks:
 | 2206.11795 | sentence | 123 | 1.00 | 1.00 | 1.00 | 0.62 |
 | all | passage | 380 | 1.00 | 1.00 | 1.00 | n/a |
 | all | sentence | 351 | 1.00 | 1.00 | 1.00 | 0.60 |
+
+The quotes from the answer run below (`eval/answers.json`; PaperQA2 does not quote):
+
+| System | Lookup | Lookups | Page found | Page confirmed | Highlight found | Whole quote |
+| --- | --- | --- | --- | --- | --- | --- |
+| plain | quote | 165 | 0.99 | 0.99 | 0.99 | 0.74 |
+| agentic | quote | 184 | 0.99 | 0.99 | 0.99 | 0.74 |
 
 - **Page found**: the lookup returned a page.
 - **Page confirmed**: that page also holds the text by a second method, the share of the text's three-word runs on
@@ -216,8 +296,11 @@ How to read it:
 - 40% of the sentences do not match whole. Of those 140, about 110 contain math, a citation or a reference, which the
   PDF prints differently from the LaTeX source; the rest differ in spacing, in a hyphenated compound broken at a line
   end, or because the parser joined a caption to the sentence.
-- These are stand-in quotes on text taken from the same LaTeX the PDFs were built from. Quotes from a model can be
-  shorter or cut mid-sentence; the answer-level run will give the rate for those.
+- The model's own quotes do better than the stand-in sentences: 346 of 349 find their page and highlight, and 74%
+  match whole against 60%. The quotes run from 5 to 45 words (median 17), and the model tends to pick prose. The 3
+  that find no page are formulas quoted on their own (two answers quote the same NTP equation), which the PDF prints
+  nothing like the LaTeX source. In the app a quote that is not found falls back to its passage, and every passage is
+  found, so these citations still open the right page with the whole passage highlighted.
 - The highlight was also checked by eye in Chromium's PDF viewer, for a sentence with a ligature and a passage of
   six lines.
 

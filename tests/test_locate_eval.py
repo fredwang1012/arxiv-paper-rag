@@ -79,3 +79,44 @@ def test_run_skips_a_paper_without_its_pdf_and_fails_when_none_is_left(capsys):
     assert locate_eval.main([]) == 1
     captured = capsys.readouterr()
     assert "1111.0001: skipped, no PDF" in captured.out and "No papers" in captured.err
+
+
+def test_model_quotes_from_an_answers_report_are_looked_up_in_their_papers(tmp_path, capsys):
+    paper([INTRO, METHOD])
+    answers = tmp_path / "answers.json"
+    answers.write_text(json.dumps({"answers": {"plain": {"questions": [
+        {"id": "q1", "citations": [
+            {"paper_id": "1111.0001", "section": "Method", "quote_found": True,
+             "quote": "gradient descent on synthetic gadgets over many steps"},
+            {"paper_id": "1111.0001", "section": "Intro", "quote": "", "quote_found": False}]},  # no quote: left out
+        {"id": "q2", "error": "LLMTransient: the service was busy"},
+        {"id": "q3", "citations": [
+            {"paper_id": "1111.0001", "section": "Intro", "quote_found": False,
+             "quote": "nine words that are nowhere in this short paper"},
+            {"paper_id": "9999.0009", "section": "Intro", "quote": "a paper that was never downloaded here",
+             "quote_found": True}]},  # no PDF: left out
+    ]}, "paperqa2": {"questions": [{"id": "q1", "citations": [
+        {"paper_id": "1111.0001", "section": "Intro", "quote": "", "quote_found": False}]}]}}}), encoding="utf-8")
+    out = tmp_path / "out.json"
+
+    assert locate_eval.main(["--quotes", str(answers), "--json", str(out)]) == 0
+
+    stdout = capsys.readouterr().out
+    assert "| System | Lookup | Lookups | Page found | Page confirmed | Highlight found | Whole quote |" in stdout
+    assert "| plain | quote | 2 | 0.50 | 0.50 | 0.50 | 0.50 |" in stdout
+    assert "| paperqa2 |" not in stdout  # a system that does not quote has no row
+    assert "plain: no page for q3" in stdout
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["quotes"]["plain"] == {
+        "lookups": 2, "page_found": 1, "page_confirmed": 1, "highlight_found": 1, "whole_quote": 1}
+    assert [(r["system"], r["question"], r["page"]) for r in report["quote_lookups"]] == [
+        ("plain", "q1", 2), ("plain", "q3", None)]
+    assert "papers" in report  # the chunk lookups are still measured and written
+
+
+def test_run_without_an_answers_report_has_no_quote_rows(tmp_path, capsys):
+    paper([INTRO, METHOD])
+    out = tmp_path / "out.json"
+    assert locate_eval.main(["--json", str(out)]) == 0
+    assert "| System |" not in capsys.readouterr().out
+    assert "quotes" not in json.loads(out.read_text(encoding="utf-8"))

@@ -391,7 +391,8 @@ def test_paperqa2_without_the_package_stops_before_spending(setup, capsys, monke
     questions, out = setup
     llm = ScriptedLLM()
     assert evaluate.main(["--questions", str(questions), "--answers", "--yes", "--systems", "paperqa2"], llm=llm) == 1
-    assert "uv run --with paper-qa==" in capsys.readouterr().err and llm.calls == []
+    err = capsys.readouterr().err
+    assert "uv run --with paper-qa==" in err and "--with fhlmi==" in err and llm.calls == []
 
 
 def test_runner_for_an_injected_system_and_unknown_names(setup):
