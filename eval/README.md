@@ -163,6 +163,64 @@ How to read it:
 - `RERANK` is still `off` by default. These are retrieval numbers on draft labels; whether reranking improves the
   answers, and what it adds to response time, has not been measured.
 
+## Jump to passage
+
+How often a cited passage is found in its paper's PDF. No LLM and no model: about half a minute on the five papers.
+
+```bash
+py -3.12 -m uv run python -m app.locate_eval --json eval/locate.json
+```
+
+Every chunk is looked up twice, the two ways a citation is:
+
+- **passage**: by the chunk's whole text. This is the fallback when a citation's quote is not found.
+- **sentence**: by one sentence from the middle of the chunk (8 to 40 words), standing in for a model's quote. Real
+  quotes come from `--answers` runs, which need an API key; none have been run yet. 29 chunks have no such sentence.
+
+Run on 2026-12-03 over the same 380 chunks:
+
+| Paper | Lookup | Lookups | Page found | Page confirmed | Highlight found | Whole quote |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1511.06279 | passage | 55 | 1.00 | 0.98 | 1.00 | n/a |
+| 1511.06279 | sentence | 53 | 1.00 | 1.00 | 1.00 | 0.66 |
+| 1710.01813 | passage | 57 | 1.00 | 1.00 | 1.00 | n/a |
+| 1710.01813 | sentence | 54 | 1.00 | 1.00 | 1.00 | 0.56 |
+| 1803.01840 | passage | 66 | 1.00 | 1.00 | 1.00 | n/a |
+| 1803.01840 | sentence | 65 | 1.00 | 1.00 | 1.00 | 0.57 |
+| 2003.06085 | passage | 63 | 1.00 | 1.00 | 1.00 | n/a |
+| 2003.06085 | sentence | 56 | 1.00 | 1.00 | 1.00 | 0.59 |
+| 2206.11795 | passage | 139 | 1.00 | 1.00 | 1.00 | n/a |
+| 2206.11795 | sentence | 123 | 1.00 | 1.00 | 1.00 | 0.62 |
+| all | passage | 380 | 1.00 | 1.00 | 1.00 | n/a |
+| all | sentence | 351 | 1.00 | 1.00 | 1.00 | 0.60 |
+
+- **Page found**: the lookup returned a page.
+- **Page confirmed**: that page also holds the text by a second method, the share of the text's three-word runs on
+  each page (a page counts with at least half the best page's share).
+- **Highlight found**: the lookup returned rectangles, and the words drawn under them on the page spell out every
+  matched string.
+- **Whole quote**: the sentence matched in one piece. Otherwise the highlight covers the six-word windows of it that
+  matched, which leaves out the words next to math, citations and references.
+
+How to read it:
+
+- Every lookup finds a page and a highlight. The one passage whose page is not confirmed, `1511.06279#c8`, starts
+  on page 2 and continues on page 3: the lookup opens page 2, where it starts, and the second method prefers page 3,
+  which holds more of it.
+- Before this run the highlight was drawn by searching the PDF for the matched strings, and that search does not see
+  through ligatures: a string with "fi" or "fl" in it found nothing. 48 of the 351 sentence lookups (14%) opened the
+  right page with no highlight at all, and 8% of a passage's matched windows were left out of its highlight.
+  Matching now runs on the page's own words and keeps their rectangles, so a match always has a highlight.
+- One sentence lookup found no page before, because of the "?" the parser leaves for a figure reference. Those marks
+  now break a window the way LaTeX commands do, and typographic quotes and dashes match their plain forms.
+- 40% of the sentences do not match whole. Of those 140, about 110 contain math, a citation or a reference, which the
+  PDF prints differently from the LaTeX source; the rest differ in spacing, in a hyphenated compound broken at a line
+  end, or because the parser joined a caption to the sentence.
+- These are stand-in quotes on text taken from the same LaTeX the PDFs were built from. Quotes from a model can be
+  shorter or cut mid-sentence; the answer-level run will give the rate for those.
+- The highlight was also checked by eye in Chromium's PDF viewer, for a sentence with a ligature and a passage of
+  six lines.
+
 ### Label history
 
 The numbers moved three times, all on the same 32 questions; no question was reworded.

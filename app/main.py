@@ -179,6 +179,17 @@ def ask_endpoint(req: AskRequest) -> dict:
         raise HTTPException(502, error_message(e))
 
 
+def _pdf_and_passage(paper_id: str, chunk: str) -> tuple[Path, str]:
+    """A listed paper's PDF and the text of one of its chunks ("" when the chunk is not this paper's)."""
+    c = get_corpus()
+    if paper_id not in c.metas:  # only listed papers: the id never reaches the file system unchecked
+        raise HTTPException(404, "No such paper.")
+    pdf = arxiv.paper_dir(paper_id) / "paper.pdf"
+    if not pdf.is_file():
+        raise HTTPException(404, "This paper's PDF has not been downloaded.")
+    return pdf, next((ch.text for ch in c.chunks if ch.id == chunk and ch.paper_id == paper_id), "")
+
+
 @app.get("/api/papers/{paper_id}/pdf", dependencies=[Depends(guard_pdf)])
 def paper_pdf(paper_id: str, quote: str = Query(default="", max_length=1000),
               chunk: str = Query(default="", max_length=100)) -> Response:
@@ -186,16 +197,10 @@ def paper_pdf(paper_id: str, quote: str = Query(default="", max_length=1000),
 
     The plain file is streamed from disk. Highlighting is skipped while RENDER_SLOTS other requests are doing it.
     """
-    c = get_corpus()
-    if paper_id not in c.metas:  # only listed papers: the id never reaches the file system unchecked
-        raise HTTPException(404, "No such paper.")
-    pdf = arxiv.paper_dir(paper_id) / "paper.pdf"
-    if not pdf.is_file():
-        raise HTTPException(404, "This paper's PDF has not been downloaded.")
+    pdf, passage = _pdf_and_passage(paper_id, chunk)
     headers = {"Content-Disposition": f'inline; filename="{paper_id.replace("/", "_")}.pdf"',
                "X-Content-Type-Options": "nosniff",
                "Cache-Control": "private, max-age=3600"}  # the same citation reopened costs nothing
-    passage = next((ch.text for ch in c.chunks if ch.id == chunk and ch.paper_id == paper_id), "")
     if (quote or passage) and _render.acquire(timeout=RENDER_WAIT_S):
         try:
             loc = pdflocate.locate(pdf, quote, passage)
@@ -206,6 +211,32 @@ def paper_pdf(paper_id: str, quote: str = Query(default="", max_length=1000),
         finally:
             _render.release()
     return FileResponse(pdf, media_type="application/pdf", headers=headers)
+
+
+@app.get("/api/papers/{paper_id}/locate", dependencies=[Depends(guard_pdf)])
+def paper_locate(paper_id: str, quote: str = Query(default="", max_length=1000),
+                 chunk: str = Query(default="", max_length=100)) -> dict:
+    """Where the quote (or the cited chunk's text) is in the paper's PDF, for a viewer that draws its own highlight.
+
+    page is 1-based. rects holds one [x0, y0, x1, y1] per line of matched text, in PDF points from the page's top-left
+    corner; page_width and page_height are in the same unit. matched lists the strings that were found. page is null
+    when nothing was found. Reading a PDF shares the render slots, so a busy server answers 503.
+    """
+    pdf, passage = _pdf_and_passage(paper_id, chunk)
+    loc = None
+    if quote or passage:
+        if not _render.acquire(timeout=RENDER_WAIT_S):
+            raise HTTPException(503, "Busy; try again shortly.", headers={"Retry-After": "1"})
+        try:
+            loc = pdflocate.locate(pdf, quote, passage)
+        except Exception:  # an unreadable PDF has no locations
+            pass
+        finally:
+            _render.release()
+    if loc is None:
+        return {"page": None, "page_width": None, "page_height": None, "rects": [], "matched": []}
+    return {"page": loc.page, "page_width": round(loc.size[0], 2), "page_height": round(loc.size[1], 2),
+            "rects": [[round(v, 2) for v in rect] for rect in loc.rects], "matched": loc.needles}
 
 
 @app.get("/")

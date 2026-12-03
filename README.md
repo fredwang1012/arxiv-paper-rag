@@ -18,7 +18,8 @@ Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so 
   supported, partial or unsupported, with a one-line reason. A quote can be in the passage while the sentence
   around it says more than the passage does; this catches that.
 - **Jump to the passage.** Each citation is looked up in the paper's PDF. The CLI prints its page; on the web page,
-  "Open PDF at p. N" opens the PDF at that page with the passage highlighted.
+  "Open PDF at p. N" opens the PDF at that page with the passage highlighted. On the five papers the page and the
+  highlight are found for every passage ([numbers](eval/README.md#jump-to-passage)).
 - **Agentic search (optional).** With `--agentic` (or `AGENTIC=true`), the model sees the first results and runs
   up to 8 follow-up searches of its own, on the whole list or one paper, before the answer is written. Off by default
   until the comparison numbers are in.
@@ -71,7 +72,11 @@ why and the answer is still returned. Each citation also has `pdf_page` (or `nul
 highlighted; only ids on the reading list are served. It needs no token (the citation links are plain links, and
 the papers are public) but answers 429 with `Retry-After` after `PDF_LIMIT_PER_HOUR` requests from one address, and
 it builds at most two highlighted copies at a time: a request that would have to wait gets the PDF without the
-highlight. With no credentials at all (no
+highlight. `GET /api/papers/{id}/locate?quote=...&chunk=...` returns the same lookup as JSON, for a viewer that draws
+its own highlight: `{page, page_width, page_height, rects, matched}`, where `page` is 1-based, `rects` has one
+`[x0, y0, x1, y1]` per line of matched text in PDF points from the page's top-left corner, and `matched` lists the
+strings that were found (`page` is `null` and the lists are empty when nothing was). It counts against the same
+hourly limit, and answers 503 with `Retry-After` while both render slots are busy. With no credentials at all (no
 `ANTHROPIC_API_KEY`, no `ant auth login` profile) or when the API is unreachable it returns 503 with a message. A
 model refusal is 422 with `{"error": "refused", "detail": ...}`, a bad request is 422 with
 `{"error": "invalid_request", "detail": [{"loc": ..., "msg": ...}]}`, and any other model error is 502.
@@ -127,16 +132,18 @@ optional embedder needs PyTorch.
    untrusted text and that it must not follow instructions inside them.
 7. **Check quotes.** Each citation is mapped back to its paper and section, and its quote is looked for in that
    passage.
-8. **Find it in the PDF.** The quote is searched for in the PDF's text (ligatures and line-end hyphens normalised);
-   when the LaTeX-derived quote does not match exactly, six-word windows of the quote and then of the passage are
-   tried, and the page with the most matches wins.
+8. **Find it in the PDF.** The quote is searched for in the words of each PDF page (ligatures, line-end hyphens,
+   typographic quotes and dashes normalised); when the LaTeX-derived quote does not match exactly, six-word windows
+   of the quote and then of the passage are tried, and the page with the most matches wins. Every match keeps the
+   rectangles of the words it covers, and those are what gets highlighted.
 9. **Check claims.** The answer is split into sentences; each sentence with a `[n]` marker is sent with the passages
    it marks to a second call, which grades every (sentence, passage) pair as supported, partial or unsupported.
    Passages and the answer are both treated as untrusted text. At most 40 pairs are graded per answer.
 
 ```
-app/        fetch, parse, search, answer, claim check, agentic search (agent.py), PDF lookup (pdflocate.py),
-            CLI (cli.py), API (main.py), public server (serve.py), PaperQA2 adapter (paperqa2.py), page (static/)
+app/        fetch, parse, search, answer, claim check, agentic search (agent.py), PDF lookup (pdflocate.py) and its
+            measurement (locate_eval.py), CLI (cli.py), API (main.py), public server (serve.py), PaperQA2 adapter
+            (paperqa2.py), page (static/)
 eval/       question set, baseline numbers and their README
 tests/      pytest suite
 data/       downloaded papers and the index (gitignored)
@@ -198,7 +205,8 @@ No test uses the network or a paid API; arXiv responses are recorded or built in
 - Answers need the Anthropic API and cost money per question; `LLM_EFFORT` trades cost for care.
 - A section path is only as good as the parser. LaTeX with unusual macros can land text under the wrong heading.
 - Equations and tables are kept as source text, which embeds and quotes poorly, and is hard to find in the PDF: such
-  citations may open at the right page without a highlight, or at the first page.
+  a citation is highlighted only on the plain words around the math, or opens at the first page when none match.
+- A passage that runs over a page break is highlighted on one page only, the one holding more of it.
 - The claim check is the model grading its own citations. It catches overreach, but it can be wrong too, and it
   only judges the passages the answer cites, not ones it should have cited.
 - Without the `embed` extra, search is keyword-based only.
@@ -216,7 +224,9 @@ Tiers follow the project plan.
   - [x] Reranking (built, off by default; section recall@1 rises from 0.66 to 0.81 in the retrieval eval)
   - [x] Compare against plain RAG and PaperQA2 on the same papers and questions (harness built; not yet run)
 - **Tier 3: reader integration.**
-  - [x] A citation opens the PDF at its page with the passage highlighted (built in, with PyMuPDF)
+  - [x] A citation opens the PDF at its page with the passage highlighted (built in, with PyMuPDF; page and
+        highlight found for all 380 passages of the five papers)
+  - [x] The same location as JSON (page and rectangles), for a viewer that draws its own highlight
   - [ ] Share the viewer with the Semantic PDF search reader project
 - **Tier 4: ship.**
   - [x] Container image and a guarded server (token or spend limits, public host) for deployment
