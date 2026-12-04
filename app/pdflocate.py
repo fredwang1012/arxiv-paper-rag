@@ -57,6 +57,12 @@ def _norm(text: str) -> str:
     return " ".join(_fold(text).replace("-\n", "").split())
 
 
+def runs(text: str) -> set[str]:
+    """The three-word runs of a text, folded as the PDF words are, without words that hold LaTeX commands."""
+    words = [w for w in _norm(text).split() if not _LATEX_WORD.search(w)]
+    return {" ".join(words[i:i + 3]) for i in range(len(words) - 2)}
+
+
 def _read_page(page: pymupdf.Page) -> _Page:
     words = page.get_text("words")  # x0, y0, x1, y1, word, block, line, number in line
     lines: dict[tuple[int, int], int] = {}

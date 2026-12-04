@@ -21,8 +21,9 @@ Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so 
   "Open PDF at p. N" opens the PDF at that page with the passage highlighted. On the five papers the page and the
   highlight are found for every passage ([numbers](eval/README.md#jump-to-passage)).
 - **Agentic search (optional).** With `--agentic` (or `AGENTIC=true`), the model sees the first results and runs
-  up to 8 follow-up searches of its own, on the whole list or one paper, before the answer is written. Off by default
-  until the comparison numbers are in.
+  up to 8 follow-up searches of its own, on the whole list or one paper, before the answer is written. Off by
+  default. In the eval it answers 29 of the 32 questions fully, against 23 for one search
+  ([numbers](eval/README.md#correctness-against-reference-answers)).
 - **Hybrid search.** BM25 keyword scoring, plus multilingual-e5 embeddings when the `embed` extra is installed.
   An optional cross-encoder reranker (`RERANK=auto`, same extra) reorders the top 30 candidates.
 - **Three ways in.** A command line, a JSON API and a one-page web UI.
@@ -149,7 +150,7 @@ optional embedder needs PyTorch.
 ```
 app/        fetch, parse, search, answer, claim check, agentic search (agent.py), PDF lookup (pdflocate.py) and its
             measurement (locate_eval.py), CLI (cli.py), API (main.py), public server (serve.py), PaperQA2 adapter
-            (paperqa2.py), page (static/)
+            (paperqa2.py), eval (evaluate.py) and its second grader (judge.py), page (static/)
 eval/       question set, baseline numbers and their README
 tests/      pytest suite
 data/       downloaded papers and the index (gitignored)
@@ -157,16 +158,18 @@ data/       downloaded papers and the index (gitignored)
 
 ## Evaluation
 
-`app/evaluate.py` scores retrieval on 32 questions about the five papers, with no model call. The questions and their
-gold section labels were drafted from the parsed paper text and checked by script; nobody who knows the papers has
-reviewed them yet, so treat the numbers as provisional. Section recall counts a hit when its own section title
-contains a gold substring for that hit's paper. Setup, metrics and how
-the labels changed are in [eval/README.md](eval/README.md).
+`app/evaluate.py` scores retrieval on 32 questions about the five papers, with no model call. The questions, their
+gold section labels and their reference answers were drafted from the parsed paper text and checked by script; nobody
+who knows the papers has reviewed them yet, so treat the numbers as provisional. Section recall counts a hit when its
+own section title contains a gold substring for that hit's paper. Setup, metrics and how the labels changed are in
+[eval/README.md](eval/README.md).
 
 ```bash
 py -3.12 -m uv run python -m app.evaluate                # retrieval only, free
 py -3.12 -m uv run python -m app.evaluate --answers      # model calls per question; asks first
 py -3.12 -m uv run python -m app.evaluate --answers --systems plain agentic   # side by side
+py -3.12 -m uv run python -m app.evaluate --source pdf --answers              # the same, on PDF page text
+py -3.12 -m uv run python -m app.judge data/eval/answers.json                 # a second model grades the answers
 ```
 
 `--systems paperqa2` runs PaperQA2 on the same questions and metrics; the command and the settings it needs are in
@@ -195,24 +198,38 @@ default (`RERANK=off`); its effect on answers and on response time has not been 
 
 Answers, run on 2026-12-03 with the claim check on. `plain` is one search and one answer, `agentic` lets the model
 search again, and `paperqa2` is [PaperQA2](https://github.com/Future-House/paper-qa) on the same PDFs with the same
-model:
+model. "Correct" is the share of answers a second model (`claude-sonnet-5-5`) judged to make every point of the
+question's reference answer:
 
-| System | Model | Answered | Errors | Citation precision | Citation recall | Quote found | Supported | Unsupported | Keyword hit | Cannot answer |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| plain | claude-opus-5-5 (medium) | 32 | 0 | 0.97 | 0.96 | 1.00 | 0.85 | 0.00 | 0.80 | 0.03 |
-| agentic | claude-opus-5-5 (medium) | 32 | 0 | 0.93 | 1.00 | 1.00 | 0.86 | 0.01 | 0.85 | 0.00 |
-| paperqa2 | claude-opus-5-5 (medium) | 32 | 0 | 0.95 | 0.98 | n/a | 0.64 | 0.08 | 0.70 | 0.00 |
+| System | Model | Citation precision | Citation recall | Section precision | Section recall | Quote found | Supported | Unsupported | Correct |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plain | claude-opus-5-5 (medium) | 0.97 | 0.96 | 0.59 | 0.92 | 0.99 | 0.87 | 0.01 | 0.72 |
+| agentic | claude-opus-5-5 (medium) | 0.96 | 1.00 | 0.62 | 0.98 | 1.00 | 0.86 | 0.01 | 0.91 |
+| paperqa2 | claude-opus-5-5 (medium) | 0.94 | 0.97 | n/a | n/a | n/a | 0.67 | 0.08 | 0.88 |
 
-All three cite the right papers. The difference is in the claim check, where a second model call grades each cited
-sentence against the passage it cites: 85% of this project's (sentence, passage) pairs are judged fully supported
-and almost none unsupported, against 64% and 8% for PaperQA2. Some of that is how PaperQA2 cites (several long
-passages after one sentence); counted by sentence the figures are 92%, 94% and 81%. Agentic retrieval recovers the
-one question plain search could not answer and costs a little citation precision. `plain` and `agentic` were run
-with BM25 search only, for lack of memory on the machine used, and each system was run once.
+- **Citations.** All three cite the right papers. This project's answers also cite a gold section for 92% (`plain`)
+  and 98% (`agentic`) of the gold papers. Section precision is about 0.6 because each label names only the most
+  specific section that holds the answer: most of the rest are other sections of the right paper, and the claim
+  check rates those citations almost as well as the ones in gold sections. PaperQA2 cites spans of the PDF and
+  names no section.
+- **Claims.** The claim check grades each cited sentence against the passage it cites: 87% and 86% of this
+  project's (sentence, passage) pairs are judged fully supported and 1% unsupported, against 67% and 8% for
+  PaperQA2. Some of that is how PaperQA2 cites (several long passages after one sentence); counted by sentence the
+  figures are 92%, 91% and 83%. Repeating the check with a second model gives the same rates within 0.03 for every
+  system, and the two graders agree on 93% of this project's pairs (kappa 0.67 and 0.73).
+- **Correctness.** `agentic` answers 29 of the 32 questions fully, PaperQA2 28 and `plain` 23. On each of the 7
+  questions where `agentic` beats `plain` it had searched again for the point `plain` left out.
+- **LaTeX against PDF text.** The same questions on plain PDF page text: the gold text is in the top 3 hits for 26
+  questions against 30 with LaTeX, and answers cite it less often (0.83 against 0.92), while correctness (24 of 32
+  against 23) and claim support (0.85 against 0.87) are level. What LaTeX adds is the section in the citation, which
+  page text cannot give.
+
+`plain` and `agentic` were run with BM25 search only, for lack of memory on the machine used, and each system was
+run once: an earlier run the same day differs by up to 0.03 on the citation and claim columns.
 [eval/README.md](eval/README.md#baseline-answers) has the details and the caveats.
 
-The question labels are a draft: nobody who knows the papers has reviewed them yet, and nobody has graded the answers
-themselves for correctness.
+The question labels and the reference answers are a draft: nobody who knows the papers has reviewed them yet. Both
+graders are Claude models, and no person has graded a sample of the answers.
 
 ## Tests
 
@@ -230,8 +247,9 @@ No test uses the network or a paid API; arXiv responses are recorded or built in
 - Equations and tables are kept as source text, which embeds and quotes poorly, and is hard to find in the PDF: such
   a citation is highlighted only on the plain words around the math, or opens at the first page when none match.
 - A passage that runs over a page break is highlighted on one page only, the one holding more of it.
-- The claim check is the model grading its own citations. It catches overreach, but it can be wrong too, and it
-  only judges the passages the answer cites, not ones it should have cited.
+- The claim check is a model grading a model's citations. A second model agrees with it on 93% of the pairs from
+  this project's eval answers, but both are Claude models and no person has checked a sample. It only judges the
+  passages the answer cites, not ones it should have cited.
 - Without the `embed` extra, search is keyword-based only.
 
 ## Roadmap
@@ -239,13 +257,13 @@ No test uses the network or a paid API; arXiv responses are recorded or built in
 Tiers follow the project plan.
 
 - **Tier 1: MVP (done).** Fixed reading list, LaTeX parsing, hybrid search, section citations, a 32-question eval with
-  retrieval baselines and answer-level numbers. Left: review the eval labels.
+  retrieval baselines and answer-level numbers. Left: review the eval labels and reference answers.
 - **Tier 2: better than plain RAG.**
-  - [x] LaTeX-source parsing (done in Tier 1)
+  - [x] LaTeX-source parsing (done in Tier 1; against PDF page text it finds the gold text in the top 3 for 30 questions against 26, with the same answer correctness)
   - [x] Claim check: each cited passage is graded against the sentence that cites it
-  - [x] Agentic multi-step retrieval: the model searches again and refines its query (citation recall 1.00 against 0.96 for one search; same claim support)
+  - [x] Agentic multi-step retrieval: the model searches again and refines its query (29 of 32 answers fully correct against 23 for one search; same claim support)
   - [x] Reranking (built, off by default; section recall@1 rises from 0.66 to 0.81 in the retrieval eval)
-  - [x] Compare against plain RAG and PaperQA2 on the same papers and questions (claims fully supported: 85% plain, 86% agentic, 64% PaperQA2)
+  - [x] Compare against plain RAG and PaperQA2 on the same papers and questions (claims fully supported: 87% plain, 86% agentic, 67% PaperQA2; answers fully correct: 72%, 91%, 88%)
 - **Tier 3: reader integration.**
   - [x] A citation opens the PDF at its page with the passage highlighted (built in, with PyMuPDF; page and
         highlight found for all 380 passages of the five papers)

@@ -1,0 +1,1522 @@
+{
+  "date": "2026-12-03T17:56:16-05:00",
+  "answers_file": "eval/answers-pdf.json",
+  "judge": {
+    "model": "claude-sonnet-5-5",
+    "effort": "medium"
+  },
+  "systems": {
+    "plain": {
+      "answer_model": "claude-opus-5-5",
+      "summary": {
+        "correctness": {
+          "graded": 32,
+          "correct": 24,
+          "partial": 6,
+          "incorrect": 2,
+          "correct_rate": 0.75,
+          "errors": 0,
+          "no_reference": 0
+        },
+        "claims": {
+          "pairs": 165,
+          "compared": 165,
+          "agreement": 0.9333333333333333,
+          "kappa": 0.7175097276264593,
+          "first_support_rate": 0.8484848484848485,
+          "second_support_rate": 0.8787878787878788,
+          "first_unsupported_rate": 0.0,
+          "second_unsupported_rate": 0.0,
+          "confusion": {
+            "supported>supported": 137,
+            "supported>partial": 3,
+            "supported>unsupported": 0,
+            "partial>supported": 8,
+            "partial>partial": 17,
+            "partial>unsupported": 0,
+            "unsupported>supported": 0,
+            "unsupported>partial": 0,
+            "unsupported>unsupported": 0
+          },
+          "no_passages": 0,
+          "errors": 0
+        }
+      },
+      "questions": [
+        {
+          "id": "npi-components",
+          "type": "factual",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states all three components from the reference (task-agnostic recurrent core, persistent key-value program memory, domain-specific encoders) with no contradiction; the extra NTP-paper note is additional detail."
+          },
+          "claims": [
+            {
+              "claim": "The encoders let a single NPI operate in multiple perceptually diverse environments [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Abstract states domain-specific encoders enable a single NPI to operate in multiple perceptually diverse environments."
+            },
+            {
+              "claim": "It outputs the key of the next program to call, that program's arguments, and a termination flag [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says core output is a key for next program, arguments, and a termination flag."
+            },
+            {
+              "claim": "The program memory stores learnable program embeddings [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Program embeddings are stored in a learnable persistent memory."
+            },
+            {
+              "claim": "It is essential for learning and re-using programs in a continual manner [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the program-memory is essential for learning and re-using programs in a continual manner."
+            },
+            {
+              "claim": "In its account the three learnable components are a domain-specific encoder f_enc, an LSTM f_lstm and an output decoder f_dec [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage lists domain-specific encoder f_enc, LSTM f_lstm, and output decoder f_dec as the three learnable components."
+            }
+          ]
+        },
+        {
+          "id": "npi-core-stop",
+          "type": "term",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states the end-of-program probability is compared to a 0.5 threshold and the current program is popped off the call stack to return control to the caller, matching the reference; the omitted detail about restoring the caller's LSTM state and embedding is minor, and the extra detail does not contradict it."
+          },
+          "claims": [
+            {
+              "claim": "At each step the NPI core's output decoder produces an end-of-program probability along with the next program and its arguments [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "The passage gives ri, pi+1, ai+1 = fdec(hi), so the decoder outputs all three."
+            },
+            {
+              "claim": "When that probability exceeds a threshold \u03b1 (set to 0.5), the current program is popped off the call stack and control returns to the caller [6].",
+              "passage": 6,
+              "first": "supported",
+              "second": "supported",
+              "reason": "The passage says the program is popped from the stack and control returns to the caller when the probability exceeds \u03b1 (0.5)."
+            },
+            {
+              "claim": "Otherwise, if the program is not primitive, it calls a sub-program with arguments; if it is primitive, it performs a low-level action in the environment [6].",
+              "passage": 6,
+              "first": "supported",
+              "second": "supported",
+              "reason": "The passage describes a sub-program call for non-primitive programs and a low-level action for primitive ones."
+            },
+            {
+              "claim": "In the original NPI inference algorithm, the program keeps stepping while r < \u03b1, with r computed as fend(h) from the LSTM hidden state [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Algorithm 1 loops while r < \u03b1 and sets r \u2190 fend(h) from the LSTM hidden state."
+            },
+            {
+              "claim": "NTP keeps the same stopping rule (return when rt exceeds \u03b1 = 0.5) [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "The passage says the NTP program returns to the caller when rt exceeds \u03b1 (set to 0.5)."
+            }
+          ]
+        },
+        {
+          "id": "npi-training",
+          "type": "method",
+          "correctness": {
+            "verdict": "partial",
+            "reason": "The answer correctly identifies supervision from execution traces but states the passages do not explain how the curriculum selects examples, missing the reference's error-proportional adaptive sampling."
+          },
+          "claims": [
+            {
+              "claim": "NPI is trained with curriculum learning and supervision via example execution traces: for each program, the trace gives example sequences of calls to its immediate subprograms, conditioned on the input [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states training uses curriculum learning and example execution traces with sequences of calls to immediate subprograms conditioned on input."
+            },
+            {
+              "claim": "The approach deliberately uses far fewer labeled examples than standard supervised learning, with richer labels so the model can learn compositional structure [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the paper's approach provides far fewer labeled examples with richer labels enabling learning compositional structure, in contrast to large labeled datasets."
+            },
+            {
+              "claim": "This supervision teaches NPI to move its pointers so that key operations can be done using only local information, which appears to help generalization [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says NPI is taught (supervised) to move pointers so key operations use only local information, which appears to help generalization."
+            }
+          ]
+        },
+        {
+          "id": "npi-sort-length",
+          "type": "factual",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states NPI sorted arrays up to size 60 after training on lengths up to 20, matching the reference; the extra detail does not contradict it."
+          },
+          "claims": [
+            {
+              "claim": "NPI was trained on bubblesort with arrays of single-digit numbers from length 2 to 20 [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states both seq2seq LSTM and NPI were trained on bubblesort for single-digit arrays of length 2 to 20."
+            },
+            {
+              "claim": "At 60 and beyond it failed because pointer sweeps across the array took the wrong number of steps, which suggests counting is the limiting factor [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage reports failure at 60+ with pointer sweeps taking wrong number of steps, suggesting counting is limiting."
+            },
+            {
+              "claim": "For comparison, sequence-to-sequence LSTMs failed to generalize beyond length 25 [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the seq2seq LSTMs fail to generalize beyond length 25."
+            }
+          ]
+        },
+        {
+          "id": "npi-act",
+          "type": "term",
+          "correctness": {
+            "verdict": "incorrect",
+            "reason": "The answer says the question cannot be answered from the material, while the reference defines ACT as a shared general-purpose program that sends low-level actions to the environment and calls no sub-programs."
+          }
+        },
+        {
+          "id": "ntp-components",
+          "type": "factual",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer names all three reference components (Task Specification Interpreter, Task Specification Encoder, core network), and its extra detail does not contradict the reference."
+          },
+          "claims": [
+            {
+              "claim": "The Task Specification Encoder maps a task specification into a vector space [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states the Task Specification Encoder transforms a task specification into a vector space."
+            },
+            {
+              "claim": "Like the NPI architecture, NTP also has two supporting modules: domain-specific task encoders that turn an observation into a state representation, and a key-value memory that stores and retrieves program embeddings using the program key predicted by the core network [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says NTP implements two NPI-like modules: task encoders mapping observations to states and a key-value memory using the predicted program key."
+            },
+            {
+              "claim": "NTP can also use existing tools and subroutines, such as a motion planner, through APIs, so that learning happens at an abstract level [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage describes scaling NTP with APIs using existing tools like a motion planner so learning is at an abstract level."
+            }
+          ]
+        },
+        {
+          "id": "ntp-scoping",
+          "type": "term",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states the contiguous-subsequence requirement and the information-hiding rationale, including modularity, reusability and generalisation, with no contradictions."
+          },
+          "claims": [
+            {
+              "claim": "The goal is to pick the optimal contiguous span {xp,...,xq} [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states the goal is to find the optimal contiguous subsequence {xp..xq}."
+            },
+            {
+              "claim": "At each temporal location it predicts Start/End/Inside/Outside labels, then takes the most probable start and end points [8][4].",
+              "passage": 4,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage 4 supports taking argmax start and end points but not the four per-location labels."
+            },
+            {
+              "claim": "At each temporal location it predicts Start/End/Inside/Outside labels, then takes the most probable start and end points [8][4].",
+              "passage": 8,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage 8 supports the four labels per location but not selecting the most probable start and end points."
+            },
+            {
+              "claim": "Applied recursively along the program execution trace, this breaks a long task specification into increasingly fine-grained pieces, for example cutting a pick_and_place demonstration down to just the pick part [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage describes recursive invocation decomposing long specs into finer pieces, with pick_and_place reduced to pick."
+            },
+            {
+              "claim": "Why it is needed: a sub-task specification \"should only access relevant information to the sub-task,\" and the constraint enforces information hiding from high-level to low-level programs [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage quotes the sub-task access requirement and the information-hiding purpose of the scoping constraint."
+            },
+            {
+              "claim": "The NTP (no scope) variant, which feeds the entire demonstration to subprograms [1], underperforms full NTP, and its performance drops as task size grows.",
+              "passage": 1,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage 1 defines NTP (no scope) as feeding the entire demonstration but gives no underperformance or drop with task size."
+            },
+            {
+              "claim": "The authors take this to mean that information hiding lets programs learn modularized, reusable semantics, which is crucial for generalizing to new tasks [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the drop implies programs learn modularized reusable semantics via information hiding, crucial for generalization."
+            }
+          ]
+        },
+        {
+          "id": "ntp-apis",
+          "type": "term",
+          "correctness": {
+            "verdict": "partial",
+            "reason": "The answer mentions moving the robot and closing/opening the gripper but never names move_to, grip and release, and it says no complete list is given."
+          },
+          "claims": [
+            {
+              "claim": "Each API takes specific arguments, such as an object category or the end effector's target position, and NTP learns both which API to select and what arguments to give it [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states APIs take specific arguments like object category or target position and NTP jointly learns to select APIs and generate arguments."
+            },
+            {
+              "claim": "In the block-stacking example, the bottom-level API call moves the robot and closes or opens the gripper [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the bottom-level API call moves the robot and closes/opens the gripper in the block-stacking example."
+            },
+            {
+              "claim": "The APIs are meant to reuse existing tools and subroutines, such as a motion planner, so that learning can happen at an abstract level [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says to scale up, it is desirable to use existing tools and subroutines (e.g., motion planner) so learning occurs at an abstract level."
+            },
+            {
+              "claim": "The authors say that a richer set, such as velocity- and torque-based controllers, is future work [6].",
+              "passage": 6,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Future work item 2 is devising a richer set of APIs such as velocity and torque-based controllers."
+            }
+          ]
+        },
+        {
+          "id": "ntp-generalization",
+          "type": "factual",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer names task length, task topology and task semantics with descriptions matching the reference, and its extra examples do not contradict it."
+          },
+          "claims": [
+            {
+              "claim": "NTP aims to generalize to three kinds of variation in task structure [2][3]: 1) Task length: a varying number of steps as the problem grows, e.g., more objects to transport [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 2 lists the three variation types and defines task length as varying steps with more objects to transport."
+            },
+            {
+              "claim": "NTP aims to generalize to three kinds of variation in task structure [2][3]: 1) Task length: a varying number of steps as the problem grows, e.g., more objects to transport [2].",
+              "passage": 3,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage 3 names the three variations in Fig. 4 but does not give the 'more objects to transport' example."
+            },
+            {
+              "claim": "2) Task topology: different permutations and combinations of sub-tasks that reach the same end goal, e.g., manipulating objects in different orders [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 2 defines task topology as flexible permutations and combinations of sub-tasks to the same end goal, with the objects-in-different-orders example."
+            },
+            {
+              "claim": "3) Task semantics: different task definitions and success conditions, e.g., placing objects into a different container [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 2 defines task semantics as varying task definitions and success conditions, e.g. placing objects into a different container."
+            }
+          ]
+        },
+        {
+          "id": "ntp-sorting-tasks",
+          "type": "factual",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states 256 total tasks (4^4) and 4 training tasks with 252 held out, matching the reference; the extra rationale does not contradict it."
+          },
+          "claims": [
+            {
+              "claim": "With 4 object categories and 4 containers, the Object Sorting setup yields 4^4 = 256 category-container combinations (rendered in the text as \"44 = 256\") [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states 4 categories, 4 containers, and total '44 = 256' combinations, matching the claim."
+            },
+            {
+              "claim": "Since each category can map to 4 possible containers, a minimum of 4 tasks covers all category-container pairs [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states each category maps to 4 containers and a minimum of 4 tasks covers all pairs."
+            },
+            {
+              "claim": "Those 4 tasks were used for training, and the other 252 unseen tasks were held out for evaluation [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says 4 tasks selected for training and the other 252 unseen tasks for evaluation."
+            }
+          ]
+        },
+        {
+          "id": "taco-sketch",
+          "type": "factual",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states that a task sketch is weak supervision giving the ordered sequence of sub-tasks without start or end times, matching the reference, and its extra detail does not contradict it."
+          },
+          "claims": [
+            {
+              "claim": "It describes the sequence of sub-tasks that occur in the demonstration, but it gives no information about where each sub-task starts or ends in time [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the sketch describes the sequence of sub-tasks without additional information on their alignment."
+            },
+            {
+              "claim": "Each bl is drawn from a dictionary of sub-tasks B = {1, ..., K}, and the sketch indicates which sub-tasks are active in a trajectory [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage defines bl in B = {1,...,K} as a dictionary of sub-tasks and says the sketch indicates which sub-tasks are active."
+            },
+            {
+              "claim": "For example, in the Nav-World domain the sketch is a route through destinations, such as \u03c4 = (Black, Green, Yellow, Red) [8].",
+              "passage": 8,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage gives the Nav-World sketch as a route of destinations, e.g. \u03c4 = (Black, Green, Yellow, Red)."
+            },
+            {
+              "claim": "TACO aligns the sketch with the demonstration by maximising the joint likelihood of the sketch and the actions [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says TACO maximises the joint likelihood of the observed sketch and action sequence given states, with alignment affected by this."
+            },
+            {
+              "claim": "This enables zero-shot imitation from a sketch alone [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states the approach enables zero-shot imitation given only a sketch."
+            }
+          ]
+        },
+        {
+          "id": "taco-alignment",
+          "type": "term",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states that CTC-BC aligns and then clones in two independent stages with no feedback from policies to alignment, while TACO optimises alignment and policies jointly, matching the reference."
+          },
+          "claims": [
+            {
+              "claim": "It then learns K modular policies from those datasets with behavioural cloning [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says CTC-BC aligns via CTC to derive datasets Dk then learns K modular policies with behavioural cloning."
+            },
+            {
+              "claim": "The key drawback is that alignment and imitation are optimised independently: the alignment affects policy learning, but the policies never feed back into the alignment [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states alignment and imitation are computed independently and alignment affects policy but not vice versa."
+            },
+            {
+              "claim": "CTC also treats the sub-policy indices as pure symbols, so it ignores the fact that those sub-policies must later be learned via BC [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says CTC treats sub-policy indices as pure symbols and fails to exploit that they must be learned via BC."
+            },
+            {
+              "claim": "TACO addresses this by optimising the alignment between the trajectory \u03c1 and the task sequence \u03c4 at the same time as it learns the underlying policies [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says TACO simultaneously optimises alignment between \u03c1 and \u03c4 and learns the underlying policies."
+            },
+            {
+              "claim": "The paper describes this as extending CTC by combining sequence alignment and behavioural cloning [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states 'we extend CTC by combining sequence alignment and behavioural cloning'."
+            },
+            {
+              "claim": "TACO's performance grew with data size and eventually exceeded the fully supervised GT-BC baseline, which the authors attribute to a regularising effect of TACO's joint optimisation [5].",
+              "passage": 5,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage supports performance rising with data size and surpassing GT-BC at 1000 and 1200 demos with regularising-effect belief, but 'fully supervised' is not stated."
+            }
+          ]
+        },
+        {
+          "id": "taco-stop",
+          "type": "method",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states the extended action space with STOP, self-termination, and that STOP is unobserved in demonstrations but inferred, matching the reference; the hand-off to the next sub-policy is implied by 'terminate the active policy'."
+          },
+          "claims": [
+            {
+              "claim": "Each sub-policy's action space is extended with an extra STOP action (A+ := A \u222a a_STOP), which lets it terminate itself [4][3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 3 gives the augmented action space A+ := A \u222a a_STOP for each sub-policy, but self-termination is only implied."
+            },
+            {
+              "claim": "Each sub-policy's action space is extended with an extra STOP action (A+ := A \u222a a_STOP), which lets it terminate itself [4][3].",
+              "passage": 4,
+              "first": "partial",
+              "second": "supported",
+              "reason": "Passage 4 says each sub-policy's action space is extended to enable self-termination."
+            },
+            {
+              "claim": "The STOP action never appears in the demonstrations, but it can be inferred from the data [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 3 says aSTOP is never observed but can be inferred from the data."
+            },
+            {
+              "claim": "During alignment, edges in TACO's forward recursion are weighted by the probability of this stop action, \u03c0l(aSTOP|st) [7].",
+              "passage": 7,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 7 says nodes are weighted by \u03c0l(at|st) and edges by \u03c0l(aSTOP|st) in TACO's forward recursion."
+            },
+            {
+              "claim": "Getting the timing right matters: to complete a task, a policy has to finish the sub-tasks and also terminate the active policy at the right moment [6].",
+              "passage": 6,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 6 states a policy must complete sub-tasks and terminate the active policy at the right moment."
+            }
+          ]
+        },
+        {
+          "id": "taco-dropout",
+          "type": "method",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer covers early collapse to a single path, sub-policies missing data they could fit, sampling varied alignment paths via dropout, and its role as a regulariser, with extra detail that does not contradict the reference."
+          },
+          "claims": [
+            {
+              "claim": "Dropout keeps exploring different possible alignments [6].",
+              "passage": 6,
+              "first": "supported",
+              "second": "supported",
+              "reason": "The passage says dropout is used to achieve sufficient exploration of different possible alignments and avoid early collapse to a single path."
+            },
+            {
+              "claim": "For further gains, the dropout rate is decreased exponentially [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "The passage says that for further performance the dropout rate is decreased exponentially."
+            }
+          ]
+        },
+        {
+          "id": "taco-dial",
+          "type": "factual",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer covers the JACO 6-DoF arm in MuJoCo pressing PIN digits on a dial pad, success when all digits are pressed in order, and both joint-state and image variants, with no contradiction."
+          },
+          "claims": [
+            {
+              "claim": "The Dial Domain is a more realistic robotic manipulation benchmark in which a simulated 6-DoF JACO arm (in MuJoCo) has to dial a PIN of arbitrary length on a large dial-pad [1][2].",
+              "passage": 1,
+              "first": "partial",
+              "second": "supported",
+              "reason": "Passage 1 describes a more realistic manipulation domain with a simulated 6 DoF JACO arm in MuJoCo interacting with a large dial-pad, pressing a PIN."
+            },
+            {
+              "claim": "The Dial Domain is a more realistic robotic manipulation benchmark in which a simulated 6-DoF JACO arm (in MuJoCo) has to dial a PIN of arbitrary length on a large dial-pad [1][2].",
+              "passage": 2,
+              "first": "partial",
+              "second": "supported",
+              "reason": "Figure 6 caption says a 6 DoF JACO arm must dial a PIN of arbitrary length."
+            },
+            {
+              "claim": "A task counts as successful only if every digit is pressed in order [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "States success if all digits in the PIN are pressed in order."
+            },
+            {
+              "claim": "The demonstrations come from a PID controller that moves to predefined joint angles [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Demonstrations come from a PID controller moving to predefined joint angles."
+            },
+            {
+              "claim": "The data is sub-sampled by 20, giving trajectories of about 200 steps for L = 4 [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states sub-sampling by 20 giving T\u2248200 for L=4."
+            },
+            {
+              "claim": "Two variants are used, and in both the actions are joint torques [2]:",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Two variants (joint-angle and image) are described, with torque action space in both cases."
+            },
+            {
+              "claim": "The digit locations are randomly swapped in each demonstration so the task can't be solved from joint angles alone [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Number locations are randomly swapped per demonstration so the problem isn't solvable by joint angles alone."
+            },
+            {
+              "claim": "- **Image variant:** 112\u00d7112 RGB images processed by a convolutional network [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Uses RGB 112\u00d7112 images passed through a simple convolutional architecture."
+            },
+            {
+              "claim": "In the joint-space variant, training uses L = 4, and task accuracy is tested on tasks of L_test = 5 in an unseen dial-pad configuration [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Figure 7 caption: Ltest=5, training L=4, evaluated in unseen dial pad configuration."
+            }
+          ]
+        },
+        {
+          "id": "gti-stages",
+          "type": "method",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states both stages as in the reference: multimodal imitation of demonstrations giving a stochastic policy that composes behaviours at intersections, then training a goal-directed policy on its rollouts that generalises to unseen start and goal combinations."
+          },
+          "claims": [
+            {
+              "claim": "GTI is a two-stage offline imitation learning method [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 4 describes GTI as a two-stage offline imitation learning algorithm."
+            },
+            {
+              "claim": "It uses intersections between demonstrated trajectories to make divergent choices there, which lets it compose behaviors from different demonstrations into new ones, rather than collapsing into a single dominant demonstration [1][4][5].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 1 says the stochastic policy makes divergent choices at trajectory intersections instead of collapsing into a single dominant demonstration, and composes phases of demonstrations."
+            },
+            {
+              "claim": "It uses intersections between demonstrated trajectories to make divergent choices there, which lets it compose behaviors from different demonstrations into new ones, rather than collapsing into a single dominant demonstration [1][4][5].",
+              "passage": 4,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage 4 supports using intersections to compose behaviors but does not mention divergent choices or avoiding collapse into a dominant demonstration."
+            },
+            {
+              "claim": "It uses intersections between demonstrated trajectories to make divergent choices there, which lets it compose behaviors from different demonstrations into new ones, rather than collapsing into a single dominant demonstration [1][4][5].",
+              "passage": 5,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage 5 describes multimodal imitation with intersecting demonstrations but does not mention divergent choices or avoiding collapse into a dominant demonstration."
+            },
+            {
+              "claim": "That policy generalizes to start and goal combinations never demonstrated by a human [4][5].",
+              "passage": 4,
+              "first": "partial",
+              "second": "supported",
+              "reason": "Passage 4 says the goal-directed policies generalize to unseen start and goal state combinations."
+            },
+            {
+              "claim": "That policy generalizes to start and goal combinations never demonstrated by a human [4][5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 5 says the goal-directed policy solves initial state and goal pairs never demonstrated by a human."
+            }
+          ]
+        },
+        {
+          "id": "gti-intersection",
+          "type": "factual",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states that trajectories intersect when they share a state (s1_i = s2_j) and that this implies undemonstrated paths from one trajectory's start to the other's goal, matching the reference."
+          },
+          "claims": [
+            {
+              "claim": "In GTI, two demonstration trajectories \u03c41 and \u03c42 intersect if they share a state: s1_i = s2_j for some timesteps i and j [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "The passage defines intersection as s1_i = s2_j for some i and j."
+            },
+            {
+              "claim": "Put more intuitively, trajectories for different tasks pass through a common region of the state space, even though they begin and end in different places [1][4].",
+              "passage": 1,
+              "first": "partial",
+              "second": "supported",
+              "reason": "Passage 1 says demonstrated trajectories for different tasks intersect at common regions of the state space."
+            },
+            {
+              "claim": "Put more intuitively, trajectories for different tasks pass through a common region of the state space, even though they begin and end in different places [1][4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 4 says diverse action sequences starting and ending in different regions intersect at a certain state."
+            },
+            {
+              "claim": "If \u03c41 and \u03c42 meet at state s, the data implicitly contains paths from \u03c41's start to \u03c42's goal, and from \u03c42's start to \u03c41's goal [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "The passage states that intersecting trajectories imply paths from s1_0 to g2 and s2_0 to g1."
+            },
+            {
+              "claim": "GTI uses these intersections to stitch different demonstration sequences together into new task trajectories, which lets it handle unseen start\u2013goal combinations [4][3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "The passage says the method exploits trajectory intersections to solve new (s0, g) pairs that were not demonstrated."
+            },
+            {
+              "claim": "GTI uses these intersections to stitch different demonstration sequences together into new task trajectories, which lets it handle unseen start\u2013goal combinations [4][3].",
+              "passage": 4,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage 4 says GTI composes demonstration sequences into new trajectories but does not mention unseen start-goal combinations in this excerpt."
+            }
+          ]
+        },
+        {
+          "id": "gti-gmm-prior",
+          "type": "method",
+          "correctness": {
+            "verdict": "partial",
+            "reason": "The answer gives the multimodality reason and diverse goal generation, but omits the reference's point that the prior also captures variation in future observations from delays and uneven demonstration speed."
+          },
+          "claims": [
+            {
+              "claim": "Because the demonstrations are multimodal, the authors replace the standard N(0, 1) prior with a learned Gaussian mixture model prior [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states that given multimodal demonstrations they learn a GMM prior in lieu of a standard N(0,1) prior."
+            },
+            {
+              "claim": "This prior encourages multimodality in the rollouts [2] and produced diverse, multimodal image distributions [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the GMM prior resulted in diverse, multimodal image distributions."
+            },
+            {
+              "claim": "This prior encourages multimodality in the rollouts [2] and produced diverse, multimodal image distributions [1].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the GMM prior encourages multimodality in the rollouts."
+            },
+            {
+              "claim": "For example, at a trajectory intersection some GMM modes generate observations of serving the plate of bread while others generate putting it in the oven [8].",
+              "passage": 8,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Caption says that at a trajectory intersection, modes 7 and 9 show serving bread while the other modes show putting it in the oven."
+            },
+            {
+              "claim": "That allows the agent to leave intersection points and reach both goal locations from both start locations [6], composing seen trajectories into novel paths [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage describes composing known trajectory sequences into novel unseen paths via trajectory intersections."
+            },
+            {
+              "claim": "That allows the agent to leave intersection points and reach both goal locations from both start locations [6], composing seen trajectories into novel paths [5].",
+              "passage": 6,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage says the GTI agent escapes the origin and reaches both goals from both starts, but it is about simulated domains and does not explicitly mention intersection points or composing seen trajectories."
+            }
+          ]
+        },
+        {
+          "id": "gti-pandakitchen",
+          "type": "factual",
+          "correctness": {
+            "verdict": "partial",
+            "reason": "The answer gets the task setup right, though it says 'bowl' rather than 'covered container' for the second start. It never names the unseen combinations as table\u2192plate and container\u2192oven; it only gives A0\u2192BG and B0\u2192AG and says it cannot map the goals."
+          },
+          "claims": [
+            {
+              "claim": "Each task consists of several stages [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says each task consists of several stages."
+            },
+            {
+              "claim": "The sequences intersect, so a policy can combine different demonstrations to solve novel start-goal combinations [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage notes the task intersection lets a policy leverage different demonstration sequences for novel start and goal combinations."
+            },
+            {
+              "claim": "The unseen combinations are A0\u2192BG and B0\u2192AG [8].",
+              "passage": 8,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage defines generalization as A0 to BG or B0 to AG, the unseen goal configurations."
+            },
+            {
+              "claim": "Here A0 means the bread starts on the table, and B0 means it starts inside the covered container [8].",
+              "passage": 8,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states A0 has bread on the table and B0 has bread inside the covered container."
+            },
+            {
+              "claim": "In evaluation, the Stage 1 GTI policy solved 71.4% of A0 instances and reached both goals equally [8].",
+              "passage": 8,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage reports 71.4% of A0 solved with both AG and BG visited equally."
+            },
+            {
+              "claim": "It solved 46.7% of B0 instances, and 42% of those successful rollouts ended in novel goal configurations [8].",
+              "passage": 8,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage gives 46.7% success on B0 with 42% of successful rollouts ending in novel goals."
+            }
+          ]
+        },
+        {
+          "id": "gti-baselines",
+          "type": "factual",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer names BC and GCBC, explains BC's mode collapse at intersections, and states GCBC works for covered start-goal pairs but fails to generalize to new ones, matching the reference."
+          },
+          "claims": [
+            {
+              "claim": "GTI is compared against two baselines: Behavioral Cloning (BC) and Goal-Conditioned Behavioral Cloning (GCBC) [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says GTI is compared against BC and GCBC."
+            },
+            {
+              "claim": "It is expected to collapse to a single mode at trajectory intersections because its action outputs capture no variability [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage expects BC to collapse to a single mode at intersections since no variability is captured in action outputs; 'It' refers to BC."
+            },
+            {
+              "claim": "GCBC is the same model GTI trains in Stage 2: a BC model whose input also includes the final observation of each demonstration [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states GCBC is identical to the Stage 2 model, a BC model with input augmented with the final observation."
+            },
+            {
+              "claim": "Instead, it is expected to work for start-goal pairs covered in the demonstration data but to fail to generalize to new start-goal pairs [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states GCBC expected to work for covered pairs but fail on new start-goal pairs."
+            },
+            {
+              "claim": "Rather than collapsing into a single dominant demonstration, its stochastic first-stage policy makes divergent choices at intersections, producing diverse behaviors [7].",
+              "passage": 7,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the first-stage stochastic policy makes divergent choices at trajectory intersections instead of collapsing, generating diverse behaviors."
+            }
+          ]
+        },
+        {
+          "id": "vpt-idm",
+          "type": "term",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer covers all reference points: IDM trained on small labeled contractor data to predict actions from frames, non-causal use of past and future frames versus BC's past-only intent modeling, and inverting dynamics being simpler and more data-efficient; extra details do not contradict."
+          },
+          "claims": [
+            {
+              "claim": "In VPT, the inverse dynamics model (IDM) is trained on a small amount of labeled contractor data and models pIDM(at|o1...T), minimizing the negative log-likelihood of the action at timestep t given a trajectory of T observations [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says a small amount of labeled contractor data trains pIDM(at|o1...T) minimizing negative log-likelihood of action at t given T observations."
+            },
+            {
+              "claim": "Once trained, it labels large amounts of unlabeled online Minecraft video, and those pseudo-labels are used to train a behavioral cloning model at scale [3][1].",
+              "passage": 1,
+              "first": "partial",
+              "second": "supported",
+              "reason": "Pseudo-labels from IDM are used to train a model with standard BC at scale."
+            },
+            {
+              "claim": "Once trained, it labels large amounts of unlabeled online Minecraft video, and those pseudo-labels are used to train a behavioral cloning model at scale [3][1].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "States IDM labels online videos to provide data for behavioral cloning."
+            },
+            {
+              "claim": "It is easier to learn because it is non-causal: it can use both past and future frames to infer an action [1][3].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Says IDM task is simpler because it is non-causal, looking at past and future frames."
+            },
+            {
+              "claim": "It is easier to learn because it is non-causal: it can use both past and future frames to infer an action [1][3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Says IDM can be non-causal using past and future, and is easier and more data efficient to learn."
+            },
+            {
+              "claim": "Behavioral cloning, by contrast, must infer intent and the distribution of future behavior from past observations alone [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says BC must infer intent and future behavior distribution from only past observations."
+            },
+            {
+              "claim": "The authors argue that environment mechanics are far simpler than the breadth of human behavior, so inverting them should need much less data [1][7].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states mechanics are simpler than human behavior, suggesting IDMs need far less data."
+            },
+            {
+              "claim": "The authors argue that environment mechanics are far simpler than the breadth of human behavior, so inverting them should need much less data [1][7].",
+              "passage": 7,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Says results validate the hypothesis that IDMs are more data efficient because inverting mechanics is easier than modeling human behavior."
+            },
+            {
+              "claim": "Trained on only 1962 hours, the IDM reaches 90.6% keypress accuracy and 0.97 R2 for mouse movement, and it is two orders of magnitude more data efficient than a BC model trained on the same data [7].",
+              "passage": 7,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage gives 1962 hours, 90.6% keypress accuracy, 0.97 R2, and two orders of magnitude data efficiency."
+            },
+            {
+              "claim": "With as little as 100 hours of labeled data it can already be fairly accurate [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says with as few as 100 hours a fairly accurate IDM can be trained."
+            },
+            {
+              "claim": "One caveat: because the IDM predicts all 128 actions of a clip at once, it is effectively causal for frames at the end of the clip, where no future frames are available [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says IDM predicts all 128 actions at once and is effectively causal at clip end."
+            }
+          ]
+        },
+        {
+          "id": "vpt-kl-loss",
+          "type": "method",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states both reference points: the KL loss against the frozen pretrained policy prevents catastrophic forgetting of skills so they keep aiding exploration, and the extra detail does not contradict the reference."
+          },
+          "claims": [
+            {
+              "claim": "VPT adds an auxiliary KL divergence loss between the RL model and the frozen pretrained policy to prevent catastrophic forgetting of the skills learned in pretraining [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states the auxiliary KL loss to the frozen pretrained policy is applied to prevent catastrophic forgetting of pretrained skills."
+            },
+            {
+              "claim": "Keeping those latent skills lets them continue to improve exploration throughout RL fine-tuning [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the KL loss combats forgetting of latent skills so they can continually improve exploration during RL fine-tuning."
+            },
+            {
+              "claim": "This protects skills early on while still ensuring the policy can eventually maximize reward, however far that takes it from the pretrained behavior [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the decaying KL coefficient protects skills early while guaranteeing the policy can eventually maximize reward regardless of behavioral difference."
+            },
+            {
+              "claim": "Without the KL loss, the agent obtains only early items (logs, planks, sticks, crafting tables), which limits its reward [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states the no-KL treatment obtains only logs, planks, sticks, crafting tables, limiting reward."
+            },
+            {
+              "claim": "That allows a higher learning rate: without the KL loss they had to lower it, or the agent did not even learn to collect logs [6].",
+              "passage": 6,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the lower learning rate was needed without KL, the standard rate failed to learn logs, and KL permits a higher learning rate."
+            }
+          ]
+        },
+        {
+          "id": "vpt-diamond",
+          "type": "factual",
+          "correctness": {
+            "verdict": "incorrect",
+            "reason": "The answer says no explicit rate is given and does not confirm 2.5% as the diamond-pickaxe rate, so it misses the reference's main point."
+          },
+          "claims": [
+            {
+              "claim": "RL fine-tuning from the VPT foundation model gets as far as \"mining iron ore and crafting furnaces\" [1], which suggests it did not reliably reach a diamond pickaxe.",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says RL fine-tuning from VPT learns everything up to mining iron ore and crafting furnaces, implying it did not reach a diamond pickaxe reliably."
+            },
+            {
+              "claim": "RL fine-tuning from the early-game model did best, with a reward of 25 [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Caption states the early-game model performs best with a reward of 25."
+            },
+            {
+              "claim": "The plot for that early-game run includes a \"2.5%\" label, but the text shown doesn't say what it measures, so it can't be confirmed as the diamond-pickaxe rate [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "The panel includes '2.5%' beside the early-game plot and the caption does not say what it measures, as the claim states."
+            },
+            {
+              "claim": "For context, human contractors got a diamond pickaxe in fewer than 50% of 20-minute episodes [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says contractors obtained a diamond pickaxe in less than 50% of 20-minute episodes."
+            }
+          ]
+        },
+        {
+          "id": "vpt-null-action",
+          "type": "term",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states the reference's points (null action = no keypresses/mouse movement, 35% of human actions, model took it often >95%, frames removed) and adds extra detail that does not contradict it."
+          },
+          "claims": [
+            {
+              "claim": "It is the most common human action, at 35% of all actions [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the null action is the most common human action, accounting for 35% of all actions."
+            },
+            {
+              "claim": "To prevent this, the authors removed frames with null actions from the training dataset [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states they removed frames with null actions from the dataset to prevent the BC model over-producing null actions."
+            },
+            {
+              "claim": "Filtering generally helped, increasing all crafting rates [6].",
+              "passage": 6,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says null action filtering generally helps, increasing all crafting rates."
+            },
+            {
+              "claim": "Compute constraints meant the authors could not redo all experiments with that setting [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says that due to compute constraints they could not redo all experiments with the setting of filtering only groups of 3+ nulls."
+            }
+          ]
+        },
+        {
+          "id": "vpt-interface",
+          "type": "factual",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states both reference points: the native human mouse and keyboard interface and 20 frames per second, and its extra detail does not contradict the reference."
+          },
+          "claims": [
+            {
+              "claim": "It uses the native human mouse and keyboard interface, including for GUIs such as crafting, smelting and trading, which can mean dragging items to specific slots or navigating the recipe book with the mouse cursor [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage describes the native mouse/keyboard interface for crafting, smelting, trading, dragging items to slots and navigating the recipe book."
+            },
+            {
+              "claim": "By comparison, the native interface makes exploration much harder [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the native human interface drastically increases exploration difficulty compared to prior macro-based work."
+            },
+            {
+              "claim": "The authors chose it for three reasons: to model human behavior more accurately and reduce domain shift, to make contractor data collection easier, and to avoid hand-engineering a custom interface [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage lists exactly these three reasons (1) accurate modeling and reduced domain shift, (2) easier data collection, (3) no hand-engineered interface."
+            }
+          ]
+        },
+        {
+          "id": "x-ntp-vs-npi-core",
+          "type": "cross",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer states that NPI's core is a recurrent LSTM conditioned on state and previous hidden units, and that NTP's core is reactive, making it less dependent on history and enabling feedback control to recover from failures; the extra details do not contradict the reference."
+          },
+          "claims": [
+            {
+              "claim": "It conditions on the current state observation and on the previous hidden states [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the NPI core LSTM is conditioned on current state observation and previous hidden unit states."
+            },
+            {
+              "claim": "Formally, its update is hi = flstm(si, pi, hi\u22121) [8], and each caller's LSTM hidden units are pushed onto a call stack [8].",
+              "passage": 8,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage gives hi = flstm(si, pi, hi\u22121) and states caller's LSTM hidden embedding is pushed to the stack on sub-program calls."
+            },
+            {
+              "claim": "It takes only the state, the program and the task specification, and it outputs the next sub-program and an end-of-program probability [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states the core takes state, program, and task specification and produces next sub-program and end-of-program probability; 'only' is consistent with the listed inputs."
+            },
+            {
+              "claim": "The authors say this makes NTP less dependent on history and allows feedback control to recover from failures [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says the reactive core makes the model less history-dependent, enabling feedback control for failure recovery."
+            },
+            {
+              "claim": "Their experiments support this: under adversarial perturbations in block stacking, success with a GRU core fell by 46%, while NTP's reactive core fell by only 20% [7].",
+              "passage": 7,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage reports 46% decrease for GRU core versus 20% for NTP under adversary in block stacking."
+            },
+            {
+              "claim": "NTP also differs by conditioning on a task specification, which makes it a meta-policy, and by using APIs as primitive actions [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage lists interpreting task specifications as meta-policy and using APIs as primitive actions as differences from NPI."
+            }
+          ]
+        },
+        {
+          "id": "x-supervision",
+          "type": "cross",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer names NPI and NTP as trained on full execution traces and TACO as using task sketches, matching the reference; extra detail does not contradict it."
+          },
+          "claims": [
+            {
+              "claim": "Trained on full program execution traces: Neural Programmer-Interpreters (Reed 2015) trains with curriculum learning and supervision via example execution traces, trading input-output pairs for this richer supervision to gain compositional structure and data efficiency [3][4][6].",
+              "passage": 3,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Supports curriculum learning and execution-trace supervision, but not the trade-off for compositional structure and data efficiency."
+            },
+            {
+              "claim": "Trained on full program execution traces: Neural Programmer-Interpreters (Reed 2015) trains with curriculum learning and supervision via example execution traces, trading input-output pairs for this richer supervision to gain compositional structure and data efficiency [3][4][6].",
+              "passage": 4,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Supports trading input-output pairs for richer supervision with compositional structure and data efficiency, but not curriculum learning."
+            },
+            {
+              "claim": "Trained on full program execution traces: Neural Programmer-Interpreters (Reed 2015) trains with curriculum learning and supervision via example execution traces, trading input-output pairs for this richer supervision to gain compositional structure and data efficiency [3][4][6].",
+              "passage": 6,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Mentions training on execution traces only, not curriculum learning or the data efficiency trade-off."
+            },
+            {
+              "claim": "Neural Task Programming (Xu 2017) likewise trains with rich supervision from program execution traces, which are generated by a hard-coded expert policy [1][8].",
+              "passage": 1,
+              "first": "supported",
+              "second": "partial",
+              "reason": "States training with rich execution-trace supervision and a hard-coded expert policy for decompositions, but is less explicit that the traces themselves come from the policy."
+            },
+            {
+              "claim": "Neural Task Programming (Xu 2017) likewise trains with rich supervision from program execution traces, which are generated by a hard-coded expert policy [1][8].",
+              "passage": 8,
+              "first": "partial",
+              "second": "supported",
+              "reason": "States that an expert policy with hard-coded rules generates the program execution traces used as training data."
+            },
+            {
+              "claim": "NTP itself describes NPI-based models as trained with richer supervision from full execution traces [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Says NPI-based models are trained with richer supervision from full program execution traces."
+            },
+            {
+              "claim": "Its authors note that these sketches are highly structured and unlike natural human communication [7].",
+              "passage": 7,
+              "first": "supported",
+              "second": "partial",
+              "reason": "Says the sketches are highly structured and dissimilar to natural human communication, but nothing shows it is the authors' own note about 'these sketches' in the claim's context."
+            }
+          ]
+        },
+        {
+          "id": "x-behavioral-cloning",
+          "type": "cross",
+          "correctness": {
+            "verdict": "partial",
+            "reason": "The GTI and VPT descriptions match the reference, but the answer says it cannot say how TACO uses behavioral cloning, which omits one of the three required points."
+          },
+          "claims": [
+            {
+              "claim": "It regresses actions on states, and the authors expect it to collapse to a single mode where demonstration trajectories intersect [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states BC regresses actions on states and is expected to collapse to a single mode at trajectory intersections."
+            },
+            {
+              "claim": "Goal-conditioned BC (GCBC) is also a baseline, and it is identical to the model GTI trains in its Stage 2: a BC model whose input is augmented with the final observation of each demonstration [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says GCBC is identical to the Stage 2 GTI model with input augmented by final observation."
+            },
+            {
+              "claim": "First, the foundation model is trained with standard BC, minimizing the negative log-likelihood of actions that the inverse dynamics model (IDM) predicts on clean video [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states the foundation model is trained with standard BC minimizing NLL of IDM-predicted actions on clean data."
+            },
+            {
+              "claim": "These pseudo-labels replace ground-truth actions [8].",
+              "passage": 8,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage says foundation model training uses IDM-generated pseudo labels, but doesn't explicitly say they replace ground-truth actions."
+            },
+            {
+              "claim": "The BC model shares the IDM's architecture but is made causal, so it cannot see future frames [7].",
+              "passage": 7,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says BC architecture equals IDM's but modified to be causal, unable to see the future."
+            },
+            {
+              "claim": "Second, the foundation model is fine-tuned with BC on either the early_game subset (pseudo-labels) or contractor_house data (ground-truth labels) [8][2].",
+              "passage": 2,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage only says the model can be fine-tuned with BC or RL, not the specific datasets."
+            },
+            {
+              "claim": "Second, the foundation model is fine-tuned with BC on either the early_game subset (pseudo-labels) or contractor_house data (ground-truth labels) [8][2].",
+              "passage": 8,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states BC fine-tuning uses early_game with pseudo labels or contractor_house with ground-truth labels."
+            },
+            {
+              "claim": "BC fine-tuning performance keeps improving as the foundation model trains [6].",
+              "passage": 6,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says BC fine-tuning performance continually improves as the VPT foundation model trains."
+            },
+            {
+              "claim": "Downstream BC performance also depends on IDM quality [5].",
+              "passage": 5,
+              "first": "partial",
+              "second": "supported",
+              "reason": "Passage says the section investigates how downstream BC performance is affected by IDM quality, with Figure 9 varying IDM data."
+            }
+          ]
+        },
+        {
+          "id": "x-curriculum",
+          "type": "cross",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer names NTP and says sampling frequency is proportional to the model's prediction error on each program, focusing training on the worst-performing programs, matching the reference; extra NPI details do not contradict it."
+          },
+          "claims": [
+            {
+              "claim": "In it, the frequency with which each mini-batch is fetched is proportional to the model's prediction error on the corresponding program [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 2 states the frequency of each mini-batch fetched is proportional to the model's prediction error for the corresponding program."
+            },
+            {
+              "claim": "These errors are re-estimated every 1000 training steps [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 4 says prediction errors were re-estimated every 1000 steps of training."
+            },
+            {
+              "claim": "The effect is to push the model toward the program it currently executes worst [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 1 says this forces the model to focus on the program it currently performs worst in executing."
+            },
+            {
+              "claim": "NPI reports that this worked much better than its best hand-designed curriculum, and that it let a multi-task NPI match single-task NPI on all tasks [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage 1 says the adaptive curriculum worked much better than the best hand-designed curriculum and let multi-task NPI achieve comparable performance to single-task NPI on all tasks."
+            }
+          ]
+        },
+        {
+          "id": "x-decomposition",
+          "type": "cross",
+          "correctness": {
+            "verdict": "partial",
+            "reason": "NTP is covered well, but for TACO the answer omits that the task sketch gives the sequence of sub-tasks and that each sub-policy ends its part with a STOP action."
+          },
+          "claims": [
+            {
+              "claim": "These are fed to a hierarchical neural program whose bottom-level programs are callable subroutines that interact with the environment [8].",
+              "passage": 8,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Abstract says specifications are fed to a hierarchical neural program whose bottom-level programs are callable subroutines interacting with the environment."
+            },
+            {
+              "claim": "At each step, given an input program, the task specification and the current observation, the model predicts three things: which sub-level program to run, which part of the specification that program should take as input, and whether the current program should stop [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Fig. 2 caption states the model predicts the sub-level program, the sub-sequence of the spec, and whether to stop."
+            },
+            {
+              "claim": "Tasks bottom out in primitives such as pick_up, move_to and drop_into, which compose into sub-tasks like grasping and placing [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says each task is a sequence of primitives like pick_up, move_to, drop_into composed into sub-tasks such as grasping and placing."
+            },
+            {
+              "claim": "TACO takes a modular learning-from-demonstration approach: it models the task as a composition of sub-tasks and learns reusable sub-policies (modules) that can be recombined for new tasks, enabling zero-shot imitation [7].",
+              "passage": 7,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage describes modular LfD generally, not explicitly that TACO takes this approach, though context implies it."
+            },
+            {
+              "claim": "On each forward pass it samples different alignment paths, which exposes the sub-policies to a wider range of data points and greatly improves performance [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states different alignment paths are sampled at every forward pass, exposing sub-policies to wider data and greatly improving performance."
+            },
+            {
+              "claim": "This avoids needing demonstrations already segmented into sub-tasks; such ground-truth segmentation is used only by the GT-BC baseline [1].",
+              "passage": 1,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage says GT-BC uses ground-truth segmented demonstrations but does not say it is the only one or that TACO avoids needing them."
+            }
+          ]
+        },
+        {
+          "id": "x-real-robots",
+          "type": "cross",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer identifies NTP with a 7-DoF Sawyer arm and GTI with a Panda arm, matching the reference; the extra detail on TACO is hedged and does not contradict it."
+          },
+          "claims": [
+            {
+              "claim": "Its models were trained on simulated data and then executed on the robot [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states NTP models trained with simulated data and the instantiated models are executed on the robot."
+            },
+            {
+              "claim": "On real-robot Object Sorting, 8 of 10 trials succeeded [6].",
+              "passage": 6,
+              "first": "partial",
+              "second": "partial",
+              "reason": "Passage gives 8 of 10 successful Object Sorting trials but does not explicitly say these were real-robot trials."
+            },
+            {
+              "claim": "Humans teleoperated it to perform long-horizon tasks such as PandaReach and PandaKitchen [4], and the paper evaluates real-robot results [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "partial",
+              "reason": "Passage mentions evaluation of real robot experiments but says nothing about human teleoperation of PandaReach and PandaKitchen."
+            },
+            {
+              "claim": "Humans teleoperated it to perform long-horizon tasks such as PandaReach and PandaKitchen [4], and the paper evaluates real-robot results [2].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Caption states humans teleoperate to perform long-horizon tasks such as PandaReach and PandaKitchen."
+            },
+            {
+              "claim": "TACO (Shiarlis 2018) mentions image-based control of a 3D robot arm, but the passages do not say whether this was a physical robot [7].",
+              "passage": 7,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage mentions image-based control of a 3D robot arm and does not say whether it is physical."
+            }
+          ]
+        },
+        {
+          "id": "x-forgetting",
+          "type": "cross",
+          "correctness": {
+            "verdict": "correct",
+            "reason": "The answer identifies both VPT (auxiliary KL loss to the frozen pretrained policy) and NPI (fixed core weights with sparse program memory updates), matching the reference without contradiction."
+          },
+          "claims": [
+            {
+              "claim": "**Video PreTraining (VPT), Baker 2022.** The problem shows up when fine-tuning with reinforcement learning: previously learned skills can be lost before their value is realized [6].",
+              "passage": 6,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states catastrophic forgetting during RL fine-tuning loses previously learned skills before their value is realized."
+            },
+            {
+              "claim": "For example, skills like crafting a wooden pickaxe were lost during RL [5].",
+              "passage": 5,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says skills like crafting a wooden pickaxe are lost due to catastrophic forgetting (hedged as 'likely')."
+            },
+            {
+              "claim": "To prevent this, the authors add an auxiliary KL divergence loss between the RL model and the frozen pretrained policy [3].",
+              "passage": 3,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states adding an auxiliary KL loss between RL model and frozen pretrained policy to combat forgetting."
+            },
+            {
+              "claim": "The coefficient on this loss starts relatively high and is decayed by a fixed factor after each iteration [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says start with relatively high coefficient and decay by a fixed factor after each iteration."
+            },
+            {
+              "claim": "This protects the pretrained skills early on, while still letting the policy eventually maximize the reward [1].",
+              "passage": 1,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage says this protects skills early while guaranteeing eventual reward maximization."
+            },
+            {
+              "claim": "**Neural Programmer-Interpreters (NPI), Reed 2015.** Here forgetting is framed as a continual-learning problem: training on new tasks can degrade performance on old ones [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage describes continual learning challenge where new tasks degrade performance on old tasks."
+            },
+            {
+              "claim": "All learning for a new task then happens in program embedding space [2].",
+              "passage": 2,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states that with fixed core, all learning for a new task occurs in program embedding space."
+            },
+            {
+              "claim": "With this fixed core, NPI can learn new programs without forgetting ones it has already learned [4].",
+              "passage": 4,
+              "first": "supported",
+              "second": "supported",
+              "reason": "Passage states trained NPI with fixed core continues to learn new programs without forgetting."
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

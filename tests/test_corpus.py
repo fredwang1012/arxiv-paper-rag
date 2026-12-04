@@ -326,3 +326,31 @@ def test_manifest_records_schema_and_a_mismatch_rebuilds(monkeypatch):
     corpus.build()
     assert len(calls) == 2
     assert json.loads(manifest_path.read_text())["schema"] == 1
+
+
+# ---------- the PDF-text corpus of the parsing ablation ----------
+
+def add_pdf(folder, pages: list[str]):
+    import pymupdf
+    doc = pymupdf.open()
+    for text in pages:
+        doc.new_page().insert_textbox(pymupdf.Rect(72, 72, 520, 760), text, fontsize=11)
+    doc.save(folder / "paper.pdf")
+
+
+def test_pdf_corpus_chunks_the_page_text_and_leaves_the_cache_alone():
+    folder = add_paper(meta(), {"Intro": "Widgets hum quietly."})
+    add_pdf(folder, ["Widgets hum on page one.", "Gears turn on page two."])
+    add_paper(meta("2222.0002", "No PDF Here"), {"Intro": "Only LaTeX."})
+    latex = corpus.build()
+    manifest = (settings.data_dir / "index" / "manifest.json").read_text(encoding="utf-8")
+
+    pdf = corpus.build_pdf()
+    assert [(c.id, c.section_path, c.text) for c in pdf.chunks] == [
+        ("1111.0001#c0", ["p. 1"], "Widgets hum on page one."),
+        ("1111.0001#c1", ["p. 2"], "Gears turn on page two.")]
+    assert set(pdf.metas) == {"1111.0001", "2222.0002"}  # a paper without a PDF has no chunks, but is still listed
+    assert pdf.index.mode == "bm25"
+    assert pdf.search("gears", 1)[0].chunk.id == "1111.0001#c1"
+    assert (settings.data_dir / "index" / "manifest.json").read_text(encoding="utf-8") == manifest
+    assert [c.section_path for c in corpus.build().chunks] == [c.section_path for c in latex.chunks]

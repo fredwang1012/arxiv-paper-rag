@@ -1,8 +1,9 @@
 # Eval set
 
-> **Draft for the owner to check.** The 32 questions and their gold labels in `questions.jsonl` were written from the
-> parsed text of the papers and checked by script, but nobody who knows the papers has reviewed them yet. Fix any
-> label you disagree with before treating the numbers below as final.
+> **Draft for the owner to check.** The 32 questions, their gold labels and their reference answers in
+> `questions.jsonl` were written from the parsed text of the papers and checked by script, but nobody who knows the
+> papers has reviewed them yet. Fix any label or reference answer you disagree with before treating the numbers below
+> as final.
 
 The questions cover the CSC2626 Week 5 papers that are on arXiv:
 
@@ -22,7 +23,8 @@ One JSON object per line:
 
 ```json
 {"id": "npi-core-stop", "type": "term", "question": "How does the NPI core decide when to stop ...?",
- "papers": ["1511.06279"], "sections": ["3 Model", "3.1 Inference"], "keywords": ["threshold", "call stack"]}
+ "papers": ["1511.06279"], "sections": ["3 Model", "3.1 Inference"], "keywords": ["threshold", "call stack"],
+ "answer": "The core outputs an end-of-program probability at every step. When it passes a threshold ..."}
 ```
 
 - `papers`: the arXiv ids whose text answers the question.
@@ -33,6 +35,8 @@ One JSON object per line:
   shift whenever the parser changes.
 - `keywords`: 1 to 3 words a correct answer should contain. None may appear in the question text, so a keyword
   cannot be matched by an answer that only repeats the question.
+- `answer`: the reference answer, one to four sentences saying what a correct answer has to say. It was written from
+  the text of the gold sections and is what `app.judge` grades an answer against.
 - `type`: `factual` (a fact or number), `method` (how something works), `term` (a named component or acronym, such
   as "the NPI core", "TACO's alignment", "ACT", "IDM") or `cross` (the answer spans several papers).
 
@@ -50,6 +54,7 @@ Each paper has 5 single-paper questions. The 7 cross-paper questions have 2 or 3
 - each section substring matches at least 1 and at most 3 sections of its paper
 - each gold paper has a gold section that contains one of the keywords
 - each keyword appears in the text of some gold section
+- each question has a reference answer of 10 to 700 characters
 
 It skips when `data/papers/` is absent.
 
@@ -62,6 +67,8 @@ py -3.12 -m uv run python -m app.evaluate --answers              # one LLM call 
 py -3.12 -m uv run python -m app.evaluate --answers --yes --json out.json
 py -3.12 -m uv run python -m app.evaluate --answers --systems plain agentic          # compare two systems
 py -3.12 -m uv run --no-sync --with paper-qa==2026.8.12 --with fhlmi==0.46.2 python -m app.evaluate --answers --systems paperqa2
+py -3.12 -m uv run python -m app.evaluate --source pdf --answers --json out-pdf.json  # the same, on PDF page text
+py -3.12 -m uv run python -m app.judge out.json --json judge.json                     # grade stored answers again
 ```
 
 `--systems` picks what answers the questions; the answers JSON then holds one result per system, and the table one
@@ -103,6 +110,19 @@ question, at `VERIFY_EFFORT` (default `low`); `--no-verify` skips it. The JSON i
 (default `data/eval/answers.json`), so an interrupted run keeps what it has. A refusal or a network failure is
 recorded as that question's error and the run goes on; missing credentials stop the run after saving.
 
+`--source pdf` is the parsing ablation. It builds a second corpus from the text PyMuPDF reads off each paper's PDF
+pages, chunked the same way, and runs the same questions on it. Those chunks have a page number where the LaTeX
+chunks have a section path, so the section level is left out and the gold-text level (see [Metrics](#metrics)) takes
+its place. The corpus is BM25 only and is never cached, so the app's own index is left alone.
+
+`python -m app.judge ANSWERS_JSON` grades the answers stored in an `--answers` report a second time, with another
+model (`claude-sonnet-5-5` at effort `medium` unless `--model` and `--effort` say otherwise). It makes up to two
+calls per answer: one grades the answer against the question's reference answer, the other repeats the claim check
+on the passages saved in the report. Like `--answers` it prints the number of calls and asks first, writes its JSON
+after every answer (default `data/eval/judge.json`), and `--no-correctness` or `--no-claims` skips one of the two.
+A report without passage text (one written before passages were saved, or the copies kept in `eval/`) gets the
+correctness grade only.
+
 ## Metrics
 
 Retrieval (no LLM), over the top `max(k)` hits of each question:
@@ -110,15 +130,26 @@ Retrieval (no LLM), over the top `max(k)` hits of each question:
 - **Paper recall@k**: some gold paper is in the top k.
 - **Section recall@k**: some hit in the top k has its own section title (the last part of its path) containing a gold
   substring for that hit's paper.
-- **MRR**: mean of 1 / rank of the first relevant hit (0 if none), for each of the two levels.
+- **Gold-text recall@k**: some hit in the top k holds the text of a gold section. A hit counts when at least half of
+  its three-word runs appear in the gold sections of its paper (as parsed from LaTeX), or when it holds at least
+  half of one gold section's runs. This needs no section title, so it also scores PDF-text chunks and PaperQA2's
+  contexts. On the LaTeX chunks it gives the same verdict as the section level for all 3,007 pairs of a question
+  and a chunk of one of its gold papers (384 of them relevant).
+- **MRR**: mean of 1 / rank of the first relevant hit (0 if none), for each level.
 - **All gold papers@k** (cross-paper questions only): the share of questions where every gold paper appears in the
   top k.
 
 Answers (`--answers`, k = 8 passages):
 
-- **Citation precision**: share of the cited papers that are gold (questions with no citations are left out).
-- **Citation recall**: share of the gold papers that are cited. An answer that says it cannot answer cites nothing
-  and so counts as 0.
+- **Citation precision** (paper precision): share of the cited papers that are gold (questions with no citations
+  are left out).
+- **Citation recall** (paper recall): share of the gold papers that are cited. An answer that says it cannot answer
+  cites nothing and so counts as 0.
+- **Section precision**: share of the distinct (paper, section) pairs an answer cites that are gold sections of a
+  gold paper.
+- **Section recall**: share of the gold papers that are cited in one of their gold sections.
+- **Gold-text precision / recall**: the same two, judged by the text of each cited passage and not by its section
+  title, with the gold-text rule above.
 - **Quote found**: share of all citations whose quote was found in the cited passage.
 - **Supported / Unsupported** (claim check, on unless `--no-verify`): each sentence of the answer is graded against
   every passage it marks, by a second model call. Supported is the share of graded (sentence, passage) pairs judged
@@ -127,6 +158,15 @@ Answers (`--answers`, k = 8 passages):
 - **Keyword hit**: share of a question's keywords that appear in the answer.
 - **Cannot answer**: share of answers with no citations. The prompt tells the model to cite nothing when the passages
   do not answer the question, so this counts the answers where it said so.
+
+Second grader (`app.judge`):
+
+- **Correct / Partial / Incorrect**: the grader reads the question, the reference answer and the answer, and says
+  whether the answer makes the reference's points. Detail beyond the reference is not held against an answer; a
+  missing or contradicted point is.
+- **Agreement**: share of (sentence, passage) pairs where the second grader's verdict is the same as the first
+  claim check's. **Kappa** is Cohen's kappa on the same pairs: agreement beyond what the two graders' own rates
+  would give by chance (0 is chance, 1 is full agreement).
 
 ## Baseline (retrieval)
 
@@ -153,7 +193,9 @@ py -3.12 -m uv run python -m app.evaluate --json eval/baseline.json
 | hybrid+rerank | section | 0.81 | 0.97 | 1.00 | 1.00 | 0.89 |
 | hybrid+rerank | all gold papers (7 cross) | 0.00 | 0.86 | 0.86 | 0.86 | n/a |
 
-Per-question ranks and hits are in `baseline.json`. Answer-level numbers are in [Baseline (answers)](#baseline-answers).
+Per-question ranks and hits are in `baseline.json`. It was written before the gold-text level existed; on these
+chunks that level gives the same ranks as the section rows. Answer-level numbers are in
+[Baseline (answers)](#baseline-answers).
 
 How to read it:
 
@@ -181,57 +223,199 @@ How to read it:
 
 ## Baseline (answers)
 
-Run on 2026-12-03 on the same 32 questions and 380 chunks, all three systems with `claude-opus-5-5` at effort
-`medium` and the claim check on (`claude-opus-5-5` at effort `low`). Per-question answers, citations and verdicts
-are in `answers.json`.
+Run on 2026-12-03 on the same 32 questions, all systems with `claude-opus-5-5` at effort `medium` and the claim
+check on (`claude-opus-5-5` at effort `low`). This is the second run of the day: the first is the one this section
+used to report, and it is quoted below where the two differ. Per-question answers, citations and verdicts are in
+`answers.json` (`plain`, `agentic`, `paperqa2`) and `answers-pdf.json` (`plain` on PDF page text, see
+[LaTeX against PDF text](#latex-against-pdf-text)). A run also saves the text of every passage an answer points
+at; the copies kept here name each passage (paper, chunk, section) and leave its text out, because PaperQA2's
+contexts alone add up to nearly the whole of each paper, and the papers are not this repo's to republish.
 
 | System | Model | Answered | Errors | Citation precision | Citation recall | Quote found | Supported | Unsupported | Keyword hit | Cannot answer |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| plain | claude-opus-5-5 (medium) | 32 | 0 | 0.97 | 0.96 | 1.00 | 0.85 | 0.00 | 0.80 | 0.03 |
-| agentic | claude-opus-5-5 (medium) | 32 | 0 | 0.93 | 1.00 | 1.00 | 0.86 | 0.01 | 0.85 | 0.00 |
-| paperqa2 | claude-opus-5-5 (medium) | 32 | 0 | 0.95 | 0.98 | n/a | 0.64 | 0.08 | 0.70 | 0.00 |
+| plain | claude-opus-5-5 (medium) | 32 | 0 | 0.97 | 0.96 | 0.99 | 0.87 | 0.01 | 0.84 | 0.03 |
+| agentic | claude-opus-5-5 (medium) | 32 | 0 | 0.96 | 1.00 | 1.00 | 0.86 | 0.01 | 0.79 | 0.00 |
+| paperqa2 | claude-opus-5-5 (medium) | 32 | 0 | 0.94 | 0.97 | n/a | 0.67 | 0.08 | 0.78 | 0.00 |
+| plain on PDF text | claude-opus-5-5 (medium) | 32 | 0 | 0.96 | 0.96 | 0.99 | 0.85 | 0.00 | 0.79 | 0.03 |
 
 How the run was made:
 
 - `plain` and `agentic` used BM25 search (`EMBED=off`), not hybrid: the laptop the run was made on did not have the
   memory to hold the embedder next to everything else. Hybrid finds the gold section first a little more often
   (0.66 against 0.59), so these two rows are, if anything, slightly low. Reranking was off.
-- `paperqa2` ran with the settings listed under [Running it](#running-it). It was stopped once by a memory guard
-  after 6 questions and continued from the 7th; the JSON holds the rows of both parts.
-- One `paperqa2` question, `x-curriculum`, was asked a second time. PaperQA2 had marked its first answer as unsure,
-  and the adapter then dropped that answer's citations and scored it as declined. The adapter now keeps them; the
-  first answer could not be re-scored because its context ids had not been saved.
+- `paperqa2` ran with the settings listed under [Running it](#running-it) and peaked at 1.6 GB of memory.
+- Each system was run once in this run. The first run of the day gives an idea of how much a repeat moves the
+  numbers:
+
+  | System | Run | Citation precision | Citation recall | Supported | Unsupported | Keyword hit |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | plain | 1 | 0.97 | 0.96 | 0.85 | 0.00 | 0.80 |
+  | plain | 2 | 0.97 | 0.96 | 0.87 | 0.01 | 0.84 |
+  | agentic | 1 | 0.93 | 1.00 | 0.86 | 0.01 | 0.85 |
+  | agentic | 2 | 0.96 | 1.00 | 0.86 | 0.01 | 0.79 |
+  | paperqa2 | 1 | 0.95 | 0.98 | 0.64 | 0.08 | 0.70 |
+  | paperqa2 | 2 | 0.94 | 0.97 | 0.67 | 0.08 | 0.78 |
+
+  A repeat moves a number by up to about 0.03 for the citation and claim figures and 0.08 for keyword hit, so a
+  difference of that size between two systems means nothing.
 
 How to read it:
 
-- All three cite the right papers. Precision below 1 is almost always the NTP paper cited for a question about NPI:
-  NTP summarises NPI, so the citation is fair, and the labels list only NPI as gold. That is 2 questions for
-  `plain`, 3 for `agentic` and 3 for `paperqa2`.
-- Every quote the model gave is in the passage it cites (165 of 165 for `plain`, 184 of 184 for `agentic`).
-- The claim check is where the systems differ. Of the (sentence, passage) pairs it graded, 85% (`plain`, 147 of
-  173) and 86% (`agentic`, 166 of 193) are supported and nearly all the rest are partial: 0 and 2 pairs are
-  unsupported. For `paperqa2`, 64% (235 of 369) are supported and 8% (29) are unsupported, spread over 19 of the 32
+- All of them cite the right papers. Precision below 1 is almost always the NTP paper cited for a question about
+  NPI: NTP summarises NPI, so the citation is fair, and the labels list only NPI as gold. That is 2 questions for
+  `plain`, 2 of 3 for `agentic` and 2 of 4 for `paperqa2`.
+- Nearly every quote the model gave is in the passage it cites (167 of 168 for `plain`, 186 of 186 for
+  `agentic`). The one that is not is a paper's title, quoted from the reference line and not from the passage.
+- The claim check is where the systems differ. Of the (sentence, passage) pairs it graded, 87% (`plain`, 155 of
+  179) and 86% (`agentic`, 158 of 183) are supported and nearly all the rest are partial: 2 pairs and 1 pair are
+  unsupported. For `paperqa2`, 67% (264 of 396) are supported and 8% (33) are unsupported, spread over 16 of the 32
   questions.
 - Part of that gap comes from how PaperQA2 cites. It writes the answer from its own summaries of 5,000-character
   spans and puts several of them after one sentence, so more of its pairs are a passage that covers only some of
   the sentence (1.4 passages per cited sentence against 1.1). Counted by sentence instead, a cited sentence has at
-  least one passage that fully supports it in 92% of cases for `plain` (141 of 154), 94% for `agentic` (161 of
-  171) and 81% for `paperqa2` (211 of 261). The gap narrows and does not close.
-- `agentic` ran a follow-up search on 12 of the 32 questions (20 searches). Its clearest gain is `npi-act`: BM25
+  least one passage that fully supports it in 92% of cases for `plain` (148 of 161), 91% for `agentic` (147 of
+  161) and 83% for `paperqa2` (236 of 283). The gap narrows and does not close.
+- `agentic` ran a follow-up search on 11 of the 32 questions (19 searches). Its clearest gain is `npi-act`: BM25
   does not put NPI's definition of the ACT program in the first 8 passages, `plain` says the passages do not
   describe it, and `agentic` searches the NPI paper for it and answers. It also finds the third paper for
-  `x-behavioral-cloning`. That is the whole difference in citation recall (1.00 against 0.96). The extra passages
-  cost a little precision on two cross-paper questions.
-- `paperqa2` writes about twice as much (242 words an answer against 127 and 136) and cites every gold paper
-  except on `x-curriculum`, where it describes NPI's curriculum and says its sources do not name the paper that
-  borrows it. `plain` and `agentic` both name NTP there.
+  `x-behavioral-cloning`. That is the whole difference in citation recall (1.00 against 0.96).
+- `paperqa2` writes about twice as much (248 words an answer against 129 and 132) and misses a gold paper on two
+  questions: `x-supervision`, where it leaves out NTP, and `x-curriculum`, where it describes NPI's curriculum and
+  says its sources do not name the paper that borrows it. `plain` and `agentic` both name NTP there.
 - Keyword hit is the weakest of these measures: it looks for exact strings taken from this project's own parse of
-  the papers, and a correct answer can use other words. `gti-intersection` and `x-supervision` score 0 for `plain`
-  and `agentic` with answers that read as correct. Treat it as a rough signal, and less so for `paperqa2`, which
-  reads the PDFs and not the LaTeX.
-- What this does not show: whether an answer is correct. No one has graded the answers against the papers, the
-  claim check is itself a model judging a model, and the question labels are still a draft. Each system was run
-  once, so differences of a few points are within what a second run could change.
+  the papers, and a correct answer can use other words. It also moved the most between the two runs. Treat it as
+  a rough signal, and less so for `paperqa2`, which reads the PDFs and not the LaTeX. The correctness grade below
+  is the better measure of the same thing.
+
+### Citations by level
+
+A citation names a paper and a section, so it is scored at both levels, and a third time by the text of the cited
+passage (see [Metrics](#metrics)):
+
+| System | Paper precision | Paper recall | Section precision | Section recall | Gold-text precision | Gold-text recall |
+| --- | --- | --- | --- | --- | --- | --- |
+| plain | 0.97 | 0.96 | 0.59 | 0.92 | 0.61 | 0.92 |
+| agentic | 0.96 | 1.00 | 0.62 | 0.98 | 0.65 | 0.98 |
+| paperqa2 | 0.94 | 0.97 | n/a | n/a | 0.35 | 0.92 |
+| plain on PDF text | 0.96 | 0.96 | n/a | n/a | 0.52 | 0.83 |
+
+- **Section recall is high.** For 92% (`plain`) and 98% (`agentic`) of the gold papers, the answer cites the paper
+  in one of its gold sections. `agentic` misses only on `x-supervision` and `x-behavioral-cloning`, where it cites
+  a gold paper from another of its sections.
+- **Section precision is about 0.6, and that is mostly the labels.** `plain` cites 96 distinct (paper, section)
+  pairs and 46 are not gold: 26 are another section of the gold paper, 12 are its abstract, introduction or
+  conclusion, 5 are a subsection or the parent of a gold section, and 3 are in another paper. For `agentic` it is
+  50 of 104: 26, 14, 6 and 4. Each label names only the most specific section that holds the answer, so a
+  sentence backed by the introduction's summary of the same point counts against precision. The claim check
+  judges a citation by its content, and it rates the ones outside the gold sections almost as well as the ones
+  inside: 82% supported against 89% for `plain` (50 of 61 pairs against 105 of 118) and 86% against 87% for
+  `agentic` (55 of 64 against 103 of 119), with 2 and 1 unsupported. Section precision therefore says how often an
+  answer stays inside the labelled sections, not how often a citation is wrong.
+- **PaperQA2's gold-text precision is low (0.35) for a structural reason.** Its contexts are 5,000 characters,
+  several sections long, so few of them are mostly gold-section text. Its gold-text recall (0.92) is level with
+  `plain`.
+- PaperQA2 and the PDF-text corpus have no section titles, so their section columns are n/a. That is itself a
+  result for the criterion "cites the paper and the section": only the LaTeX corpus can name the section.
+
+### Correctness against reference answers
+
+`python -m app.judge` gave every stored answer to a second model, `claude-sonnet-5-5` at effort `medium`, with the
+question and its reference answer (`eval/judge.json`, and `eval/judge-pdf.json` for the PDF-text run):
+
+| System | Graded | Correct | Partial | Incorrect |
+| --- | --- | --- | --- | --- |
+| plain | 32 | 0.72 | 0.25 | 0.03 |
+| agentic | 32 | 0.91 | 0.09 | 0.00 |
+| paperqa2 | 32 | 0.88 | 0.12 | 0.00 |
+| plain on PDF text | 32 | 0.75 | 0.19 | 0.06 |
+
+- `agentic` (29 of 32) and `paperqa2` (28) answer more questions fully than `plain` (23). This is the clearest
+  measured gain from searching again. `plain` works from one set of 8 passages; its one incorrect answer is
+  `npi-act`, which it declined, and its 8 partial answers each leave out a point of the reference (TACO's part of
+  `x-behavioral-cloning` and `x-decomposition`, GTI's robot arm in `x-real-robots`, why GCBC fails in
+  `gti-baselines`, the sampling rule in `npi-training`, the API names in `ntp-apis`). `agentic` is graded higher
+  than `plain` on 7 questions, and on every one of them it had run a follow-up search for the missing point.
+- PaperQA2 is close to `agentic` on correctness while the claim check rates its citations lower. The two measure
+  different things: its long answers make the reference's points, and more of its sentences cite a passage that
+  backs only part of them. All four of its partial answers are cross-paper questions.
+- `gti-gmm-prior` and `gti-pandakitchen` are partial for `plain`, `agentic` and the PDF-text run alike. The
+  reference answers ask for a detail (uneven demonstration speed; which goal goes with which start) that the
+  answers leave out, so these two may be the references asking too much.
+- One grade is the grader's mistake. For `agentic` on `x-supervision` it took "NTP" in the reference for a
+  different paper and marked a correct answer partial. With that corrected `agentic` would be 30 of 32. Nothing
+  else was re-read by hand, so read these rates with a margin of a question or two each way.
+- Read the table with its limits in mind: 32 questions, one run per system, reference answers that are an
+  unreviewed draft written from the gold sections, and a grader that is another Claude model. A difference of
+  one or two questions (0.03 to 0.06) between two rows means nothing; the 6 questions between `plain` and
+  `agentic` probably do.
+
+### Agreement between two graders
+
+The claim check used to be one model grading its own citations. `app.judge` repeats it with a second model on the
+same sentences and passages:
+
+| System | Pairs | Supported, first | Supported, second | Unsupported, first | Unsupported, second | Agreement | Kappa |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| plain | 179 | 0.87 | 0.89 | 0.01 | 0.01 | 0.93 | 0.67 |
+| agentic | 183 | 0.86 | 0.86 | 0.01 | 0.01 | 0.93 | 0.73 |
+| paperqa2 | 396 | 0.67 | 0.68 | 0.08 | 0.07 | 0.84 | 0.66 |
+| plain on PDF text | 165 | 0.85 | 0.88 | 0.00 | 0.00 | 0.93 | 0.72 |
+
+First is `claude-opus-5-5` at effort `low` (the model that also wrote the answers), second is `claude-sonnet-5-5`
+at effort `medium`.
+
+- The two graders give nearly the same rates for every system, so the comparison between systems does not depend
+  on which of them grades: PaperQA2 is at 0.67 or 0.68 supported and this project's systems at 0.86 to 0.89.
+- They agree on 93% of this project's pairs and 84% of PaperQA2's. Kappa is 0.66 to 0.73, which is usually read as
+  substantial agreement and is well short of perfect: most pairs are "supported", so a high raw agreement is
+  partly chance.
+- Almost every disagreement is between "supported" and "partial" (12 of 13 for `plain`, 11 of 12 for `agentic`,
+  52 of 64 for `paperqa2`). The two never disagree between "supported" and "unsupported" on this project's
+  answers, and do so on 2 of PaperQA2's 396 pairs.
+- What this does not settle: both graders are Claude models and may share blind spots. A sample graded by a
+  person who knows the papers is still the real check, and it has not been done.
+
+## LaTeX against PDF text
+
+The project parses each paper's LaTeX source instead of reading text off its PDF. `--source pdf` measures what that
+buys, on the same questions with BM25 search and `plain` answers (435 PDF-text chunks against 380 from LaTeX):
+
+| Corpus | Level | R@1 | R@3 | R@5 | R@8 | MRR |
+| --- | --- | --- | --- | --- | --- | --- |
+| LaTeX | paper | 0.97 | 1.00 | 1.00 | 1.00 | 0.98 |
+| LaTeX | gold text | 0.59 | 0.94 | 0.97 | 0.97 | 0.75 |
+| LaTeX | all gold papers (7 cross) | 0.00 | 0.71 | 0.86 | 0.86 | n/a |
+| PDF text | paper | 0.97 | 0.97 | 1.00 | 1.00 | 0.97 |
+| PDF text | gold text | 0.62 | 0.81 | 0.91 | 0.91 | 0.72 |
+| PDF text | all gold papers (7 cross) | 0.00 | 0.71 | 0.71 | 0.86 | n/a |
+
+| Corpus | Citation precision | Citation recall | Gold-text precision | Gold-text recall | Supported | Unsupported | Correct | Partial | Incorrect |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LaTeX | 0.97 | 0.96 | 0.61 | 0.92 | 0.87 | 0.01 | 0.72 | 0.25 | 0.03 |
+| PDF text | 0.96 | 0.96 | 0.52 | 0.83 | 0.85 | 0.00 | 0.75 | 0.19 | 0.06 |
+
+What it shows:
+
+- **Retrieval is somewhat better on LaTeX past the first hit.** The gold text is in the top 3 for 30 of the 32
+  questions against 26, and in the top 8 for 31 against 29. At rank 1 the two are level (19 against 20). The two
+  questions the PDF text misses, `npi-core-stop` and `npi-training`, have their gold text at rank 9: it is there,
+  one place too low.
+- **Citations land on the gold text more often with LaTeX**: gold-text recall 0.92 against 0.83, precision 0.61
+  against 0.52. On PDF text 8 answers do not cite the gold text of one of their gold papers, against 4.
+- **The answers are not measurably better.** Correctness is 23 of 32 on LaTeX and 24 of 32 on PDF text, claim
+  support 0.87 and 0.85, citation recall the same. PDF text loses `vpt-diamond` (the answer does not find the
+  2.5% rate) and gains `gti-baselines` and `x-real-robots`; all three are within what a second run changes.
+- **What LaTeX gives that PDF text cannot is the section.** A PDF-text chunk knows its page and nothing else, so
+  its reference reads "p. 4" where the LaTeX one reads "3.1 Inference". Naming the section is in the project's
+  goal, and that, more than answer quality, is the measured case for parsing LaTeX.
+- A check that came out against the first guess: the PDF text's lower recall is not because its chunks lack
+  section titles in the index. Indexing the LaTeX chunks without their section paths leaves gold-text R@3, R@5
+  and R@8 as they are and raises R@1 from 0.59 to 0.69 (MRR 0.75 to 0.81), with `taco-sketch`, `taco-dial` and
+  `vpt-diamond` moving to rank 1. So on these labels the section path in the indexed text costs a little at rank
+  1. It was left as it is: hybrid search and the reranker were not rerun without it, and one set of 32 draft
+  labels is thin ground for changing the index.
+- Limits: BM25 only on both sides, one run, the same 32 questions. The PDF corpus is plain page text from PyMuPDF
+  with no layout repair; a PDF parser that rebuilds sections would be a stronger opponent than this one.
 
 ## Jump to passage
 
@@ -267,12 +451,12 @@ Run on 2026-12-03 over the same 380 chunks:
 | all | passage | 380 | 1.00 | 1.00 | 1.00 | n/a |
 | all | sentence | 351 | 1.00 | 1.00 | 1.00 | 0.60 |
 
-The quotes from the answer run below (`eval/answers.json`; PaperQA2 does not quote):
+The quotes from the answer run above (`eval/answers.json`; PaperQA2 does not quote):
 
 | System | Lookup | Lookups | Page found | Page confirmed | Highlight found | Whole quote |
 | --- | --- | --- | --- | --- | --- | --- |
-| plain | quote | 165 | 0.99 | 0.99 | 0.99 | 0.74 |
-| agentic | quote | 184 | 0.99 | 0.99 | 0.99 | 0.74 |
+| plain | quote | 168 | 0.99 | 0.99 | 0.99 | 0.76 |
+| agentic | quote | 186 | 0.99 | 0.99 | 0.99 | 0.75 |
 
 - **Page found**: the lookup returned a page.
 - **Page confirmed**: that page also holds the text by a second method, the share of the text's three-word runs on
@@ -296,11 +480,12 @@ How to read it:
 - 40% of the sentences do not match whole. Of those 140, about 110 contain math, a citation or a reference, which the
   PDF prints differently from the LaTeX source; the rest differ in spacing, in a hyphenated compound broken at a line
   end, or because the parser joined a caption to the sentence.
-- The model's own quotes do better than the stand-in sentences: 346 of 349 find their page and highlight, and 74%
-  match whole against 60%. The quotes run from 5 to 45 words (median 17), and the model tends to pick prose. The 3
-  that find no page are formulas quoted on their own (two answers quote the same NTP equation), which the PDF prints
-  nothing like the LaTeX source. In the app a quote that is not found falls back to its passage, and every passage is
-  found, so these citations still open the right page with the whole passage highlighted.
+- The model's own quotes do better than the stand-in sentences: 352 of 354 find their page and highlight, and 76%
+  (`plain`) and 75% (`agentic`) match whole against 60%. The quotes run from 4 to 45 words (median 17), and the model
+  tends to pick prose. The 2 that find no page are an NTP formula quoted on its own, which the PDF prints nothing
+  like the LaTeX source, and a phrase with "7-DoF" in it, which the PDF prints as "7DoF". In the app a quote that is
+  not found falls back to its passage, and every passage is found, so these citations still open the right page with
+  the whole passage highlighted.
 - The highlight was also checked by eye in Chromium's PDF viewer, for a sentence with a ligature and a passage of
   six lines.
 

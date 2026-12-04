@@ -411,3 +411,146 @@ def test_empty_quotes_are_left_out_of_the_quote_rate():
     a.citations[1].quote = ""
     m = evaluate.answer_metrics(q(), a)
     assert (m["quotes"], m["quotes_found"]) == (1, 1)
+
+
+# ---------- citations by section, and by the text of the gold sections ----------
+
+def cite(paper_id, section, passage=1):
+    return Citation(paper_id, "T", ["A. Author"], 2020, section, f"{paper_id}#c0", "quote", True, passage)
+
+
+def test_citations_are_scored_by_section():
+    question = q(papers=["1111.0001", "2222.0002"], sections={"1111.0001": ["Method"], "2222.0002": ["Training"]})
+    a = Answer("x [1] [2] [3].", [cite("1111.0001", "2 Model > 2.1 Method"), cite("1111.0001", "2 Model > 2.1 Method"),
+                                  cite("1111.0001", "1 Intro"), cite("9999.0009", "2 Method")])
+    m = evaluate.answer_metrics(question, a)
+    # three distinct (paper, section) pairs are cited and one is gold; one of the two gold papers has a gold section
+    assert m["section_precision"] == pytest.approx(1 / 3)
+    assert m["section_recall"] == 0.5
+    assert (m["citation_precision"], m["citation_recall"]) == (0.5, 0.5)  # the paper level is unchanged
+
+
+def test_section_scores_fall_back_to_the_paper_and_can_be_switched_off():
+    a = Answer("x [1].", [cite("1111.0001", "9 Anything")])
+    m = evaluate.answer_metrics(q(), a)  # no gold sections: the paper is enough
+    assert (m["section_precision"], m["section_recall"]) == (1.0, 1.0)
+    m = evaluate.answer_metrics(q(sections=["Method"]), a, sections=False)  # e.g. a system that cites pages
+    assert m["section_precision"] is None and m["section_recall"] is None
+    m = evaluate.answer_metrics(q(sections=["Method"]), Answer("The passages do not say."))
+    assert m["section_precision"] is None and m["section_recall"] == 0.0
+
+
+GOLD_CHUNKS = [
+    Chunk("1111.0001#c0", "1111.0001", ["1 Intro"], "Alpha beta gamma delta epsilon zeta eta theta iota kappa."),
+    Chunk("1111.0001#c1", "1111.0001", ["2 Method"],
+          "The widget is assembled from nine synthetic parts in a clean room by two robots."),
+    Chunk("2222.0002#c0", "2222.0002", ["2 Method"], "Gears are cut from brass blanks on a slow lathe."),
+]
+
+
+def test_gold_text_recognises_the_gold_section_in_a_passage_cut_another_way():
+    gold = evaluate.GoldText(GOLD_CHUNKS)
+    question = q(sections=["Method"])
+    # most of the passage is the gold section, with a page header a PDF adds and its words set in another case
+    assert gold.relevant(question, "1111.0001",
+                         "Page 4 THE WIDGET IS ASSEMBLED from nine synthetic parts in a clean room by two robots.")
+    assert not gold.relevant(question, "1111.0001", "Alpha beta gamma delta epsilon zeta eta theta.")
+    assert not gold.relevant(question, "2222.0002", "Gears are cut from brass blanks on a slow lathe.")  # not gold
+    # a long passage that holds the whole gold section counts, although most of it is something else
+    long = ("Alpha beta gamma delta epsilon zeta eta theta iota kappa. " * 3
+            + "The widget is assembled from nine synthetic parts in a clean room by two robots.")
+    assert gold.relevant(question, "1111.0001", long)
+    assert not gold.relevant(question, "1111.0001", "")
+    assert gold.relevant(q(), "1111.0001", "anything at all")  # no gold sections: the paper is enough
+
+
+def passage(n, chunk):
+    from app.llm import Passage
+    return Passage(n, chunk, "T", "Author", 2020, " > ".join(chunk.section_path))
+
+
+def test_citations_are_scored_by_the_text_of_their_passages():
+    gold = evaluate.GoldText(GOLD_CHUNKS)
+    question = q(papers=["1111.0001", "2222.0002"], sections={"1111.0001": ["Method"], "2222.0002": ["Method"]})
+    pages = [Chunk("1111.0001#p0", "1111.0001", ["p. 4"],
+                   "The widget is assembled from nine synthetic parts in a clean room by two robots."),
+             Chunk("1111.0001#p1", "1111.0001", ["p. 1"], "Alpha beta gamma delta epsilon zeta eta theta iota.")]
+    a = Answer("x [1] [2].", [cite("1111.0001", "p. 4", 1), cite("1111.0001", "p. 1", 2)],
+               [passage(1, pages[0]), passage(2, pages[1])])
+    m = evaluate.answer_metrics(question, a, sections=False, gold_text=gold)
+    assert (m["text_precision"], m["text_recall"]) == (0.5, 0.5)
+    m = evaluate.answer_metrics(question, a)  # without the gold text there is nothing to compare with
+    assert m["text_precision"] is None and m["text_recall"] is None
+
+
+def test_summary_and_table_carry_the_section_and_text_levels():
+    rows = [{"citation_precision": 1.0, "citation_recall": 1.0, "quotes": 1, "quotes_found": 1, "keyword_hit": 1.0,
+             "cannot_answer": False, "section_precision": 0.5, "section_recall": 1.0, "text_precision": 1.0,
+             "text_recall": 0.0},
+            {"citation_precision": None, "citation_recall": 0.0, "quotes": 0, "quotes_found": 0, "keyword_hit": 0.0,
+             "cannot_answer": True, "section_precision": None, "section_recall": 0.0, "text_precision": None,
+             "text_recall": None},
+            {"citation_precision": 1.0, "citation_recall": 1.0, "quotes": 0, "quotes_found": 0, "keyword_hit": 0.0,
+             "cannot_answer": False}]  # a row written before these levels existed
+    s = evaluate.summarize_answers(rows)
+    assert (s["section_precision"], s["section_recall"]) == (0.5, 0.5)
+    assert (s["text_precision"], s["text_recall"]) == (1.0, 0.0)
+    table = evaluate.citations_table({"plain": {"summary": s}, "old": {"summary": {"citation_precision": 1.0}}})
+    assert "| System | Paper precision | Paper recall | Section precision | Section recall | Gold-text precision " \
+           "| Gold-text recall |" in table
+    assert "| plain | 1.00 | 0.67 | 0.50 | 0.50 | 1.00 | 0.00 |" in table
+    assert "| old | 1.00 | n/a | n/a | n/a | n/a | n/a |" in table
+
+
+def test_retrieval_eval_ranks_the_gold_text_when_given():
+    gold = evaluate.GoldText(GOLD_CHUNKS)
+    hits = [Hit(Chunk("1111.0001#p0", "1111.0001", ["p. 1"], "Alpha beta gamma delta epsilon zeta eta theta."), 2.0),
+            Hit(Chunk("1111.0001#p1", "1111.0001", ["p. 4"],
+                      "The widget is assembled from nine synthetic parts in a clean room by two robots."), 1.0)]
+    res = evaluate.retrieval_eval([q(sections=["Method"])], lambda text, k: hits, [1, 3], gold_text=gold,
+                                  sections=False)
+    row = res["questions"][0]
+    assert (row["paper_rank"], row["section_rank"], row["text_rank"]) == (1, None, 2)
+    assert res["summary"]["text"] == {"recall@1": 0.0, "recall@3": 1.0, "mrr": 0.5}
+    assert "section" not in res["summary"]
+    table = evaluate.retrieval_table({"bm25": res}, [1, 3])
+    assert "| bm25 | gold text | 0.00 | 1.00 | 0.50 |" in table and "| section |" not in table
+    assert "text" not in evaluate.retrieval_eval([q()], lambda text, k: hits, [1])["summary"]
+
+
+def test_answer_rows_keep_the_passages_that_were_cited(setup):
+    questions, out = setup
+    assert evaluate.main(["--questions", str(questions), "--answers", "--yes", "--json", str(out)],
+                         llm=ScriptedLLM()) == 0
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["source"] == "latex"
+    answers = report["answers"]["plain"]
+    row = {r["id"]: r for r in answers["questions"]}["hum"]
+    assert row["passages"] == [{"number": 1, "paper_id": "1111.0001", "chunk_id": row["citations"][0]["chunk_id"],
+                                "title": "Neural Widgets", "first_author": "Author", "year": 2020, "section": "1 Intro",
+                                "text": "Widgets hum quietly because their coils vibrate."}]
+    assert row["citations"][0]["passage"] == 1
+    assert (row["section_precision"], row["text_precision"]) == (1.0, 1.0)
+    assert answers["summary"]["section_recall"] is not None
+
+
+def test_pdf_source_runs_the_same_eval_on_the_page_text(setup, capsys):
+    from app.arxiv import paper_dir
+    from tests.test_corpus import add_pdf
+    questions, out = setup
+    add_pdf(paper_dir("1111.0001"), ["Widgets hum quietly because their coils vibrate.",
+                                     "We build widgets from synthetic parts."])
+    add_pdf(paper_dir("2222.0002"), ["Gears turn.", "Gears are trained with gradient descent on gear trains."])
+    llm = ScriptedLLM()
+    assert evaluate.main(["--questions", str(questions), "--source", "pdf", "--answers", "--yes", "--json", str(out)],
+                         llm=llm) == 0
+    stdout = capsys.readouterr().out
+    assert "| bm25 | gold text |" in stdout and "| bm25 | section |" not in stdout
+    assert "PDF page text" in stdout
+    report = json.loads(out.read_text(encoding="utf-8"))
+    assert report["source"] == "pdf" and report["chunks"] == 4
+    rows = {r["id"]: r for r in report["retrieval"]["bm25"]["questions"]}
+    assert rows["hum"]["text_rank"] == 1 and rows["hum"]["hits"][0]["section"] == "p. 1"
+    answer = {r["id"]: r for r in report["answers"]["plain"]["questions"]}["hum"]
+    assert answer["citations"][0]["section"] == "p. 1"
+    assert answer["section_precision"] is None and answer["text_precision"] == 1.0

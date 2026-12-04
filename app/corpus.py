@@ -12,7 +12,8 @@ from app.config import settings
 from app.embedder import get_embedder
 from app.reranker import get_reranker
 from app.retrieval import DEFAULT_K, Hit, Index
-from app.sections import load_sections
+from app.pdftext import pdf_sections
+from app.sections import Section, load_sections
 
 log = logging.getLogger(__name__)
 
@@ -78,18 +79,38 @@ def _save_cache(index_dir: Path, manifest: dict, chunks: list[Chunk], embeddings
     (index_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
 
+def _papers(data_dir: Path) -> list[tuple[Path, PaperMeta]]:
+    """Each downloaded paper's folder and metadata; a paper whose meta.json cannot be read is skipped."""
+    out = []
+    for folder in _paper_folders(data_dir):
+        try:
+            out.append((folder, _read_meta(folder)))
+        except (OSError, ValueError, TypeError) as e:  # damaged, not an object, or fields missing
+            log.warning("skipping paper %s: unreadable meta.json (%s)", folder.name, type(e).__name__)
+    return out
+
+
+def build_pdf(data_dir: Path | None = None) -> Corpus:
+    """The same papers chunked from the page text of their PDFs, whether or not their LaTeX parses.
+
+    For the eval's parsing ablation: BM25 only and never cached, so the app's index is left as it is.
+    """
+    papers = _papers(data_dir or settings.data_dir)
+    metas = {m.id: m for _, m in papers}
+    chunks: list[Chunk] = []
+    for folder, m in papers:
+        try:
+            chunks += chunk_sections([Section(m.id, path, text, "pdf") for path, text in pdf_sections(folder)])
+        except Exception as e:  # a damaged PDF: skip the paper, keep the rest
+            log.warning("skipping the PDF of %s: %s", m.id, type(e).__name__)
+    return Corpus(metas, Index(chunks, [search_text(c, metas[c.paper_id].title) for c in chunks]))
+
+
 def build(data_dir: Path | None = None) -> Corpus:
     """Load the downloaded papers, reusing the cached chunks and embeddings when nothing has changed."""
     data_dir = data_dir or settings.data_dir
-    folders, metas = [], {}
-    for folder in _paper_folders(data_dir):
-        try:
-            m = _read_meta(folder)
-        except (OSError, ValueError, TypeError) as e:  # damaged, not an object, or fields missing
-            log.warning("skipping paper %s: unreadable meta.json (%s)", folder.name, type(e).__name__)
-            continue
-        folders.append(folder)
-        metas[m.id] = m
+    papers = _papers(data_dir)
+    folders, metas = [folder for folder, _ in papers], {m.id: m for _, m in papers}
     embedder = get_embedder()
     manifest = {"schema": SCHEMA, "papers": sorted(metas), "files": _fingerprint(folders), "embed": "e5" if embedder else "off"}
     index_dir = data_dir / "index"
