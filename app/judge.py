@@ -44,6 +44,12 @@ def claims_of(row: dict) -> tuple[list[ClaimCheck], list[Passage]]:
     return list(claims.values()), passages
 
 
+def has_passage_text(row: dict) -> bool:
+    """Whether the row holds the text its citations point at. A report written before passages were stored has no
+    passages; the reports kept in eval/ name each passage and leave its text out."""
+    return bool(row.get("passages")) and all(p.get("text") for p in row["passages"])
+
+
 def _error(e: LLMError) -> str:
     return f"{type(e).__name__}: {e}"
 
@@ -60,7 +66,7 @@ def judge_row(row: dict, q: Question | None, llm: Grader, correctness: bool = Tr
         except LLMError as e:
             out["correctness"] = {"error": _error(e)}
     if claims and row.get("support"):
-        if not row.get("passages"):  # a report written before the passages were stored
+        if not has_passage_text(row):
             out["claims_skipped"] = "no stored passages"
             return out
         checks, passages = claims_of(row)
@@ -163,7 +169,7 @@ def main(argv: list[str] | None = None, llm: Grader | None = None) -> int:
     todo = {name: [r for r in result.get("questions", []) if "error" not in r] for name, result in answered.items()}
     rows = [r for mine in todo.values() for r in mine]
     n_correctness = sum(bool(r["id"] in questions and questions[r["id"]].answer) for r in rows) if correctness else 0
-    n_claims = sum(bool(r.get("support") and r.get("passages")) for r in rows) if claims else 0
+    n_claims = sum(bool(r.get("support")) and has_passage_text(r) for r in rows) if claims else 0
     print(f"Grading {len(rows)} stored answers of {', '.join(todo)} makes {n_correctness + n_claims} calls to "
           f"{args.model} at effort {args.effort} ({n_correctness} for correctness, {n_claims} for the claim check). "
           f"This costs money.")

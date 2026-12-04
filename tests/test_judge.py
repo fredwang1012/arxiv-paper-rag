@@ -224,3 +224,19 @@ def test_the_grader_model_and_effort_can_be_set_apart_from_the_answers(monkeypat
     AnthropicLLM().grade("Why?", "Coils.", "It hums.")  # without overrides: the claim check's settings
     assert seen[0]["model"] == (settings.verify_model or settings.llm_model)
     assert seen[0]["output_config"] == {"effort": settings.verify_effort}
+
+
+def test_passages_stored_without_their_text_are_not_graded_again(files, capsys):
+    # the reports kept in eval/ name each passage and leave its text out
+    questions, answers, out = files
+    report = json.loads(answers.read_text(encoding="utf-8"))
+    for stored in report["answers"]["plain"]["questions"]:
+        stored["passages"] = [{k: v for k, v in p.items() if k != "text"} for p in stored["passages"]]
+    answers.write_text(json.dumps(report), encoding="utf-8")
+    grader = ScriptedGrader()
+    assert judge.main([str(answers), "--questions", str(questions), "--yes", "--json", str(out)], llm=grader) == 0
+    assert grader.verified == [] and len(grader.graded) == 3
+    stdout = capsys.readouterr().out
+    assert "(3 for correctness, 0 for the claim check)" in stdout
+    summary = json.loads(out.read_text(encoding="utf-8"))["systems"]["plain"]["summary"]
+    assert summary["claims"]["no_passages"] == 3 and summary["claims"]["pairs"] == 0
