@@ -7,6 +7,8 @@ source, chunked by section and searched with BM25 plus optional embeddings. The 
 
 Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so it is not in the reading list here.
 
+[WRITEUP.md](WRITEUP.md) is the short account of what was built and what the evaluation found.
+
 ## Features
 
 - **Citations to the section.** Each answer has numbered references: authors and year, title, section path, and a
@@ -45,10 +47,11 @@ py -3.12 -m uv run python -m app.cli ask "How does the NPI core decide when to s
 ```
 
 `ask` prints the answer, its references and the claim check; `--no-verify` skips the check (one call instead of
-two), and `--agentic` lets the model search again before answering. `papers` lists what is downloaded. `fetch`, `index` and `papers` need no API key; only `ask` calls the model. Without
-credentials `ask` prints one line saying so and exits with status 1. `fetch` skips papers already saved; if it
-fails it prints one line saying why (arXiv throttling with its HTTP status, arXiv not reachable, a damaged download,
-or a file that could not be written) and exits with status 1, keeping what was saved.
+two), and `--agentic` lets the model search again before answering. `papers` lists what is downloaded. `fetch`,
+`index` and `papers` need no API key; only `ask` calls the model. Without credentials `ask` prints one line saying
+so and exits with status 1. `fetch` skips papers already saved; if it fails it prints one line saying why (arXiv
+throttling with its HTTP status, arXiv not reachable, a damaged download, or a file that could not be written) and
+exits with status 1, keeping what was saved.
 
 For the web page and API:
 
@@ -57,12 +60,13 @@ py -3.12 -m uv run uvicorn app.main:app --host 127.0.0.1 --port 8000
 ```
 
 Every `/api/ask` call spends API credit, so this command only listens on this machine: `--host 127.0.0.1` is
-uvicorn's default, and you should not change it; to serve others, use `python -m app.serve` (see Deploying). It also refuses requests whose `Host` header is not in `ALLOWED_HOSTS`
-(comma-separated, default `localhost,127.0.0.1,[::1]`; this blocks DNS rebinding) and `POST /api/ask` requests from
-another origin (403). For any use beyond your own machine, add your hostname to `ALLOWED_HOSTS` and set `API_TOKEN`
-(clients must then send it in the `X-API-Token` header, 401 otherwise; the page has a field for it, kept in
-`sessionStorage` for the tab) or the spend limits `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY`. Use HTTPS in front of
-the server, since the token is sent in the clear otherwise.
+uvicorn's default, and you should not change it; to serve others, use `python -m app.serve` (see Deploying). It
+also refuses requests whose `Host` header is not in `ALLOWED_HOSTS` (comma-separated, default
+`localhost,127.0.0.1,[::1]`; this blocks DNS rebinding) and `POST /api/ask` requests from another origin (403). For
+any use beyond your own machine, add your hostname to `ALLOWED_HOSTS` and set `API_TOKEN` (clients must then send it
+in the `X-API-Token` header, 401 otherwise; the page has a field for it, kept in `sessionStorage` for the tab) or
+the spend limits `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY`. Use HTTPS in front of the server, since the token is
+sent in the clear otherwise.
 
 Open **http://localhost:8000**. `GET /api/papers` lists the papers. `POST /api/ask` takes
 `{"question": "...", "k": 8, "verify": true, "agentic": false}` (question 1 to 1000 characters, `k` 1 to 20;
@@ -85,10 +89,11 @@ model refusal is 422 with `{"error": "refused", "detail": ...}`, a bad request i
 
 Settings come from the environment or a `.env` file at the repo root; see [.env.example](.env.example). They are
 `ANTHROPIC_API_KEY`, `LLM_MODEL` (default `claude-opus-5-5`), `LLM_EFFORT` (default `medium`), `VERIFY` (default
-`true`), `VERIFY_MODEL` (default: same as `LLM_MODEL`), `VERIFY_EFFORT` (default `low`), `AGENTIC` (default `false`), `AGENT_ROUNDS` (default `3`), `RERANK` (`off` or `auto`, default `off`),
-`RERANK_MODEL` (default `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`), `RERANK_DEPTH` (default `30`), `EMBED` (`auto` or `off`),
-`DATA_DIR`, `ARXIV_DELAY_S`, `ALLOWED_HOSTS`, `API_TOKEN`, `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY` (both
-default `0`, no limit), and `PDF_LIMIT_PER_HOUR` (default `120`; `0` is no limit).
+`true`), `VERIFY_MODEL` (default: same as `LLM_MODEL`), `VERIFY_EFFORT` (default `low`), `AGENTIC` (default
+`false`), `AGENT_ROUNDS` (default `3`), `RERANK` (`off` or `auto`, default `off`), `RERANK_MODEL` (default
+`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`), `RERANK_DEPTH` (default `30`), `EMBED` (`auto` or `off`), `DATA_DIR`,
+`ARXIV_DELAY_S`, `ALLOWED_HOSTS`, `API_TOKEN`, `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY` (both default `0`, no
+limit), and `PDF_LIMIT_PER_HOUR` (default `120`; `0` is no limit).
 
 ## Deploying
 
@@ -152,6 +157,7 @@ app/        fetch, parse, search, answer, claim check, agentic search (agent.py)
             measurement (locate_eval.py), CLI (cli.py), API (main.py), public server (serve.py), PaperQA2 adapter
             (paperqa2.py), eval (evaluate.py) and its second grader (judge.py), page (static/)
 eval/       question set, baseline numbers and their README
+WRITEUP.md  what was built and what the evaluation found
 tests/      pytest suite
 data/       downloaded papers and the index (gitignored)
 ```
@@ -259,11 +265,14 @@ Tiers follow the project plan.
 - **Tier 1: MVP (done).** Fixed reading list, LaTeX parsing, hybrid search, section citations, a 32-question eval with
   retrieval baselines and answer-level numbers. Left: review the eval labels and reference answers.
 - **Tier 2: better than plain RAG.**
-  - [x] LaTeX-source parsing (done in Tier 1; against PDF page text it finds the gold text in the top 3 for 30 questions against 26, with the same answer correctness)
+  - [x] LaTeX-source parsing (done in Tier 1; against PDF page text it finds the gold text in the top 3 for 30
+        questions against 26, with the same answer correctness)
   - [x] Claim check: each cited passage is graded against the sentence that cites it
-  - [x] Agentic multi-step retrieval: the model searches again and refines its query (29 of 32 answers fully correct against 23 for one search; same claim support)
+  - [x] Agentic multi-step retrieval: the model searches again and refines its query (29 of 32 answers fully
+        correct against 23 for one search; same claim support)
   - [x] Reranking (built, off by default; section recall@1 rises from 0.66 to 0.81 in the retrieval eval)
-  - [x] Compare against plain RAG and PaperQA2 on the same papers and questions (claims fully supported: 87% plain, 86% agentic, 67% PaperQA2; answers fully correct: 72%, 91%, 88%)
+  - [x] Compare against plain RAG and PaperQA2 on the same papers and questions (claims fully supported: 87%
+        plain, 86% agentic, 67% PaperQA2; answers fully correct: 72%, 91%, 88%)
 - **Tier 3: reader integration.**
   - [x] A citation opens the PDF at its page with the passage highlighted (built in, with PyMuPDF; page and
         highlight found for all 380 passages of the five papers)
@@ -272,7 +281,8 @@ Tiers follow the project plan.
 - **Tier 4: ship.**
   - [x] Container image and a guarded server (token or spend limits, public host) for deployment
   - [ ] Deploy it (needs a hosting account and an API key with a spend cap)
-  - [ ] A writeup with the results table, and a demo video
+  - [x] A writeup with the results table: [WRITEUP.md](WRITEUP.md)
+  - [ ] A demo video
 - Later: users add their own arXiv ids; a daily digest of new papers in chosen arXiv categories.
 
 ## License
