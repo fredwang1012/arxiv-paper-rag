@@ -217,11 +217,15 @@ _NO_CREDENTIALS = "No valid Anthropic credentials: set ANTHROPIC_API_KEY in .env
 
 
 class AnthropicLLM:
-    def __init__(self, verify_model: str | None = None, verify_effort: str | None = None):
-        """verify_model and verify_effort replace VERIFY_MODEL and VERIFY_EFFORT for this object's grading calls."""
+    def __init__(self, verify_model: str | None = None, verify_effort: str | None = None, record_usage: bool = False):
+        """verify_model and verify_effort replace VERIFY_MODEL and VERIFY_EFFORT for this object's grading calls.
+
+        With record_usage, `usage` lists one entry per API response: the call, its model and its tokens (app.evaluate
+        turns it on). Otherwise `usage` is None: the server keeps one of these for its whole life, and a list that
+        grew with every question would never be freed."""
         self._client: anthropic.Anthropic | None = None
         self._verify_model, self._verify_effort = verify_model, verify_effort
-        self.usage: list[dict] = []  # one entry per API response: the call, its model and its tokens (app.evaluate)
+        self.usage: list[dict] | None = [] if record_usage else None
 
     def _grader(self) -> tuple[str, str]:
         """The model and effort of the calls that grade (verify and grade)."""
@@ -271,7 +275,7 @@ class AnthropicLLM:
 
     def _record(self, call: str, model: str, response) -> None:
         usage = getattr(response, "usage", None)
-        if usage is not None:
+        if self.usage is not None and usage is not None:
             self.usage.append({"call": call, "model": model, "input_tokens": usage.input_tokens,
                                "output_tokens": usage.output_tokens})
 

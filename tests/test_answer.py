@@ -431,7 +431,7 @@ def test_tokens_are_recorded_per_call_with_the_model_that_ran_it(monkeypatch):
     ]
     patched(monkeypatch, lambda **kw: responses.pop(0))
     monkeypatch.setattr(settings, "verify_model", "claude-sonnet-5-5")
-    llm = AnthropicLLM()
+    llm = AnthropicLLM(record_usage=True)
     llm.answer("q", passages())
     llm.verify([ClaimCheck(1, "x [1]", [1])], passages())
     assert llm.usage == [
@@ -443,6 +443,17 @@ def test_tokens_are_recorded_per_call_with_the_model_that_ran_it(monkeypatch):
 def test_a_response_without_usage_records_nothing(monkeypatch):
     patched(monkeypatch, lambda **kw: SimpleNamespace(stop_reason="end_turn",
                                                        parsed_output=RawAnswer(answer="ok", citations=[])))
-    llm = AnthropicLLM()
+    llm = AnthropicLLM(record_usage=True)
     llm.answer("q", passages())
     assert llm.usage == []
+
+
+def test_usage_is_not_kept_unless_asked_for(monkeypatch):
+    # the server keeps one AnthropicLLM for its whole life: a list per call would grow without bound
+    patched(monkeypatch, lambda **kw: SimpleNamespace(stop_reason="end_turn",
+                                                       parsed_output=RawAnswer(answer="ok", citations=[]),
+                                                       usage=SimpleNamespace(input_tokens=10, output_tokens=1)))
+    llm = AnthropicLLM()
+    for _ in range(3):
+        llm.answer("q", passages())
+    assert llm.usage is None

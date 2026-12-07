@@ -618,3 +618,17 @@ def test_answers_run_prints_time_and_cost(setup, capsys):
     assert ("| System | Median seconds | Slowest | Calls per question | Input tokens | Output tokens "
             "| Cost per question | Total cost |") in stdout
     assert "| plain |" in stdout and "$7.500 | $22.50 |" in stdout
+
+
+def test_the_answer_run_turns_usage_recording_on(setup, monkeypatch):
+    made = {}
+
+    class Recorder(MeteredLLM):
+        def __init__(self, **kwargs):
+            made.update(kwargs)
+            super().__init__()
+
+    monkeypatch.setattr(evaluate, "AnthropicLLM", Recorder)
+    questions, out = setup
+    assert evaluate.main(["--questions", str(questions), "--answers", "--yes", "--json", str(out)]) == 0
+    assert made == {"record_usage": True}

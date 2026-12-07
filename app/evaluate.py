@@ -527,7 +527,7 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         if not args.yes and not _confirm("Continue? [y/N] "):
             print("Cancelled; no LLM calls made.")
             return 1
-        llm = llm or AnthropicLLM()
+        llm = llm or AnthropicLLM(record_usage=True)
         report["answers"] = {}
 
         for system in systems:

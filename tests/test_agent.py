@@ -192,7 +192,7 @@ def test_tool_loop_records_tokens_per_round(monkeypatch):
     done = SimpleNamespace(stop_reason="end_turn", content=[],
                            usage=SimpleNamespace(input_tokens=1500, output_tokens=20))
     _loop_client(monkeypatch, [first, done])
-    llm = AnthropicLLM()
+    llm = AnthropicLLM(record_usage=True)
     llm.research("o", {}, lambda q, p: "r", 3)
     assert [(u["call"], u["model"], u["input_tokens"], u["output_tokens"]) for u in llm.usage] == [
         ("research", settings.llm_model, 900, 60), ("research", settings.llm_model, 1500, 20)]
