@@ -12,7 +12,9 @@ import argparse
 import importlib.util
 import json
 import logging
+import statistics
 import sys
+import time
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
@@ -31,6 +33,8 @@ QUESTIONS = ROOT / "eval" / "questions.jsonl"
 DEFAULT_KS = [1, 3, 5, 8]
 ANSWER_K = 8  # passages per answer, as in ask()
 SOURCES = ("latex", "pdf")  # what the chunks are cut from: the LaTeX (the PDF only without it), or the PDF pages
+# US dollars per million input and output tokens, from Anthropic's price list (December 2026); no prompt caching is used
+PRICES = {"claude-opus-5-5": (4.0, 20.0), "claude-sonnet-5-5": (2.0, 10.0)}
 
 Search = Callable[[str, int], list[Hit]]
 
@@ -214,6 +218,31 @@ def answer_metrics(q: Question, a: Answer, sections: bool = True, gold_text: Gol
 VERDICTS = ("supported", "partial", "unsupported")
 
 
+def cost_usd(usage: list[dict]) -> float | None:
+    """What the calls cost at PRICES, or None when one of them ran on a model with no price listed."""
+    total = 0.0
+    for u in usage:
+        if u["model"] not in PRICES:
+            return None
+        per_in, per_out = PRICES[u["model"]]
+        total += (u["input_tokens"] * per_in + u["output_tokens"] * per_out) / 1_000_000
+    return total
+
+
+def _time_and_cost(rows: list[dict]) -> dict:
+    seconds = [r["seconds"] for r in rows if "seconds" in r]
+    used = [r["usage"] for r in rows if "usage" in r]
+    costs = [u["cost_usd"] for u in used]
+    priced = bool(costs) and None not in costs
+    return {
+        "seconds_median": statistics.median(seconds) if seconds else None,
+        "seconds_max": max(seconds) if seconds else None,
+        **{f"{key}_mean": _mean([u[key] for u in used]) for key in ("calls", "input_tokens", "output_tokens")},
+        "cost_usd_mean": _mean(costs) if priced else None,
+        "cost_usd_total": sum(costs) if priced else None,
+    }
+
+
 def summarize_answers(rows: list[dict]) -> dict:
     ok = [r for r in rows if "error" not in r]
     quotes = sum(r["quotes"] for r in ok)
@@ -233,6 +262,7 @@ def summarize_answers(rows: list[dict]) -> dict:
         "support_rate": graded["supported"] / n_graded if n_graded else None,
         "unsupported_rate": graded["unsupported"] / n_graded if n_graded else None,
         "verify_errors": sum(1 for r in ok if r.get("verify_error")),
+        **_time_and_cost(rows),
     }
 
 
@@ -272,7 +302,9 @@ def answers_eval(questions: list[Question], corpus: corpus_mod.Corpus, llm: LLM,
 
     With verify, each answer's citations are also graded (a second call); a failed grading is recorded on the row.
     Citations are scored by section unless the system cites pages (PaperQA2, or sections=False for PDF-text chunks),
-    and by the text of their passages when gold_text is given."""
+    and by the text of their passages when gold_text is given. Every row records how long the question took (claim
+    check included) and, when the LLM keeps a usage list as AnthropicLLM does, the calls, tokens and cost. PaperQA2
+    calls the model through its own client, so its rows get the time only."""
     run = run or system_runner(system, corpus, llm, verify)
     sections = system != "paperqa2" if sections is None else sections
     rows: list[dict] = []
@@ -282,7 +314,9 @@ def answers_eval(questions: list[Question], corpus: corpus_mod.Corpus, llm: LLM,
               if verify else None,
               "summary": summarize_answers(rows), "questions": rows}
     on_progress(result)
+    metered = system != "paperqa2" and isinstance(getattr(llm, "usage", None), list)
     for q in questions:
+        start, first_call = time.perf_counter(), len(llm.usage) if metered else 0
         try:
             a = run(q.question)
         except LLMUnavailable:
@@ -297,6 +331,11 @@ def answers_eval(questions: list[Question], corpus: corpus_mod.Corpus, llm: LLM,
                    "searches": a.searches,
                    "support": [s.__dict__ for s in a.support],
                    "passages": passage_rows(a)}
+        row["seconds"] = round(time.perf_counter() - start, 2)
+        if metered:
+            calls = llm.usage[first_call:]
+            row["usage"] = {"calls": len(calls), "input_tokens": sum(c["input_tokens"] for c in calls),
+                            "output_tokens": sum(c["output_tokens"] for c in calls), "cost_usd": cost_usd(calls)}
         rows.append(row)
         result["summary"] = summarize_answers(rows)
         on_progress(result)
@@ -340,6 +379,29 @@ def answers_table(results: dict[str, dict]) -> str:
             f"| {_fmt(s['citation_precision'])} | {_fmt(s['citation_recall'])} | {_fmt(s['quote_found_rate'])} "
             f"| {_fmt(s.get('support_rate'))} | {_fmt(s.get('unsupported_rate'))} | {_fmt(s['keyword_hit_rate'])} "
             f"| {_fmt(s['cannot_answer_rate'])} |")
+    return "\n".join(lines)
+
+
+def _money(x: float | None, places: int = 2) -> str:
+    return "n/a" if x is None else f"${x:.{places}f}"
+
+
+def _count(x: float | None) -> str:
+    return "n/a" if x is None else f"{x:,.0f}"
+
+
+def cost_table(results: dict[str, dict]) -> str:
+    """Time and spend per system: seconds per question (claim check included), calls, tokens and dollars."""
+    lines = ["| System | Median seconds | Slowest | Calls per question | Input tokens | Output tokens "
+             "| Cost per question | Total cost |",
+             "| --- | --- | --- | --- | --- | --- | --- | --- |"]
+    for name, result in results.items():
+        s = result["summary"]
+        seconds = [f"{x:.1f}" if x is not None else "n/a" for x in (s["seconds_median"], s["seconds_max"])]
+        calls = "n/a" if s["calls_mean"] is None else f"{s['calls_mean']:.1f}"
+        lines.append(f"| {name} | {seconds[0]} | {seconds[1]} | {calls} | {_count(s['input_tokens_mean'])} "
+                     f"| {_count(s['output_tokens_mean'])} | {_money(s['cost_usd_mean'], 3)} "
+                     f"| {_money(s['cost_usd_total'])} |")
     return "\n".join(lines)
 
 
@@ -494,6 +556,8 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
         print(answers_table(report["answers"]))
         print("\nCitations by level:\n")
         print(citations_table(report["answers"]))
+        print("\nTime and cost per question:\n")
+        print(cost_table(report["answers"]))
 
     if json_path:
         _write_json(json_path, report)

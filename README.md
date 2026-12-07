@@ -225,13 +225,15 @@ question's reference answer:
   system, and the two graders agree on 93% of this project's pairs (kappa 0.67 and 0.73).
 - **Correctness.** `agentic` answers 29 of the 32 questions fully, PaperQA2 28 and `plain` 23. On each of the 7
   questions where `agentic` beats `plain` it had searched again for the point `plain` left out.
+- **Cost and time.** A `plain` question costs about 4 cents and takes about 9 seconds, claim check included;
+  `agentic` about 7 cents and 12.5 seconds.
 - **LaTeX against PDF text.** The same questions on plain PDF page text: the gold text is in the top 3 hits for 26
   questions against 30 with LaTeX, and answers cite it less often (0.83 against 0.92), while correctness (24 of 32
   against 23) and claim support (0.85 against 0.87) are level. What LaTeX adds is the section in the citation, which
   page text cannot give.
 
 `plain` and `agentic` were run with BM25 search only, for lack of memory on the machine used, and each system was
-run once: an earlier run the same day differs by up to 0.03 on the citation and claim columns.
+run once. Two more runs of `plain` and `agentic` differ by up to 0.05 on the citation and claim columns.
 [eval/README.md](eval/README.md#baseline-answers) has the details and the caveats.
 
 The question labels and the reference answers are a draft: nobody who knows the papers has reviewed them yet. Both
@@ -248,7 +250,9 @@ No test uses the network or a paid API; arXiv responses are recorded or built in
 ## Limitations
 
 - Only the five arXiv papers are searchable. Motion Grammar is not on arXiv.
-- Answers need the Anthropic API and cost money per question; `LLM_EFFORT` trades cost for care.
+- Answers need the Anthropic API and cost money per question: about 4 cents and 9 seconds with the claim check, and
+  about 7 cents and 12.5 seconds with agentic search ([numbers](eval/README.md#time-and-cost)). `LLM_EFFORT`
+  trades cost for care.
 - A section path is only as good as the parser. LaTeX with unusual macros can land text under the wrong heading.
 - Equations and tables are kept as source text, which embeds and quotes poorly, and is hard to find in the PDF: such
   a citation is highlighted only on the plain words around the math, or opens at the first page when none match.

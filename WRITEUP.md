@@ -18,6 +18,8 @@ and a click on a citation opens the paper's PDF at that passage. On a set of 32 
 - **Against PaperQA2** on the same papers and the same model, answers are about as often correct (29 against 28)
   and the citations are better supported (86% against 67% of pairs, 1% against 8% unsupported).
 - **Reranking helps retrieval.** A cross-encoder puts the right section first for 26 questions against 21.
+- **A question costs about 4 cents** and takes about 9 seconds with one search, or 7 cents and 12.5 seconds when
+  the model searches again, claim check included.
 - **Every passage is found in its PDF.** The page and the highlight are found for all 380 passages of the five
   papers, and for 352 of the 354 quotes the model chose.
 
@@ -114,7 +116,8 @@ point `plain` left out: the ACT definition above, the third paper in a three-pap
 list of API names.
 
 The extra searches do not cost citation quality: 86% of pairs supported against 87%, and 1% unsupported for both.
-What they cost in time and API spend was not measured, and agentic mode is still off by default.
+They do cost time and money: about 7 cents and 12.5 seconds a question against 4 cents and 9 seconds (median), and
+up to 15 cents and 26 seconds when the model searches several times. Agentic mode is still off by default.
 
 ### Against PaperQA2
 
@@ -149,6 +152,18 @@ The right paper is almost always found, because most questions name it. The righ
 and the reranker is what moves it: 26 of 32 questions against 21 for hybrid alone. With reranking, BM25 and hybrid
 end up level, so on this set the cross-encoder matters more than the embedder. Reranking is off by default: its
 effect on the answers and on response time has not been measured.
+
+### Time and cost
+
+Measured on a third run of the 32 questions, claim check included, at list price:
+
+| System | Median seconds | Slowest | Calls per question | Cost per question | All 32 questions |
+| --- | --- | --- | --- | --- | --- |
+| plain | 9.1 | 13.4 | 2.0 | $0.039 | $1.25 |
+| agentic | 12.5 | 25.6 | 3.5 | $0.072 | $2.30 |
+
+A public demo capped at 50 questions a day would cost about $2 a day with one search and under $4 with agentic
+search.
 
 ### LaTeX against PDF text
 
@@ -202,11 +217,12 @@ still opens the right page.
 - **The labels and reference answers are an unreviewed draft.** They were written from the parsed papers and
   checked by script. Until someone who knows the papers reviews them, every number here is provisional.
 - **Both graders are Claude models**, and no person has graded a sample of the answers.
-- **32 questions, one run per system.** A repeat run moved the citation and claim figures by up to 0.03. A gap of
+- **32 questions, few runs.** Repeat runs moved the citation and claim figures by up to 0.05. A gap of
   one or two questions between two systems means nothing; the 6 questions between `plain` and `agentic` probably do.
 - **Five papers.** Nothing here says how the approach holds up on a larger or messier collection.
 - **The answer runs used BM25 only**, with no reranker.
-- **Cost and response time were not measured** for any system.
+- **Cost and time were measured once**, for `plain` and `agentic` with BM25 search; not for the reranker, hybrid
+  search or PaperQA2.
 - Equations and tables are kept as source text, which quotes poorly and is hard to find in the PDF.
 
 ## What is left
@@ -215,5 +231,6 @@ still opens the right page.
 - A public deployment. The container image builds and is tested in CI, and the server refuses to start without a
   token or spend limits; it needs a host and an API key with a spend cap.
 - A demo video.
-- Decisions the numbers now inform: whether agentic search and reranking should be on by default, after measuring
-  what each adds to cost and response time.
+- Decisions the numbers now inform: whether agentic search should be on by default (6 more fully correct answers
+  for about 3 cents and 3.5 seconds a question), and whether reranking should be, once its effect on the answers
+  and its time are measured.

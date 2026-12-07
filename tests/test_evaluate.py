@@ -554,3 +554,67 @@ def test_pdf_source_runs_the_same_eval_on_the_page_text(setup, capsys):
     answer = {r["id"]: r for r in report["answers"]["plain"]["questions"]}["hum"]
     assert answer["citations"][0]["section"] == "p. 1"
     assert answer["section_precision"] is None and answer["text_precision"] == 1.0
+
+
+# ---------- time, tokens and cost ----------
+
+class MeteredLLM(ScriptedLLM):
+    """ScriptedLLM that records tokens the way AnthropicLLM does: one usage entry per call."""
+
+    def __init__(self):
+        super().__init__()
+        self.usage = []
+
+    def answer(self, question, passages):
+        self.usage.append({"call": "answer", "model": "claude-opus-5-5", "input_tokens": 1_000_000,
+                           "output_tokens": 100_000})
+        return super().answer(question, passages)
+
+    def verify(self, claims, passages):
+        self.usage.append({"call": "verify", "model": "claude-sonnet-5-5", "input_tokens": 500_000,
+                           "output_tokens": 50_000})
+        return super().verify(claims, passages)
+
+
+def test_cost_uses_each_model_price():
+    usage = [{"model": "claude-opus-5-5", "input_tokens": 1_000_000, "output_tokens": 100_000},
+             {"model": "claude-sonnet-5-5", "input_tokens": 500_000, "output_tokens": 50_000}]
+    assert evaluate.cost_usd(usage) == pytest.approx(4.0 + 2.0 + 1.0 + 0.5)
+    assert evaluate.cost_usd(usage + [{"model": "unpriced", "input_tokens": 1, "output_tokens": 1}]) is None
+
+
+def test_answer_rows_record_time_tokens_and_cost(setup):
+    from app import corpus as corpus_mod
+    questions = evaluate.load_questions(setup[0])[:2]
+    result = evaluate.answers_eval(questions, corpus_mod.build(), MeteredLLM())
+    row = result["questions"][0]
+    assert row["seconds"] >= 0
+    assert row["usage"] == {"calls": 2, "input_tokens": 1_500_000, "output_tokens": 150_000,
+                            "cost_usd": pytest.approx(7.5)}
+    s = result["summary"]
+    assert s["calls_mean"] == 2 and s["input_tokens_mean"] == 1_500_000 and s["output_tokens_mean"] == 150_000
+    assert s["cost_usd_mean"] == pytest.approx(7.5) and s["cost_usd_total"] == pytest.approx(15.0)
+    assert s["seconds_median"] >= 0 and s["seconds_max"] >= s["seconds_median"]
+
+
+def test_without_usage_there_is_time_and_no_cost(setup):
+    from app import corpus as corpus_mod
+    questions = evaluate.load_questions(setup[0])
+    c = corpus_mod.build()
+    plain = evaluate.answers_eval(questions, c, ScriptedLLM(), verify=False)
+    assert "usage" not in plain["questions"][0] and plain["questions"][0]["seconds"] >= 0
+    assert plain["summary"]["cost_usd_mean"] is None and plain["summary"]["seconds_median"] >= 0
+    # PaperQA2 calls the model through its own client, so the tokens seen here would be the claim check alone
+    pqa = evaluate.answers_eval(questions, c, MeteredLLM(), system="paperqa2",
+                                run=lambda q: Answer("The passages do not say."))
+    assert "usage" not in pqa["questions"][0] and pqa["summary"]["cost_usd_mean"] is None
+
+
+def test_answers_run_prints_time_and_cost(setup, capsys):
+    questions, out = setup
+    assert evaluate.main(["--questions", str(questions), "--answers", "--yes", "--json", str(out)],
+                         llm=MeteredLLM()) == 0
+    stdout = capsys.readouterr().out
+    assert ("| System | Median seconds | Slowest | Calls per question | Input tokens | Output tokens "
+            "| Cost per question | Total cost |") in stdout
+    assert "| plain |" in stdout and "$7.500 | $22.50 |" in stdout
