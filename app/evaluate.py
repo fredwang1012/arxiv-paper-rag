@@ -308,7 +308,12 @@ def answers_eval(questions: list[Question], corpus: corpus_mod.Corpus, llm: LLM,
     run = run or system_runner(system, corpus, llm, verify)
     sections = system != "paperqa2" if sections is None else sections
     rows: list[dict] = []
+    reranked = settings.rerank == "auto" and get_reranker() is not None
+    search = None if system == "paperqa2" else {  # what the answers' own searches ran on; PaperQA2 searches for itself
+        "mode": corpus.index.mode,
+        "rerank": {"model": settings.rerank_model, "depth": settings.rerank_depth} if reranked else None}
     result = {"system": system, "model": settings.llm_model, "effort": settings.llm_effort, "k": ANSWER_K,
+              "search": search,
               "agent_rounds": settings.agent_rounds if system == "agentic" else None,
               "verify": {"model": settings.verify_model or settings.llm_model, "effort": settings.verify_effort}
               if verify else None,

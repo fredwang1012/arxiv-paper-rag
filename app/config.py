@@ -14,7 +14,9 @@ class Settings(BaseSettings):
     data_dir: Path = ROOT / "data"
     # auto: multilingual-e5 embeddings when the "embed" extra is installed, else BM25 only. off: always BM25 only.
     embed: Literal["auto", "off"] = "auto"
-    # auto: rerank the first RERANK_DEPTH candidates with a cross-encoder (needs the "embed" extra). Off until measured.
+    # auto: rerank the first RERANK_DEPTH candidates with a cross-encoder (needs the "embed" extra). Off by default:
+    # it helps one-search answers but adds about 6 s a search on CPU, and agentic search gains nothing from it
+    # (eval/README.md, "Reranking and the answers").
     rerank: Literal["auto", "off"] = "off"
     rerank_model: str = "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1"  # multilingual, like the embedder
     rerank_depth: int = 30

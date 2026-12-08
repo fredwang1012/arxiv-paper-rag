@@ -24,10 +24,12 @@ Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so 
   highlight are found for every passage ([numbers](eval/README.md#jump-to-passage)).
 - **Agentic search (optional).** With `--agentic` (or `AGENTIC=true`), the model sees the first results and runs
   up to 8 follow-up searches of its own, on the whole list or one paper, before the answer is written. Off by
-  default. In the eval it answers 29 of the 32 questions fully, against 23 for one search
+  default. In the eval it answers 29 and 31 of the 32 questions fully in two runs, against 23 for one search
   ([numbers](eval/README.md#correctness-against-reference-answers)).
 - **Hybrid search.** BM25 keyword scoring, plus multilingual-e5 embeddings when the `embed` extra is installed.
-  An optional cross-encoder reranker (`RERANK=auto`, same extra) reorders the top 30 candidates.
+  An optional cross-encoder reranker (`RERANK=auto`, same extra) reorders the top 30 candidates. It is off by
+  default: it helps one-search answers, adds about 6 seconds a question on a CPU, and adds nothing to agentic
+  search ([numbers](eval/README.md#reranking-and-the-answers)).
 - **Three ways in.** A command line, a JSON API and a one-page web UI.
 - **Polite to arXiv.** One request every 3 seconds, a project User-Agent, and everything cached under `data/`, so a
   paper is downloaded once.
@@ -199,8 +201,9 @@ Baseline, run on 2026-12-03 over 380 chunks (all parsed from LaTeX), hybrid with
 | hybrid+rerank | section | 0.81 | 0.97 | 1.00 | 1.00 | 0.89 |
 | hybrid+rerank | all gold papers (7 cross) | 0.00 | 0.86 | 0.86 | 0.86 | n/a |
 
-Reranking puts the right section first for 26 of the 32 questions, against 21 for hybrid alone. It is still off by
-default (`RERANK=off`); its effect on answers and on response time has not been measured.
+Reranking puts the right section first for 26 of the 32 questions, against 21 for hybrid alone. In the answers it
+helps one search (28 of 32 fully correct against 23) and not agentic search (31 either way), and it adds about 6
+seconds a question on a CPU, so it stays off by default (`RERANK=off`).
 
 Answers, run on 2026-12-03 with the claim check on. `plain` is one search and one answer, `agentic` lets the model
 search again, and `paperqa2` is [PaperQA2](https://github.com/Future-House/paper-qa) on the same PDFs with the same
@@ -274,7 +277,8 @@ Tiers follow the project plan.
   - [x] Claim check: each cited passage is graded against the sentence that cites it
   - [x] Agentic multi-step retrieval: the model searches again and refines its query (29 of 32 answers fully
         correct against 23 for one search; same claim support)
-  - [x] Reranking (built, off by default; section recall@1 rises from 0.66 to 0.81 in the retrieval eval)
+  - [x] Reranking (built, off by default; section recall@1 rises from 0.66 to 0.81, and one-search answers from
+        23 to 28 of 32 fully correct, for about 6 more seconds a question; no gain with agentic search)
   - [x] Compare against plain RAG and PaperQA2 on the same papers and questions (claims fully supported: 87%
         plain, 86% agentic, 67% PaperQA2; answers fully correct: 72%, 91%, 88%)
 - **Tier 3: reader integration.**
