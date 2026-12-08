@@ -17,7 +17,9 @@ and a click on a citation opens the paper's PDF at that passage. On a set of 32 
   answers from 23 to 29 of 32, with citations as well supported.
 - **Against PaperQA2** on the same papers and the same model, answers are about as often correct (29 against 28)
   and the citations are better supported (86% against 67% of pairs, 1% against 8% unsupported).
-- **Reranking helps retrieval.** A cross-encoder puts the right section first for 26 questions against 21.
+- **Reranking helps retrieval, and answers from one search.** A cross-encoder puts the right section first for 26
+  questions against 21, and raises one-search answers from 23 to 28 fully correct. It adds nothing once the model
+  searches again, and costs about 6 seconds a question.
 - **A question costs about 4 cents** and takes about 9 seconds with one search, or 7 cents and 12.5 seconds when
   the model searches again, claim check included.
 - **Every passage is found in its PDF.** The page and the highlight are found for all 380 passages of the five
@@ -150,8 +152,21 @@ Share of questions with a gold section among the first k hits:
 
 The right paper is almost always found, because most questions name it. The right section first is the hard part,
 and the reranker is what moves it: 26 of 32 questions against 21 for hybrid alone. With reranking, BM25 and hybrid
-end up level, so on this set the cross-encoder matters more than the embedder. Reranking is off by default: its
-effect on the answers and on response time has not been measured.
+end up level, so on this set the cross-encoder matters more than the embedder.
+
+A later run measured what that does to the answers (BM25 first stage, graded by the second model):
+
+| System | Reranking | Fully correct | Median seconds | Cost per question |
+| --- | --- | --- | --- | --- |
+| plain | off | 23 of 32 | 9.1 | $0.039 |
+| plain | on | 28 of 32 | 15.7 | $0.039 |
+| agentic | off | 31 of 32 | 12.5 | $0.072 |
+| agentic | on | 31 of 32 | 19.7 | $0.068 |
+
+Reranking lifts one-search answers by 5 questions and leaves agentic answers where they were: searching again
+already finds what the reranker would have promoted. It costs no API money, but about 6 seconds a question on a
+CPU and a gigabyte more memory. Agentic search alone gives more for less waiting, so reranking stays off by default.
+(The agentic row without reranking is a second run; the first, in the table above, was 29 of 32.)
 
 ### Time and cost
 
@@ -220,9 +235,9 @@ still opens the right page.
 - **32 questions, few runs.** Repeat runs moved the citation and claim figures by up to 0.05. A gap of
   one or two questions between two systems means nothing; the 6 questions between `plain` and `agentic` probably do.
 - **Five papers.** Nothing here says how the approach holds up on a larger or messier collection.
-- **The answer runs used BM25 only**, with no reranker.
-- **Cost and time were measured once**, for `plain` and `agentic` with BM25 search; not for the reranker, hybrid
-  search or PaperQA2.
+- **The answer runs used BM25 as the first stage**; hybrid search was not run for answers.
+- **Cost and time were measured once**, for `plain` and `agentic` with and without the reranker; not for hybrid
+  search or PaperQA2. The reranker's time is a laptop CPU figure.
 - Equations and tables are kept as source text, which quotes poorly and is hard to find in the PDF.
 
 ## What is left
@@ -231,6 +246,5 @@ still opens the right page.
 - A public deployment. The container image builds and is tested in CI, and the server refuses to start without a
   token or spend limits; it needs a host and an API key with a spend cap.
 - A demo video.
-- Decisions the numbers now inform: whether agentic search should be on by default (6 more fully correct answers
-  for about 3 cents and 3.5 seconds a question), and whether reranking should be, once its effect on the answers
-  and its time are measured.
+- A decision the numbers now inform: whether agentic search should be on by default (6 to 8 more fully correct
+  answers than one search, for about 3 cents and 3.5 seconds a question). Reranking stays off: see above.

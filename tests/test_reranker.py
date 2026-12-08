@@ -95,3 +95,26 @@ def test_eval_scores_rerank_rows_when_the_model_loads(tmp_path, monkeypatch, cap
     assert evaluate.main(["--questions", str(path), "--json", str(out)]) == 0
     assert "| bm25+rerank | section |" in capsys.readouterr().out
     assert set(json.loads(out.read_text(encoding="utf-8"))["retrieval"]) == {"bm25", "bm25+rerank"}
+
+
+def test_answer_report_says_which_search_the_answers_used(tmp_path, monkeypatch):
+    from tests.test_evaluate import QUESTIONS, ScriptedLLM
+    two_papers()
+    path = tmp_path / "q.jsonl"
+    path.write_text("\n".join(json.dumps(x) for x in QUESTIONS) + "\n", encoding="utf-8")
+    questions, c = evaluate.load_questions(path), corpus_mod.build()
+    off = evaluate.answers_eval(questions, c, ScriptedLLM(), verify=False)
+    assert off["search"] == {"mode": "bm25", "rerank": None}
+
+    rr = WordReranker()
+    monkeypatch.setattr(settings, "rerank", "auto")
+    monkeypatch.setattr(corpus_mod, "get_reranker", lambda: rr)
+    monkeypatch.setattr(evaluate, "get_reranker", lambda force=False: rr)
+    on = evaluate.answers_eval(questions, c, ScriptedLLM(), verify=False)
+    assert on["search"] == {"mode": "bm25", "rerank": {"model": settings.rerank_model, "depth": settings.rerank_depth}}
+    assert rr.calls  # the answers' own searches went through the reranker
+    # PaperQA2 searches for itself
+    from app.answer import Answer
+    pqa = evaluate.answers_eval(questions, c, ScriptedLLM(), verify=False, system="paperqa2",
+                                run=lambda q: Answer("The passages do not say."))
+    assert pqa["search"] is None

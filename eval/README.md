@@ -224,8 +224,9 @@ How to read it:
   `x-behavioral-cloning` (1 to 2), `x-decomposition` (2 to 3) and `npi-training` (3 to 4).
 - With reranking, BM25 and hybrid first stages end up almost level (section MRR 0.88 and 0.89), so on this set the
   cross-encoder matters more than the embedder.
-- `RERANK` is still `off` by default. These are retrieval numbers on draft labels; whether reranking improves the
-  answers, and what it adds to response time, has not been measured.
+- `RERANK` is still `off` by default. What reranking does to the answers and to response time is measured in
+  [Reranking and the answers](#reranking-and-the-answers): it helps one-search answers, costs about 6 seconds a
+  question on a CPU, and adds nothing to agentic search.
 
 ## Baseline (answers)
 
@@ -338,7 +339,8 @@ question and its reference answer (`eval/judge.json`, and `eval/judge-pdf.json` 
 | paperqa2 | 32 | 0.88 | 0.12 | 0.00 |
 | plain on PDF text | 32 | 0.75 | 0.19 | 0.06 |
 
-- `agentic` (29 of 32) and `paperqa2` (28) answer more questions fully than `plain` (23). This is the clearest
+- `agentic` (29 of 32, and 31 in run 3) and `paperqa2` (28) answer more questions fully than `plain` (23 in both
+  runs). This is the clearest
   measured gain from searching again. `plain` works from one set of 8 passages; its one incorrect answer is
   `npi-act`, which it declined, and its 8 partial answers each leave out a point of the reference (TACO's part of
   `x-behavioral-cloning` and `x-decomposition`, GTI's robot arm in `x-real-robots`, why GCBC fails in
@@ -412,9 +414,52 @@ Seconds run from the question to the checked answer; the claim check is one of t
   ([Correctness](#correctness-against-reference-answers)). That is about 3 cents and 3.5 seconds more a question.
 - **For a deployment**: 50 questions a day cost about $2 with `plain` and $3.60 with `agentic`, and no more than
   $7.50 even if every question cost as much as the dearest `agentic` one.
-- Not measured: the reranker's time (it was off), hybrid search's time (BM25 only), and PaperQA2, which calls the
-  model through its own client. Times depend on the API's load at the moment and on the network; this is one run
-  from one laptop.
+- Not measured: hybrid search's time (BM25 only) and PaperQA2, which calls the model through its own client. The
+  reranker's time is in the next section. Times depend on the API's load at the moment and on the network; this
+  is one run from one laptop.
+
+### Reranking and the answers
+
+The retrieval eval says the reranker puts the right section first more often (0.81 against 0.59 for BM25). A
+fourth run, on 2026-12-08, asked whether that reaches the answers: the same questions, models and BM25 first
+stage as run 3, with `RERANK=auto` (`eval/rerank.json`). `app.judge` then graded the answers of run 3 and of this
+run against the reference answers (`eval/judge-cost.json`, `eval/judge-rerank.json`):
+
+```bash
+EMBED=off RERANK=auto py -3.12 -m uv run python -m app.evaluate --answers --systems plain agentic --json eval/rerank.json
+py -3.12 -m uv run python -m app.judge eval/rerank.json --no-claims --json eval/judge-rerank.json
+```
+
+| System | Reranking | Correct | Partial | Incorrect | Section recall | Supported | Median seconds | Slowest | Cost per question |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| plain | off (run 3) | 23 | 8 | 1 | 0.92 | 0.82 | 9.1 | 13.4 | $0.039 |
+| plain | on | 28 | 3 | 1 | 0.98 | 0.89 | 15.7 | 22.3 | $0.039 |
+| agentic | off (run 3) | 31 | 1 | 0 | 0.98 | 0.82 | 12.5 | 25.6 | $0.072 |
+| agentic | on | 31 | 1 | 0 | 0.99 | 0.81 | 19.7 | 42.5 | $0.068 |
+
+- **Reranking helps `plain`: 28 of 32 fully correct against 23.** Five answers move up (`npi-act`, which `plain`
+  declines without it, `npi-training`, `gti-gmm-prior`, `gti-pandakitchen`, `x-real-robots`) and one moves down:
+  `ntp-apis` goes from partial to incorrect. Neither answer finds the list of API names; without reranking it at
+  least mentions `move_to`, and with it none of them. `plain` without reranking got the same grades, on the same
+  9 questions, in runs 2 and 3, so a gain of 5 is more than a repeat run moves it.
+- **It adds nothing to `agentic`: 31 of 32 both ways**, with one answer up and one down. Agentic search already
+  finds the passages the reranker would have promoted, by searching again. (Run 2 graded `agentic` at 29 of 32;
+  two answers that were partial there are correct in run 3, so its own repeat is worth about 2 questions.)
+- **`agentic` without reranking beats `plain` with it**, 31 against 28.
+- **It costs time, not money.** The cross-encoder runs on the machine, so the API cost is unchanged, but a
+  question takes about 6 seconds longer with `plain` and 7 with `agentic` (median of the per-question
+  differences), and the slowest `agentic` question took 42.5 seconds. Each search of 30 candidates took 4 to 7
+  seconds here, on two CPU threads at low priority; a GPU or more cores would cut that, a small cloud instance
+  would not.
+- **It costs memory.** The run peaked at 1.53 GB against 0.53 GB without the reranker, and the reranker needs the
+  `embed` extra, which is the 7 GB container image and not the 400 MB one.
+- **So `RERANK` stays `off` by default.** `AGENTIC=true` buys more (31 against 28) for less waiting (3.5 seconds
+  against 6) and no extra memory, and the two together are the slowest setting with nothing gained. Reranking is
+  worth turning on where answers must stay at one model call: it costs 3.9 cents a question against 7 for
+  `agentic`.
+- Limits: one run, BM25 first stage only (hybrid with reranking was not run for answers), the same draft labels
+  and reference answers, and a grader that is another Claude model. Claim support for `plain` is 0.89 against
+  0.82, but its three earlier runs ranged from 0.82 to 0.87, so that is not counted as a gain.
 
 ## LaTeX against PDF text
 

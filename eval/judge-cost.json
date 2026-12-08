@@ -1,0 +1,554 @@
+{
+ "date": "2026-12-08T18:32:39-05:00",
+ "answers_file": "eval/cost.json",
+ "judge": {
+  "model": "claude-sonnet-5-5",
+  "effort": "medium"
+ },
+ "systems": {
+  "plain": {
+   "answer_model": "claude-opus-5-5",
+   "summary": {
+    "correctness": {
+     "graded": 32,
+     "correct": 23,
+     "partial": 8,
+     "incorrect": 1,
+     "correct_rate": 0.71875,
+     "errors": 0,
+     "no_reference": 0
+    }
+   },
+   "questions": [
+    {
+     "id": "npi-components",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names all three components from the reference (task-agnostic recurrent core, persistent key-value program memory, domain-specific encoders) and its extra detail does not contradict the reference."
+     }
+    },
+    {
+     "id": "npi-core-stop",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states every point of the reference: a binary unit emits the end probability each step, a 0.5 threshold triggers the return, and the caller's LSTM state and program embedding are popped from the call stack; the extra detail does not contradict it."
+     }
+    },
+    {
+     "id": "npi-training",
+     "type": "method",
+     "correctness": {
+      "verdict": "partial",
+      "reason": "The answer covers execution-trace supervision and the adaptive curriculum that focuses on the worst-executed program, but it never states the sampling rule (frequency proportional to prediction error) and says the passages don't spell it out."
+     }
+    },
+    {
+     "id": "npi-sort-length",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states NPI generalized to arrays up to size 60 after training on lengths up to 20, matching the reference; the added detail about failure at 60 and beyond does not contradict it."
+     }
+    },
+    {
+     "id": "npi-act",
+     "type": "term",
+     "correctness": {
+      "verdict": "incorrect",
+      "reason": "The answer says the ACT program is not defined in the passages, which fails to give the reference's definition (a general-purpose program that signals low-level actions via generated arguments and calls no sub-programs)."
+     }
+    },
+    {
+     "id": "ntp-components",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names the same three components as the reference (Task Specification Interpreter, Task Specification Encoder, core network) and its extra detail does not contradict the reference."
+     }
+    },
+    {
+     "id": "ntp-scoping",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states the contiguous-subsequence requirement and that it is for information hiding, with modular, reusable programs and better generalisation, matching the reference."
+     }
+    },
+    {
+     "id": "ntp-apis",
+     "type": "term",
+     "correctness": {
+      "verdict": "partial",
+      "reason": "The answer says the passages give no complete list and never names grip and release, mentioning only move_to (plus pick_and_drop), so it misses key points of the reference."
+     }
+    },
+    {
+     "id": "ntp-generalization",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer lists task length, task topology, and task semantics with descriptions matching the reference, and adds only consistent examples."
+     }
+    },
+    {
+     "id": "ntp-sorting-tasks",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer gives 256 total tasks, 4 for training and 252 held out, matching the reference, and its added explanation does not contradict it."
+     }
+    },
+    {
+     "id": "taco-sketch",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states that a task sketch is weak supervision giving the ordered sequence of sub-tasks without alignment information, matching the reference, and its extra details do not contradict it."
+     }
+    },
+    {
+     "id": "taco-alignment",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer says CTC-BC aligns first then trains sub-policies by BC in separate stages, while TACO does alignment and policy learning in one optimisation where sub-policy performance shapes the alignment, matching the reference."
+     }
+    },
+    {
+     "id": "taco-stop",
+     "type": "method",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers the STOP action in an extended action space, that it ends the sub-task and passes control to the next sub-policy, and that STOP is unobserved in demonstrations and inferred."
+     }
+    },
+    {
+     "id": "taco-dropout",
+     "type": "method",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers early collapse to a single path, sub-policies missing other data, sampling different alignment paths per forward pass, and the regulariser role, with no contradiction."
+     }
+    },
+    {
+     "id": "taco-dial",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers the JACO 6-DoF arm in MuJoCo, pressing PIN digits on a dial pad, success requiring all digits in order, and the joint-state and image variants, with no contradictions."
+     }
+    },
+    {
+     "id": "gti-stages",
+     "type": "method",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers both stages: multimodal imitation of a stochastic policy that composes behaviors at intersections, then training a goal-directed policy on its rollouts that generalizes to unseen start and goal combinations."
+     }
+    },
+    {
+     "id": "gti-intersection",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states that intersection means sharing a state (s\u00b9\u1d62 = s\u00b2\u2c7c) and that this implies unproduced paths from each trajectory's start to the other's goal, matching the reference."
+     }
+    },
+    {
+     "id": "gti-gmm-prior",
+     "type": "method",
+     "correctness": {
+      "verdict": "partial",
+      "reason": "The answer gives the multimodality and diverse-goal reasons, but it never mentions the variation in future observations caused by delays and uneven demonstration speed."
+     }
+    },
+    {
+     "id": "gti-pandakitchen",
+     "type": "factual",
+     "correctness": {
+      "verdict": "partial",
+      "reason": "The answer gets the domain, starts and goals right, but it never states the unseen combinations in terms of the actual tasks. It gives them only as A_0\u2192B_G and B_0\u2192A_G and hedges on which goal is oven versus plate, while the reference says they are table\u2192plate and container\u2192oven; it also calls the container a bowl."
+     }
+    },
+    {
+     "id": "gti-baselines",
+     "type": "factual",
+     "correctness": {
+      "verdict": "partial",
+      "reason": "The answer names BC and GCBC and correctly explains BC's collapse to a single mode, but it says the passages do not explain why GCBC fails, missing the reference's point that GCBC only works for start-goal pairs covered by the demonstrations."
+     }
+    },
+    {
+     "id": "vpt-idm",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers every point of the reference: IDM trained on small labelled contractor data, predicts the action from a trajectory of frames, is non-causal using past and future, BC must infer intent from past only, and inverting dynamics is simpler and more data-efficient."
+     }
+    },
+    {
+     "id": "vpt-kl-loss",
+     "type": "method",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states that the auxiliary KL loss against the frozen pretrained policy prevents catastrophic forgetting of skills so they keep aiding exploration, and its extra details do not contradict the reference."
+     }
+    },
+    {
+     "id": "vpt-diamond",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states the 2.5% of episodes figure matching the reference, and the extra details do not contradict it."
+     }
+    },
+    {
+     "id": "vpt-null-action",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states the null action definition, the 35% human rate, the BC model's 95%+ rate, and that null-action frames were removed from training; extra details do not contradict the reference."
+     }
+    },
+    {
+     "id": "vpt-interface",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states the native mouse-and-keyboard interface at 20 frames per second, matching the reference, and its extra detail does not contradict it."
+     }
+    },
+    {
+     "id": "x-ntp-vs-npi-core",
+     "type": "cross",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states that NPI uses a recurrent LSTM core conditioned on the current state and previous hidden states, and that NTP uses a reactive core that is less history-dependent and supports feedback control for failure recovery, with no contradictions."
+     }
+    },
+    {
+     "id": "x-supervision",
+     "type": "cross",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names NPI and NTP as training on full execution traces and TACO as using weak supervision via task sketches, matching the reference."
+     }
+    },
+    {
+     "id": "x-behavioral-cloning",
+     "type": "cross",
+     "correctness": {
+      "verdict": "partial",
+      "reason": "The answer covers GTI and VPT consistently with the reference but says it cannot explain TACO's use of behavioral cloning, omitting that entire point."
+     }
+    },
+    {
+     "id": "x-curriculum",
+     "type": "cross",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names Neural Task Programming and says mini-batch examples are fetched with frequency proportional to prediction error on each program, so training focuses on the worst-performing ones, as the reference states."
+     }
+    },
+    {
+     "id": "x-decomposition",
+     "type": "cross",
+     "correctness": {
+      "verdict": "partial",
+      "reason": "The NTP part matches the reference, but for TACO it only mentions task sketches and alignment and omits one sub-policy per sub-task and the STOP action, saying the mechanism is not explained."
+     }
+    },
+    {
+     "id": "x-real-robots",
+     "type": "cross",
+     "correctness": {
+      "verdict": "partial",
+      "reason": "The answer correctly identifies both papers and the Sawyer arm for NTP, but it says GTI's arm is not stated and only hints at a Panda, rather than stating the Franka Emika Panda."
+     }
+    },
+    {
+     "id": "x-forgetting",
+     "type": "cross",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names both NPI and VPT and gives the same mechanisms as the reference: fixed core weights with sparse program-memory updates for NPI, and an auxiliary KL loss to the frozen pretrained policy for VPT."
+     }
+    }
+   ]
+  },
+  "agentic": {
+   "answer_model": "claude-opus-5-5",
+   "summary": {
+    "correctness": {
+     "graded": 32,
+     "correct": 31,
+     "partial": 1,
+     "incorrect": 0,
+     "correct_rate": 0.96875,
+     "errors": 0,
+     "no_reference": 0
+    }
+   },
+   "questions": [
+    {
+     "id": "npi-components",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names all three components from the reference (task-agnostic recurrent core, persistent key-value program memory, domain-specific encoders) and the extra detail does not contradict it."
+     }
+    },
+    {
+     "id": "npi-core-stop",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states the single binary unit emitting an end probability, the 0.5 threshold, and popping the caller's LSTM hidden units and program embedding from the call stack to resume, with no contradictions."
+     }
+    },
+    {
+     "id": "npi-training",
+     "type": "method",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states full supervision from execution traces with a likelihood objective, and an adaptive curriculum that samples mini-batch examples in proportion to current per-program prediction error, matching the reference."
+     }
+    },
+    {
+     "id": "npi-sort-length",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states NPI sorted arrays up to size 60 after training on lengths up to 20, matching the reference, and its extra details do not contradict it."
+     }
+    },
+    {
+     "id": "npi-act",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers the reference's points: ACT sends a low-level action (moving a pointer, writing a value) to the environment, the concrete action depends on the arguments, and it calls no sub-programs; it does not explicitly say ACT is shared across tasks, but nothing contradicts that."
+     }
+    },
+    {
+     "id": "ntp-components",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names the same three components as the reference (Task Specification Interpreter, Task Specification Encoder, core network), and its extra detail does not contradict the reference."
+     }
+    },
+    {
+     "id": "ntp-scoping",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states the contiguous-subsequence requirement and that it enforces information hiding from high-level to low-level programs, giving modular reusable programs and better generalisation, with nothing that contradicts the reference."
+     }
+    },
+    {
+     "id": "ntp-apis",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names move_to, grip and release and correctly describes move_to as moving the gripper above an object, grip as closing and release as opening it, with no contradiction."
+     }
+    },
+    {
+     "id": "ntp-generalization",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names task length, task topology and task semantics with descriptions matching the reference, and adds nothing that contradicts it."
+     }
+    },
+    {
+     "id": "ntp-sorting-tasks",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states 256 total tasks, 4 used for training and 252 held out, matching the reference."
+     }
+    },
+    {
+     "id": "taco-sketch",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer says a task sketch is weak supervision giving the ordered sequence of sub-tasks in a demonstration with no temporal alignment, which matches the reference."
+     }
+    },
+    {
+     "id": "taco-alignment",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states that CTC-BC optimises alignment and imitation independently while TACO does both in one optimisation so the alignment is shaped by sub-policy fit, and its extra detail does not contradict the reference."
+     }
+    },
+    {
+     "id": "taco-stop",
+     "type": "method",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers the extended STOP action, hand-off to the next sub-policy in the sketch, and that STOP is not observed in demonstrations but inferred."
+     }
+    },
+    {
+     "id": "taco-dropout",
+     "type": "method",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers early collapse to a single path, sampling of different alignment paths per forward pass, and dropout's role as a regulariser, with no contradiction of the reference."
+     }
+    },
+    {
+     "id": "taco-dial",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states the JACO 6-DoF arm in MuJoCo pressing PIN digits on a dial pad, success when all digits are pressed in order, and the joint-space and image-space variants; the extra detail does not contradict the reference."
+     }
+    },
+    {
+     "id": "gti-stages",
+     "type": "method",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers both stages: multimodal imitation of a stochastic policy that composes behaviours at intersections, then rollouts distilled into a goal-directed policy that generalises to unseen start and goal combinations."
+     }
+    },
+    {
+     "id": "gti-intersection",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states both points of the reference: a shared state between the trajectories, and the implicit paths from one start to the other's goal that no demonstrator produced."
+     }
+    },
+    {
+     "id": "gti-gmm-prior",
+     "type": "method",
+     "correctness": {
+      "verdict": "partial",
+      "reason": "The answer gives the multimodality and diverse-goal rationale but omits the reference's point about variation in future observations caused by delays and uneven demonstration speed."
+     }
+    },
+    {
+     "id": "gti-pandakitchen",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer matches the reference on the two starts, two goals, demonstrated pairs (table to oven, container to plate) and unseen pairs (table to plate, container to oven); extra detail does not contradict it."
+     }
+    },
+    {
+     "id": "gti-baselines",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names BC and GCBC, says BC collapses to a single mode at intersections, and says GCBC works for covered start-goal pairs but does not generalise to new ones, matching the reference."
+     }
+    },
+    {
+     "id": "vpt-idm",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers every point of the reference: small labelled contractor data, predicting the action from frames, non-causal use of past and future frames versus BC's past-only intent modelling, and that inverting dynamics is easier and more data-efficient."
+     }
+    },
+    {
+     "id": "vpt-kl-loss",
+     "type": "method",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states that the auxiliary KL loss against the frozen pretrained policy prevents catastrophic forgetting of skills so they keep aiding exploration, matching the reference, and its extra details do not contradict it."
+     }
+    },
+    {
+     "id": "vpt-diamond",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states the 2.5% of episodes figure, matching the reference, and the extra details do not contradict it."
+     }
+    },
+    {
+     "id": "vpt-null-action",
+     "type": "term",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states that null actions (no keypresses or mouse movement) are about 35% of human actions, that the BC model took them far more often (often upwards of 95%), and that those frames were removed from training; the extra detail does not contradict the reference."
+     }
+    },
+    {
+     "id": "vpt-interface",
+     "type": "factual",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states the native human interface (mouse and keyboard) and 20 frames per second, matching the reference, and its extra detail does not contradict it."
+     }
+    },
+    {
+     "id": "x-ntp-vs-npi-core",
+     "type": "cross",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer states that NPI uses a recurrent LSTM core conditioned on state and previous hidden states, and that NTP's reactive core is less history-dependent and can use feedback control to recover from failures, with no contradictions."
+     }
+    },
+    {
+     "id": "x-supervision",
+     "type": "cross",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names NPI and NTP as trained on full execution traces and TACO as using task sketches, matching the reference; the extra VPT detail does not contradict it."
+     }
+    },
+    {
+     "id": "x-behavioral-cloning",
+     "type": "cross",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers all reference points: TACO's BC sub-policies with joint alignment versus CTC-BC, GTI's BC/GCBC baselines and goal-conditioned BC in stage 2, and VPT's BC on IDM-labelled videos plus BC fine-tuning, with no contradictions."
+     }
+    },
+    {
+     "id": "x-curriculum",
+     "type": "cross",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names Neural Task Programming and says sampling frequency is proportional to the model's prediction error per program, so training focuses on the worst-performing programs, matching the reference; extra detail does not contradict it."
+     }
+    },
+    {
+     "id": "x-decomposition",
+     "type": "cross",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer covers NTP's recursive decomposition into sub-programs and sub-specifications ending in Robot API calls, and TACO's sketch-based sub-policies aligned with demonstrations and ended by STOP, with no contradictions."
+     }
+    },
+    {
+     "id": "x-real-robots",
+     "type": "cross",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer identifies NTP (7-DoF Sawyer, Block Stacking and Object Sorting) and GTI (Franka Emika Panda) as the real-robot papers, matching the reference, with extra detail that does not contradict it."
+     }
+    },
+    {
+     "id": "x-forgetting",
+     "type": "cross",
+     "correctness": {
+      "verdict": "correct",
+      "reason": "The answer names both NPI and VPT and gives the same mechanisms as the reference: fixed core weights with sparse program-memory updates, and an auxiliary KL loss to the frozen pretrained policy."
+     }
+    }
+   ]
+  }
+ }
+}
