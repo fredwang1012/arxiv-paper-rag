@@ -217,10 +217,15 @@ _NO_CREDENTIALS = "No valid Anthropic credentials: set ANTHROPIC_API_KEY in .env
 
 
 class AnthropicLLM:
-    def __init__(self, verify_model: str | None = None, verify_effort: str | None = None):
-        """verify_model and verify_effort replace VERIFY_MODEL and VERIFY_EFFORT for this object's grading calls."""
+    def __init__(self, verify_model: str | None = None, verify_effort: str | None = None, record_usage: bool = False):
+        """verify_model and verify_effort replace VERIFY_MODEL and VERIFY_EFFORT for this object's grading calls.
+
+        With record_usage, `usage` lists one entry per API response: the call, its model and its tokens (app.evaluate
+        turns it on). Otherwise `usage` is None: the server keeps one of these for its whole life, and a list that
+        grew with every question would never be freed."""
         self._client: anthropic.Anthropic | None = None
         self._verify_model, self._verify_effort = verify_model, verify_effort
+        self.usage: list[dict] | None = [] if record_usage else None
 
     def _grader(self) -> tuple[str, str]:
         """The model and effort of the calls that grade (verify and grade)."""
@@ -234,19 +239,19 @@ class AnthropicLLM:
         return self._client
 
     def answer(self, question: str, passages: list[Passage]) -> RawAnswer:
-        return self._parse(settings.llm_model, settings.llm_effort, SYSTEM_PROMPT, user_message(question, passages),
-                           RawAnswer, "The model declined to answer this question.")
+        return self._parse("answer", settings.llm_model, settings.llm_effort, SYSTEM_PROMPT,
+                           user_message(question, passages), RawAnswer, "The model declined to answer this question.")
 
     def verify(self, claims: list[ClaimCheck], passages: list[Passage]) -> RawVerification:
         model, effort = self._grader()
-        return self._parse(model, effort, VERIFY_SYSTEM_PROMPT, verify_message(claims, passages), RawVerification,
-                           "The model declined to check the citations.")
+        return self._parse("verify", model, effort, VERIFY_SYSTEM_PROMPT, verify_message(claims, passages),
+                           RawVerification, "The model declined to check the citations.")
 
     def grade(self, question: str, reference: str, answer: str) -> RawGrade:
         """Compare an answer with the question's reference answer (app.judge)."""
         model, effort = self._grader()
-        return self._parse(model, effort, GRADE_SYSTEM_PROMPT, grade_message(question, reference, answer), RawGrade,
-                           "The model declined to grade the answer.")
+        return self._parse("grade", model, effort, GRADE_SYSTEM_PROMPT, grade_message(question, reference, answer),
+                           RawGrade, "The model declined to grade the answer.")
 
     def research(self, opening: str, papers: dict[str, str], search: Search, rounds: int) -> None:
         """Let the model call `search` for up to `rounds` turns; what it finds is collected by the callback."""
@@ -256,6 +261,7 @@ class AnthropicLLM:
             response = self._call(lambda: self._get_client().messages.create(
                 model=settings.llm_model, max_tokens=16000, system=RESEARCH_SYSTEM_PROMPT, tools=tools,
                 messages=messages, output_config={"effort": settings.llm_effort}))
+            self._record("research", settings.llm_model, response)
             if response.stop_reason == "refusal":
                 raise LLMRefusal("The model declined to search for this question.")
             uses = [b for b in response.content if b.type == "tool_use"]
@@ -267,13 +273,20 @@ class AnthropicLLM:
                 {"type": "tool_result", "tool_use_id": u.id, "content": search(u.input.get("query", ""), u.input.get("paper"))}
                 for u in uses]})
 
-    def _parse(self, model: str, effort: str, system: str, content: str, output_format, refusal: str):
+    def _record(self, call: str, model: str, response) -> None:
+        usage = getattr(response, "usage", None)
+        if self.usage is not None and usage is not None:
+            self.usage.append({"call": call, "model": model, "input_tokens": usage.input_tokens,
+                               "output_tokens": usage.output_tokens})
+
+    def _parse(self, call: str, model: str, effort: str, system: str, content: str, output_format, refusal: str):
         response = self._call(lambda: self._get_client().messages.parse(
             model=model, max_tokens=16000, system=system,
             messages=[{"role": "user", "content": content}],
             output_config={"effort": effort},
             output_format=output_format,
         ))
+        self._record(call, model, response)
         if response.stop_reason == "refusal":
             raise LLMRefusal(refusal)
         if response.parsed_output is None:

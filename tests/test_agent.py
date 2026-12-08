@@ -184,3 +184,15 @@ def test_cli_and_api_agentic_switches(capsys, monkeypatch):
     monkeypatch.setattr(settings, "agentic", True)
     body = client.post("/api/ask", json={"question": "widgets hum", "verify": False}).json()
     assert body["searches"] == ["2222.0002: evolutionary search"]
+
+
+def test_tool_loop_records_tokens_per_round(monkeypatch):
+    first = SimpleNamespace(stop_reason="tool_use", content=[_tool_use("t1", "gears")],
+                            usage=SimpleNamespace(input_tokens=900, output_tokens=60))
+    done = SimpleNamespace(stop_reason="end_turn", content=[],
+                           usage=SimpleNamespace(input_tokens=1500, output_tokens=20))
+    _loop_client(monkeypatch, [first, done])
+    llm = AnthropicLLM(record_usage=True)
+    llm.research("o", {}, lambda q, p: "r", 3)
+    assert [(u["call"], u["model"], u["input_tokens"], u["output_tokens"]) for u in llm.usage] == [
+        ("research", settings.llm_model, 900, 60), ("research", settings.llm_model, 1500, 20)]

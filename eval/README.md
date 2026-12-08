@@ -158,6 +158,12 @@ Answers (`--answers`, k = 8 passages):
 - **Keyword hit**: share of a question's keywords that appear in the answer.
 - **Cannot answer**: share of answers with no citations. The prompt tells the model to cite nothing when the passages
   do not answer the question, so this counts the answers where it said so.
+- **Seconds**: wall-clock time from the question to the checked answer, claim check included, as a user of
+  `/api/ask` with `verify` on would wait. Reported as the median and the slowest question.
+- **Calls, input tokens, output tokens**: per question, summed over every API response (search rounds, answer and
+  claim check), as the API reports them. Output tokens include the model's thinking.
+- **Cost**: those tokens at the list prices in `PRICES` (`app/evaluate.py`), in US dollars, with no prompt caching
+  or batch discount. PaperQA2 calls the model through its own client, so its rows have the time and no tokens.
 
 Second grader (`app.judge`):
 
@@ -244,20 +250,23 @@ How the run was made:
   memory to hold the embedder next to everything else. Hybrid finds the gold section first a little more often
   (0.66 against 0.59), so these two rows are, if anything, slightly low. Reranking was off.
 - `paperqa2` ran with the settings listed under [Running it](#running-it) and peaked at 1.6 GB of memory.
-- Each system was run once in this run. The first run of the day gives an idea of how much a repeat moves the
-  numbers:
+- Each system was run once in this run. The first run of the day, and a third run of `plain` and `agentic` on
+  2026-12-07 (see [Time and cost](#time-and-cost)), give an idea of how much a repeat moves the numbers:
 
   | System | Run | Citation precision | Citation recall | Supported | Unsupported | Keyword hit |
   | --- | --- | --- | --- | --- | --- | --- |
   | plain | 1 | 0.97 | 0.96 | 0.85 | 0.00 | 0.80 |
   | plain | 2 | 0.97 | 0.96 | 0.87 | 0.01 | 0.84 |
+  | plain | 3 | 0.97 | 0.96 | 0.82 | 0.01 | 0.79 |
   | agentic | 1 | 0.93 | 1.00 | 0.86 | 0.01 | 0.85 |
   | agentic | 2 | 0.96 | 1.00 | 0.86 | 0.01 | 0.79 |
+  | agentic | 3 | 0.93 | 1.00 | 0.82 | 0.00 | 0.84 |
   | paperqa2 | 1 | 0.95 | 0.98 | 0.64 | 0.08 | 0.70 |
   | paperqa2 | 2 | 0.94 | 0.97 | 0.67 | 0.08 | 0.78 |
 
-  A repeat moves a number by up to about 0.03 for the citation and claim figures and 0.08 for keyword hit, so a
-  difference of that size between two systems means nothing.
+  A repeat moves a number by up to 0.05 for the citation and claim figures and 0.08 for keyword hit, so a
+  difference of that size between two systems means nothing. In each run `plain` and `agentic` are within 0.01 of
+  each other on Supported, and both stay well above PaperQA2's 0.64 and 0.67.
 
 How to read it:
 
@@ -374,6 +383,38 @@ at effort `medium`.
   answers, and do so on 2 of PaperQA2's 396 pairs.
 - What this does not settle: both graders are Claude models and may share blind spots. A sample graded by a
   person who knows the papers is still the real check, and it has not been done.
+
+### Time and cost
+
+A third run of `plain` and `agentic`, on 2026-12-07 with the same settings as above, recorded how long each
+question took and the tokens of every API call (`eval/cost.json`):
+
+```bash
+EMBED=off py -3.12 -m uv run python -m app.evaluate --answers --systems plain agentic --json eval/cost.json
+```
+
+| System | Median seconds | Slowest | Calls per question | Input tokens | Output tokens | Cost per question | Total cost |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| plain | 9.1 | 13.4 | 2.0 | 5,358 | 875 | $0.039 | $1.25 |
+| agentic | 12.5 | 25.6 | 3.5 | 12,344 | 1,124 | $0.072 | $2.30 |
+
+Seconds run from the question to the checked answer; the claim check is one of the calls. Cost is at list price
+(`claude-opus-5-5`, $4 and $20 per million input and output tokens), with no prompt caching.
+
+- **A `plain` question costs about 4 cents and takes about 9 seconds**: one answer call and one claim check. The
+  dearest was 5.4 cents and the slowest 13.4 seconds; 27 of the 32 finished within 12.5 seconds.
+- **`agentic` costs about 1.8 times as much and takes about 3.5 seconds longer.** Even when it searches no further
+  it makes three calls, because the model first reads the opening results and decides: its 20 questions without
+  a follow-up search cost 5.4 cents on average and took 10.7 seconds (median). The 12 with follow-up searches (19
+  in all) cost 10 cents and took 17 seconds; `x-behavioral-cloning` was both the slowest (25.6 seconds) and the
+  dearest (15 cents).
+- **Against what it buys**: in run 2, `agentic` answered 29 of 32 questions fully against 23 for `plain`
+  ([Correctness](#correctness-against-reference-answers)). That is about 3 cents and 3.5 seconds more a question.
+- **For a deployment**: 50 questions a day cost about $2 with `plain` and $3.60 with `agentic`, and no more than
+  $7.50 even if every question cost as much as the dearest `agentic` one.
+- Not measured: the reranker's time (it was off), hybrid search's time (BM25 only), and PaperQA2, which calls the
+  model through its own client. Times depend on the API's load at the moment and on the network; this is one run
+  from one laptop.
 
 ## LaTeX against PDF text
 
