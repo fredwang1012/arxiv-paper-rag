@@ -10,6 +10,8 @@ def _isolated_settings(monkeypatch, tmp_path):
     monkeypatch.setattr(settings, "data_dir", tmp_path / "data")
     monkeypatch.setattr(settings, "embed", "off")
     monkeypatch.setattr(settings, "rerank", "off")
+    # the shipped default, whatever a local .env says
+    monkeypatch.setattr(settings, "agentic", type(settings).model_fields["agentic"].default)
     # the eval forces the reranker on; never let a test load (or download) a real model
     monkeypatch.setattr(evaluate, "get_reranker", lambda force=False: None)
     monkeypatch.setattr(reranker, "_loaded", None)

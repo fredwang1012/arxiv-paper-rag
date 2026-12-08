@@ -26,8 +26,9 @@ class Settings(BaseSettings):
     verify: bool = True
     verify_model: str = ""  # empty: the same model as the answers
     verify_effort: str = "low"
-    # agentic retrieval: the model runs follow-up searches before answering (off by default until measured)
-    agentic: bool = False
+    # agentic retrieval: the model runs follow-up searches before answering. On by default: 29 and 31 of the 32 eval
+    # answers fully correct against 23 for one search, for about 3 cents and 3.5 s more a question (eval/README.md).
+    agentic: bool = True
     agent_rounds: int = 3  # model turns that may call the search tool
     # declared so a key in .env reaches the SDK: pydantic-settings drops .env entries it has no field for
     anthropic_api_key: SecretStr | None = None

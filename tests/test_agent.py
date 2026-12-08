@@ -167,23 +167,43 @@ def test_tool_loop_refusal_and_errors(monkeypatch):
         AnthropicLLM().research("o", {}, lambda q, p: "r", 2)
 
 
-def test_cli_and_api_agentic_switches(capsys, monkeypatch):
+def test_agentic_is_the_default_and_cli_and_api_can_switch_it(capsys, monkeypatch):
     from app import cli, main
     from fastapi.testclient import TestClient
     two_papers()
     llm = scripted([("evolutionary search", "2222.0002")])
-    assert cli.main(["ask", "widgets hum", "--agentic", "--no-verify"], llm=llm) == 0
+    assert type(settings).model_fields["agentic"].default is True
+    assert cli.main(["ask", "widgets hum", "--no-verify"], llm=llm) == 0
     assert "Searches: 2222.0002: evolutionary search" in capsys.readouterr().out
+    assert cli.main(["ask", "widgets hum", "--no-agentic", "--no-verify"], llm=llm) == 0
+    assert "Searches:" not in capsys.readouterr().out
     monkeypatch.setattr(main, "_corpus", None)
     monkeypatch.setattr(main, "_llm", llm)
     client = TestClient(main.app, base_url="http://localhost")
+    body = client.post("/api/ask", json={"question": "widgets hum", "verify": False}).json()
+    assert body["searches"] == ["2222.0002: evolutionary search"]  # AGENTIC is on by default
+    body = client.post("/api/ask", json={"question": "widgets hum", "agentic": False, "verify": False}).json()
+    assert body["searches"] == []
+
+    monkeypatch.setattr(settings, "agentic", False)
+    body = client.post("/api/ask", json={"question": "widgets hum", "verify": False}).json()
+    assert body["searches"] == []
     body = client.post("/api/ask", json={"question": "widgets hum", "agentic": True, "verify": False}).json()
     assert body["searches"] == ["2222.0002: evolutionary search"]
-    body = client.post("/api/ask", json={"question": "widgets hum", "verify": False}).json()
-    assert body["searches"] == []  # AGENTIC is off by default
-    monkeypatch.setattr(settings, "agentic", True)
-    body = client.post("/api/ask", json={"question": "widgets hum", "verify": False}).json()
-    assert body["searches"] == ["2222.0002: evolutionary search"]
+    assert cli.main(["ask", "widgets hum", "--no-verify"], llm=llm) == 0
+    assert "Searches:" not in capsys.readouterr().out
+    assert cli.main(["ask", "widgets hum", "--agentic", "--no-verify"], llm=llm) == 0
+    assert "Searches: 2222.0002: evolutionary search" in capsys.readouterr().out
+
+
+def test_the_page_checkbox_starts_at_the_server_default(monkeypatch):
+    from app import main
+    from fastapi.testclient import TestClient
+    client = TestClient(main.app, base_url="http://localhost")
+    assert '<input id="agentic" type="checkbox" checked>' in client.get("/").text
+    monkeypatch.setattr(settings, "agentic", False)
+    page = client.get("/")
+    assert '<input id="agentic" type="checkbox">' in page.text and page.headers["content-type"].startswith("text/html")
 
 
 def test_tool_loop_records_tokens_per_round(monkeypatch):

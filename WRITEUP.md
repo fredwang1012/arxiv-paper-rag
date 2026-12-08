@@ -47,8 +47,8 @@ Programming (NTP), TACO, GTI and Video PreTraining (VPT).
    text knows its section path, such as "3 Model > 3.1 Inference". The five papers give 380 chunks.
 2. **Search.** BM25 keyword scoring, optionally combined with multilingual-e5 embeddings (hybrid) and optionally
    reordered by a cross-encoder reranker.
-3. **Search again (optional).** In agentic mode the model sees the first results and can run up to 8 follow-up
-   searches, on the whole list or one paper, before the answer is written.
+3. **Search again.** In agentic mode, which is the default, the model sees the first results and can run up to 8
+   follow-up searches, on the whole list or one paper, before the answer is written.
 4. **Answer with quotes.** The model gets numbered passages and returns the answer with `[n]` markers and a quote
    from each passage it used.
 5. **Check.** Each quote is looked for in its passage. Then a second model call grades every cited sentence
@@ -119,7 +119,8 @@ list of API names.
 
 The extra searches do not cost citation quality: 86% of pairs supported against 87%, and 1% unsupported for both.
 They do cost time and money: about 7 cents and 12.5 seconds a question against 4 cents and 9 seconds (median), and
-up to 15 cents and 26 seconds when the model searches several times. Agentic mode is still off by default.
+up to 15 cents and 26 seconds when the model searches several times. Agentic mode is on by default since these
+measurements: 6 to 8 more fully correct answers were judged worth 3 cents and 3.5 seconds a question.
 
 ### Against PaperQA2
 
@@ -246,5 +247,5 @@ still opens the right page.
 - A public deployment. The container image builds and is tested in CI, and the server refuses to start without a
   token or spend limits; it needs a host and an API key with a spend cap.
 - A demo video.
-- A decision the numbers now inform: whether agentic search should be on by default (6 to 8 more fully correct
-  answers than one search, for about 3 cents and 3.5 seconds a question). Reranking stays off: see above.
+- Nothing on the defaults: agentic search is on (6 to 8 more fully correct answers than one search, for about 3
+  cents and 3.5 seconds a question) and reranking is off (see above).

@@ -22,9 +22,10 @@ Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so 
 - **Jump to the passage.** Each citation is looked up in the paper's PDF. The CLI prints its page; on the web page,
   "Open PDF at p. N" opens the PDF at that page with the passage highlighted. On the five papers the page and the
   highlight are found for every passage ([numbers](eval/README.md#jump-to-passage)).
-- **Agentic search (optional).** With `--agentic` (or `AGENTIC=true`), the model sees the first results and runs
-  up to 8 follow-up searches of its own, on the whole list or one paper, before the answer is written. Off by
-  default. In the eval it answers 29 and 31 of the 32 questions fully in two runs, against 23 for one search
+- **Agentic search.** The model sees the first results and runs up to 8 follow-up searches of its own, on the
+  whole list or one paper, before the answer is written. On by default; `--no-agentic` (or `AGENTIC=false`)
+  answers from one search. In the eval it answers 29 and 31 of the 32 questions fully in two runs, against 23 for
+  one search, for about 3 cents and 3.5 seconds more a question
   ([numbers](eval/README.md#correctness-against-reference-answers)).
 - **Hybrid search.** BM25 keyword scoring, plus multilingual-e5 embeddings when the `embed` extra is installed.
   An optional cross-encoder reranker (`RERANK=auto`, same extra) reorders the top 30 candidates. It is off by
@@ -48,12 +49,12 @@ py -3.12 -m uv run python -m app.cli index    # chunk and index them
 py -3.12 -m uv run python -m app.cli ask "How does the NPI core decide when to stop?"
 ```
 
-`ask` prints the answer, its references and the claim check; `--no-verify` skips the check (one call instead of
-two), and `--agentic` lets the model search again before answering. `papers` lists what is downloaded. `fetch`,
-`index` and `papers` need no API key; only `ask` calls the model. Without credentials `ask` prints one line saying
-so and exits with status 1. `fetch` skips papers already saved; if it fails it prints one line saying why (arXiv
-throttling with its HTTP status, arXiv not reachable, a damaged download, or a file that could not be written) and
-exits with status 1, keeping what was saved.
+`ask` prints the answer, its references and the claim check; `--no-verify` skips the check (one call fewer), and
+`--no-agentic` answers from one search, without the model's follow-up searches. `papers` lists what is downloaded.
+`fetch`, `index` and `papers` need no API key; only `ask` calls the model. Without credentials `ask` prints one
+line saying so and exits with status 1. `fetch` skips papers already saved; if it fails it prints one line saying
+why (arXiv throttling with its HTTP status, arXiv not reachable, a damaged download, or a file that could not be
+written) and exits with status 1, keeping what was saved.
 
 For the web page and API:
 
@@ -71,8 +72,8 @@ the spend limits `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY`. Use HTTPS in fron
 sent in the clear otherwise.
 
 Open **http://localhost:8000**. `GET /api/papers` lists the papers. `POST /api/ask` takes
-`{"question": "...", "k": 8, "verify": true, "agentic": false}` (question 1 to 1000 characters, `k` 1 to 20;
-`agentic` defaults to the `AGENTIC` setting) and returns
+`{"question": "...", "k": 8, "verify": true, "agentic": true}` (question 1 to 1000 characters, `k` 1 to 20;
+`agentic` defaults to the `AGENTIC` setting, and the page's "Search in several steps" box starts at it) and returns
 `{text, references, citations, unresolved_markers, unmarked_citations, support, verify_error, searches}`. `support` has one
 `{claim, passage, verdict, reason}` per cited sentence and passage; if the check itself fails, `verify_error` says
 why and the answer is still returned. Each citation also has `pdf_page` (or `null`). `GET
@@ -92,7 +93,7 @@ model refusal is 422 with `{"error": "refused", "detail": ...}`, a bad request i
 Settings come from the environment or a `.env` file at the repo root; see [.env.example](.env.example). They are
 `ANTHROPIC_API_KEY`, `LLM_MODEL` (default `claude-opus-5-5`), `LLM_EFFORT` (default `medium`), `VERIFY` (default
 `true`), `VERIFY_MODEL` (default: same as `LLM_MODEL`), `VERIFY_EFFORT` (default `low`), `AGENTIC` (default
-`false`), `AGENT_ROUNDS` (default `3`), `RERANK` (`off` or `auto`, default `off`), `RERANK_MODEL` (default
+`true`), `AGENT_ROUNDS` (default `3`), `RERANK` (`off` or `auto`, default `off`), `RERANK_MODEL` (default
 `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`), `RERANK_DEPTH` (default `30`), `EMBED` (`auto` or `off`), `DATA_DIR`,
 `ARXIV_DELAY_S`, `ALLOWED_HOSTS`, `API_TOKEN`, `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY` (both default `0`, no
 limit), and `PDF_LIMIT_PER_HOUR` (default `120`; `0` is no limit).
@@ -138,9 +139,9 @@ optional embedder needs PyTorch.
    cosine similarity against the query, combined as 0.6 cosine + 0.4 BM25. Without them, a chunk must share a query
    term to count as a hit. With `RERANK=auto`, the top `RERANK_DEPTH` hits are rescored by a cross-encoder that reads
    the query and the chunk together, and the top k of that order are kept.
-5. **Search again (agentic only).** The model gets the first results and a `search(query, paper?)` tool. For up to
-   `AGENT_ROUNDS` turns it can run follow-up searches (5 passages each, 8 searches at most); new passages join a pool
-   of at most 16, numbered in the order found.
+5. **Search again (unless agentic search is off).** The model gets the first results and a `search(query, paper?)`
+   tool. For up to `AGENT_ROUNDS` turns it can run follow-up searches (5 passages each, 8 searches at most); new
+   passages join a pool of at most 16, numbered in the order found.
 6. **Answer.** The top passages are numbered and sent to the model with the question. It returns structured output:
    the answer text with `[n]` markers and a quote for each passage it used. The prompt tells it that passages are
    untrusted text and that it must not follow instructions inside them.
@@ -275,8 +276,8 @@ Tiers follow the project plan.
   - [x] LaTeX-source parsing (done in Tier 1; against PDF page text it finds the gold text in the top 3 for 30
         questions against 26, with the same answer correctness)
   - [x] Claim check: each cited passage is graded against the sentence that cites it
-  - [x] Agentic multi-step retrieval: the model searches again and refines its query (29 of 32 answers fully
-        correct against 23 for one search; same claim support)
+  - [x] Agentic multi-step retrieval: the model searches again and refines its query (on by default; 29 and 31
+        of 32 answers fully correct in two runs against 23 for one search; same claim support)
   - [x] Reranking (built, off by default; section recall@1 rises from 0.66 to 0.81, and one-search answers from
         23 to 28 of 32 fully correct, for about 6 more seconds a question; no gain with agentic search)
   - [x] Compare against plain RAG and PaperQA2 on the same papers and questions (claims fully supported: 87%
