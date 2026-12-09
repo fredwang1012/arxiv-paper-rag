@@ -71,7 +71,9 @@ py -3.12 -m uv run python -m app.cli remove 2303.04137    # reading-list papers 
 `search` lists matching papers with their ids, the paper whose title you typed first, and marks the ones already
 added; it needs no API key. Plain words are looked up as a title and then as keywords that must all occur; a query
 that names fields (`ti:`, `au:`, `abs:`, `cat:`, `all:`) is sent to arXiv as it is. `add` downloads each paper and
-rebuilds the index. With the embedder on, that embeds every chunk again, not only the new paper's.
+rebuilds the index. With the embedder on, only the new paper's passages are embedded: each paper's embeddings
+are kept under `data/index/vectors/` and read back for as long as its text is unchanged, also after a run with
+`EMBED=off` in between.
 
 `ask` prints the answer, its references and the claim check; `--no-verify` skips the check (one call fewer), and
 `--no-agentic` answers from one search, without the model's follow-up searches. `papers` lists what is downloaded.
