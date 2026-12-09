@@ -97,6 +97,23 @@ def test_eval_scores_rerank_rows_when_the_model_loads(tmp_path, monkeypatch, cap
     assert set(json.loads(out.read_text(encoding="utf-8"))["retrieval"]) == {"bm25", "bm25+rerank"}
 
 
+def test_eval_with_no_rerank_never_loads_the_model(tmp_path, monkeypatch, capsys):
+    """Loading the reranker loads PyTorch, which a laptop short of memory cannot afford for a keyword-only run."""
+    from tests.test_evaluate import QUESTIONS
+    two_papers()
+    path = tmp_path / "q.jsonl"
+    path.write_text("\n".join(json.dumps(x) for x in QUESTIONS) + "\n", encoding="utf-8")
+    out = tmp_path / "out.json"
+    asked = []
+    monkeypatch.setattr(evaluate, "get_reranker", lambda force=False: asked.append(force) or WordReranker())
+    assert evaluate.main(["--questions", str(path), "--json", str(out), "--no-rerank"]) == 0
+    printed = capsys.readouterr().out
+    assert asked == [] and "+rerank" not in printed and "rerank: left out (--no-rerank)" in printed
+    assert set(json.loads(out.read_text(encoding="utf-8"))["retrieval"]) == {"bm25"}
+    assert evaluate.main(["--questions", str(path), "--json", str(out)]) == 0  # without the flag, as before
+    assert asked == [True] and "| bm25+rerank | section |" in capsys.readouterr().out
+
+
 def test_answer_report_says_which_search_the_answers_used(tmp_path, monkeypatch):
     from tests.test_evaluate import QUESTIONS, ScriptedLLM
     two_papers()
