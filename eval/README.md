@@ -88,6 +88,7 @@ are left out, with a line saying which, so the numbers below do not move when th
 
 ```bash
 py -3.12 -m uv run python -m app.evaluate                       # retrieval only, no LLM, free
+EMBED=off RERANK=off py -3.12 -m uv run python -m app.evaluate --no-rerank   # keyword search only, about 0.2 GB
 py -3.12 -m uv run python -m app.evaluate --k 1 3 5 8 --json out.json
 py -3.12 -m uv run python -m app.evaluate --answers              # one LLM call per question, asks first
 py -3.12 -m uv run python -m app.evaluate --answers --yes --json out.json
@@ -96,6 +97,11 @@ py -3.12 -m uv run --no-sync --with paper-qa==2026.8.12 --with fhlmi==0.46.2 pyt
 py -3.12 -m uv run python -m app.evaluate --source pdf --answers --json out-pdf.json  # the same, on PDF page text
 py -3.12 -m uv run python -m app.judge out.json --json judge.json                     # grade stored answers again
 ```
+
+The retrieval table always tries the `+rerank` rows, whatever `RERANK` says, and loading the reranker loads
+PyTorch (a few GB of memory). `--no-rerank` leaves those rows out and never loads it; with `EMBED=off` and
+`RERANK=off` as well, nothing in the run does, and it peaks at about 0.2 GB. `RERANK` still decides whether the
+answers of `--answers` are reranked.
 
 `--systems` picks what answers the questions; the answers JSON then holds one result per system, and the table one
 row per system:

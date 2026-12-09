@@ -249,6 +249,7 @@ title contains a gold substring for that hit's paper. Setup, metrics and how the
 
 ```bash
 py -3.12 -m uv run python -m app.evaluate                # retrieval only, free
+py -3.12 -m uv run python -m app.evaluate --no-rerank    # the same without the reranker rows (PyTorch not loaded)
 py -3.12 -m uv run python -m app.evaluate --answers      # model calls per question; asks first
 py -3.12 -m uv run python -m app.evaluate --answers --systems plain agentic   # side by side
 py -3.12 -m uv run python -m app.evaluate --source pdf --answers              # the same, on PDF page text

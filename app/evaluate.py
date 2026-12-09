@@ -468,6 +468,9 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     parser.add_argument("--source", choices=SOURCES, default="latex",
                         help="pdf: cut the chunks from the page text of the PDFs instead of the LaTeX (BM25 only; "
                              "pages have no section titles, so the section level is left out)")
+    parser.add_argument("--no-rerank", action="store_true",
+                        help="leave the +rerank rows out of the retrieval table, so the reranker (and PyTorch with "
+                             "it) is never loaded; with EMBED=off and RERANK=off the whole run is keyword search")
     parser.add_argument("--json", type=Path, help="write per-question detail here")
     parser.add_argument("--questions", type=Path, default=QUESTIONS)
     args = parser.parse_args(argv)
@@ -502,8 +505,11 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     else:
         print("hybrid: skipped, no embedder (install it with `uv sync --extra embed`)")
     retrievers: dict[str, Search] = {name: index.search for name, index in indexes.items()}  # first stage only
-    reranker = get_reranker(force=True)  # scored whatever RERANK says, so the comparison is there before turning it on
-    if reranker is not None:
+    # scored whatever RERANK says, so the comparison is there before turning it on; loading it loads PyTorch
+    reranker = None if args.no_rerank else get_reranker(force=True)
+    if args.no_rerank:
+        print("rerank: left out (--no-rerank)")
+    elif reranker is not None:
         for name, index in indexes.items():
             retrievers[f"{name}+rerank"] = (lambda query, k, index=index:
                                             index.reranked(query, k, reranker, settings.rerank_depth))
