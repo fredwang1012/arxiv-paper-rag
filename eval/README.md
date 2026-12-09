@@ -3,7 +3,7 @@
 > **Draft for the owner to check.** The 32 questions, their gold labels and their reference answers in
 > `questions.jsonl` were written from the parsed text of the papers and checked by script, but nobody who knows the
 > papers has reviewed them yet. Fix any label or reference answer you disagree with before treating the numbers below
-> as final.
+> as final. `python -m app.review` writes a page for that review: see [Reviewing the labels](#reviewing-the-labels).
 
 The questions cover the CSC2626 Week 5 papers that are on arXiv:
 
@@ -57,6 +57,29 @@ Each paper has 5 single-paper questions. The 7 cross-paper questions have 2 or 3
 - each question has a reference answer of 10 to 700 characters
 
 It skips when `data/papers/` is absent.
+
+### Reviewing the labels
+
+```bash
+py -3.12 -m uv run python -m app.review       # writes data/eval/label-review.html; open it in a browser
+```
+
+The page puts each question beside what a reviewer needs to check it:
+
+- the full text of every section its labels select, with the keywords highlighted
+- the titles of the paper's other sections, to spot one that should also be gold
+- the reference answer
+- how many gradings of the answer runs were fully correct against that reference, and the grader's reason for each
+  one that was not (from `judge.json`, `judge-cost.json` and `judge-rerank.json`; `--judge` names other reports).
+  A question the systems miss is where a wrong label or reference answer would show first, and a box at the top
+  hides all the others.
+
+Each question takes a verdict (fine, needs a change, not sure) and a note. They are kept in the browser, and
+"Download my review" saves them as `label-review.json`. The changes then go into `questions.jsonl` by hand, and the
+retrieval baseline and `app.judge` are run again.
+
+The page needs the downloaded papers and makes no model call. It holds the papers' text, so it is written under
+`data/`, which git ignores, and is not committed.
 
 ## Running it
 
