@@ -318,7 +318,7 @@ def test_manifest_records_schema_and_a_mismatch_rebuilds(monkeypatch):
     monkeypatch.setattr(corpus, "chunk_sections", lambda s: calls.append(1) or real(s))
     corpus.build()
     manifest_path = settings.data_dir / "index" / "manifest.json"
-    assert json.loads(manifest_path.read_text())["schema"] == corpus.SCHEMA == 1
+    assert json.loads(manifest_path.read_text())["schema"] == corpus.SCHEMA == 2
     corpus.build()
     assert len(calls) == 1
     manifest = json.loads(manifest_path.read_text())
@@ -326,7 +326,7 @@ def test_manifest_records_schema_and_a_mismatch_rebuilds(monkeypatch):
     manifest_path.write_text(json.dumps(manifest))
     corpus.build()
     assert len(calls) == 2
-    assert json.loads(manifest_path.read_text())["schema"] == 1
+    assert json.loads(manifest_path.read_text())["schema"] == 2
 
 
 # ---------- the PDF-text corpus of the parsing ablation ----------

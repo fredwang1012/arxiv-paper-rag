@@ -393,19 +393,80 @@ def _abstract_span(body: str) -> tuple[int, int] | None:
     close = body.find(_ABS_CLOSE, start + len(_ABS_OPEN))
     return (start, close) if close >= 0 else None
 
+# Journal classes (Springer, MDPI, A&A and others) give the abstract as \abstract{...}, in the body or in the
+# preamble, instead of the environment. A&A's has five groups: \abstract{context}{aims}{methods}{results}{conclusions}.
+_ABS_MACRO = re.compile(r"\\abstract\s*\{")
+_ABS_DEFINED = re.compile(r"\\(?:(?:re)?newcommand|providecommand|def|edef|gdef|let)\*?\s*\{?\s*$")
+_NEXT_GROUP = re.compile(r"\s*\{")
+MAX_ABSTRACT_TRIES = 5  # openers looked at: a file of unclosed ones must not cost a scan each
+MAX_ABSTRACT_GROUPS = 6
+
+
+def _group_end(text: str, pos: int, limit: int) -> int | None:
+    """Index of the brace that closes the group opened at pos, or None when it is not within limit characters."""
+    depth, i, stop = 0, pos, min(len(text), pos + limit)
+    while i < stop:
+        ch = text[i]
+        if ch == "\\":  # an escaped character, \{ and \} among them
+            i += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                return i
+        i += 1
+    return None
+
+
+def _abstract_macro(text: str) -> tuple[int, int, str] | None:
+    """(start, end, contents) of the first \abstract{...} that is a use of the macro, not a definition of it
+    (\renewcommand\abstract{...}); its groups are joined. None when there is none or it never closes."""
+    for tries, m in enumerate(_ABS_MACRO.finditer(text)):
+        if tries >= MAX_ABSTRACT_TRIES:
+            break
+        if _ABS_DEFINED.search(text, max(0, m.start() - 40), m.start()):
+            continue
+        groups, at = [], m.end() - 1
+        while len(groups) < MAX_ABSTRACT_GROUPS:
+            end = _group_end(text, at, MAX_SECTION_CHARS)
+            if end is None:
+                break
+            groups.append(text[at + 1:end])
+            following = _NEXT_GROUP.match(text, end + 1)
+            if not following:
+                break
+            at = following.end() - 1
+        if groups and "#1" not in groups[0]:
+            return m.start(), at if end is None else end + 1, "\n\n".join(groups)
+    return None
+
+
 def latex_sections(folder: Path) -> list[tuple[list[str], str]]:
     """(path, text) for each non-empty section; empty when the paper has no usable LaTeX source."""
     files = _read_tex_files(folder)
     found = _find_main(files)
     if found is None:
         return []
-    body = _body(_expand_macros(found[1]))
+    expanded = _expand_macros(found[1])
+    body = _body(expanded)
 
     sections: list[tuple[list[str], str]] = []
     abstract = _abstract_span(body)
     if abstract:
         sections.append((["Abstract"], clean_text(body[abstract[0] + len(_ABS_OPEN):abstract[1]])))
         body = body[:abstract[0]] + body[abstract[1] + len(_ABS_CLOSE):]
+    else:
+        macro = _abstract_macro(body)
+        if macro:
+            body = body[:macro[0]] + body[macro[1]:]  # so it is not read again as the text before the first section
+        else:
+            opening = expanded.find("\\begin{document}")
+            macro = _abstract_macro(expanded[:opening][:MAX_BODY_CHARS]) if opening > 0 else None
+        text = clean_text(macro[2][:MAX_SECTION_CHARS]) if macro else ""
+        if text:
+            sections.append((["Abstract"], text))
     for i, (path, raw) in enumerate(_split(body)):
         text = clean_text(raw[:MAX_SECTION_CHARS])
         if i == 0 and "\\" in text:  # title/author blocks and publisher macros, not prose
