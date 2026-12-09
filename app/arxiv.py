@@ -1,9 +1,10 @@
-"""Fetch paper metadata, LaTeX source and PDFs from arXiv, politely (rate limited, identified, cached on disk)."""
+"""Search arXiv and fetch paper metadata, LaTeX source and PDFs from it, politely (rate limited, identified, cached)."""
 import json
 import logging
 import re
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
 import zlib
@@ -19,7 +20,8 @@ SOURCE_URL = "https://arxiv.org/e-print/{id}"
 PDF_URL = "https://arxiv.org/pdf/{id}"
 USER_AGENT = "arxiv-paper-rag/0.1 (+https://github.com/fredwang1012/arxiv-paper-rag)"
 
-_NS = {"a": "http://www.w3.org/2005/Atom", "x": "http://arxiv.org/schemas/atom"}
+_NS = {"a": "http://www.w3.org/2005/Atom", "x": "http://arxiv.org/schemas/atom",
+       "o": "http://a9.com/-/spec/opensearch/1.1/"}
 _last_request: float | None = None
 RETRY_WAIT_S = 30.0  # before the single retry after HTTP 429 or 503
 RETRY_CAP_S = 120.0  # longest Retry-After we honour
@@ -76,9 +78,20 @@ def _text(el: ET.Element, path: str) -> str:
     return " ".join((found.text or "").split()) if found is not None else ""
 
 
+def _feed(xml: bytes) -> ET.Element:
+    try:
+        return ET.fromstring(xml)
+    except ET.ParseError as e:  # an HTML page where the list of papers should be
+        raise FetchError("arXiv returned something other than a list of papers (throttled?)") from e
+
+
 def parse_atom(xml: bytes) -> list[PaperMeta]:
+    return _entries(_feed(xml))
+
+
+def _entries(feed: ET.Element) -> list[PaperMeta]:
     papers = []
-    for entry in ET.fromstring(xml).findall("a:entry", _NS):
+    for entry in feed.findall("a:entry", _NS):
         if "/api/errors" in _text(entry, "a:id") or _text(entry, "a:title") == "Error":
             raise ValueError(f"arXiv returned an error: {_text(entry, 'a:summary')}")
         # <id> looks like http://arxiv.org/abs/1511.06279v3 (or .../abs/cs/0112017v1 for old ids)
@@ -109,6 +122,60 @@ def fetch_meta(ids: list[str]) -> list[PaperMeta]:
     if missing:
         raise ValueError(f"arXiv returned no metadata for: {', '.join(missing)}")
     return [by_id[b] for b in bare]
+
+
+# a query that names fields (ti:, au:, abs:, cat: ...) is arXiv's own syntax and is sent as it is
+_FIELDS = re.compile(r"\b(?:ti|au|abs|co|jr|cat|rn|id|all):")
+_WORD = re.compile(r"[^\W_]+(?:[-'.][^\W_]+)*")
+# words arXiv's index does not hold: required with AND, they leave nothing ("all:attention AND all:is" finds 0 papers)
+_STOP = frozenset("a an and are as at be but by for if in into is it no not of on or such that the their then there "
+                  "these they this to was will with".split())
+SEARCH_LIMIT = 10
+TITLE_MATCHES = 5
+
+
+def search_queries(text: str) -> list[str]:
+    """What a person typed, as arXiv queries: papers with exactly that title, then papers holding every word.
+
+    One query that requires every word misses the paper whose title was typed whenever the title has common words
+    in it, and arXiv ranks an "either" query no better, so the title is asked for on its own.
+    """
+    text = " ".join(text.split())
+    if _FIELDS.search(text):
+        return [text]
+    words = _WORD.findall(text)
+    if not words:
+        raise ValueError("nothing to search for: type a title, some keywords or an arXiv id")
+    queries = [f'ti:"{" ".join(words)}"'] if len(words) > 1 else []
+    keywords = [w for w in words if w.lower() not in _STOP]
+    if keywords:
+        queries.append(" AND ".join(f"all:{w}" for w in keywords))
+    return queries
+
+
+def _search(query: str, start: int, limit: int, newest: bool) -> tuple[list[PaperMeta], int]:
+    sort = "submittedDate" if newest else "relevance"
+    feed = _feed(_get(f"{API_URL}?search_query={urllib.parse.quote(query)}&start={start}&max_results={limit}"
+                      f"&sortBy={sort}&sortOrder=descending"))
+    papers = _entries(feed)
+    total = _text(feed, "o:totalResults")
+    return papers, int(total) if total.isdigit() else len(papers)
+
+
+def search(text: str, start: int = 0, limit: int = SEARCH_LIMIT, newest: bool = False) -> tuple[list[PaperMeta], int]:
+    """Papers on arXiv matching what was typed, and how many match in all.
+
+    The first page by relevance costs two requests (the title, then the words), 3 s apart as arXiv asks; papers with
+    that exact title come first. Later pages and newest-first cost one. ValueError when there is nothing to search
+    for or arXiv cannot read the query.
+    """
+    queries = search_queries(text)
+    exact: list[PaperMeta] = []
+    if len(queries) > 1 and start == 0 and not newest:
+        exact, _ = _search(queries[0], 0, TITLE_MATCHES, False)
+    found, total = _search(queries[-1], start, limit, newest)
+    seen = {p.id for p in exact}
+    return exact + [p for p in found if p.id not in seen], max(total, len(exact))
 
 
 def paper_dir(paper_id: str, data_dir: Path | None = None) -> Path:

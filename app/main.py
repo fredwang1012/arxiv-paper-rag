@@ -1,4 +1,4 @@
-"""The web app: a JSON API over the reading list and a single static page."""
+"""The web app: a JSON API over the papers (asking, adding from arXiv, removing) and a single static page."""
 import json
 import secrets
 import threading
@@ -10,7 +10,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import arxiv, pdflocate, stream
+from app import arxiv, library, pdflocate, stream
 from app import corpus as corpus_mod
 from app.answer import Answer, ask
 from app.config import settings
@@ -39,6 +39,7 @@ class _SettingsHosts(TrustedHostMiddleware):
 # a DNS-rebinding page reaches this server under its own hostname; refuse any Host that is not listed
 app.add_middleware(_SettingsHosts)
 _lock = threading.Lock()
+_arxiv = threading.Lock()  # one conversation with arXiv at a time: its requests are spaced, and adds change the papers
 _corpus: Corpus | None = None
 _llm: LLM | None = None
 _limiter: RateLimiter | None = None
@@ -85,6 +86,17 @@ def get_llm() -> LLM:
         return _llm
 
 
+def _forget_corpus() -> None:
+    """The papers on disk changed: the next request builds the corpus again."""
+    global _corpus
+    with _lock:
+        _corpus = None
+
+
+class AddRequest(BaseModel):
+    id: str = Field(min_length=1, max_length=200)  # an arXiv id or an arxiv.org link
+
+
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
     k: int = Field(default=8, ge=1, le=20)
@@ -112,14 +124,19 @@ async def invalid_request(_request: Request, exc: RequestValidationError) -> JSO
     return JSONResponse({"error": "invalid_request", "detail": detail}, status_code=422)
 
 
-@app.get("/api/papers")
-def papers() -> list[dict]:
-    c = get_corpus()
+def _paper_rows(c: Corpus) -> list[dict]:
+    """The papers as the API lists them; listed marks the reading list's own, which cannot be removed."""
     counts: dict[str, int] = {}
     for ch in c.chunks:
         counts[ch.paper_id] = counts.get(ch.paper_id, 0) + 1
-    return [{"id": m.id, "title": m.title, "authors": m.authors, "year": m.year, "chunks": counts.get(m.id, 0)}
-            for m in c.metas.values()]
+    fixed = library.listed()
+    return [{"id": m.id, "title": m.title, "authors": m.authors, "year": m.year, "chunks": counts.get(m.id, 0),
+             "listed": m.id in fixed} for m in c.metas.values()]
+
+
+@app.get("/api/papers")
+def papers() -> list[dict]:
+    return _paper_rows(get_corpus())
 
 
 _DEFAULT_PORTS = {"http": ":80", "https": ":443"}
@@ -134,6 +151,13 @@ def _origin_key(scheme: str, netloc: str) -> str:
 
 
 def guard_ask(request: Request, x_api_token: str | None = Header(default=None)) -> None:
+    """guard_site, then the limit on questions."""
+    guard_site(request, x_api_token)
+    if settings.ask_limit_per_hour or settings.ask_limit_per_day:
+        _count(get_limiter(), request, "Too many questions; try again later.")
+
+
+def guard_site(request: Request, x_api_token: str | None = Header(default=None)) -> None:
     """Refuse cross-site browser requests, then require the shared token when one is configured."""
     origin = request.headers.get("origin")
     if origin is not None:
@@ -145,8 +169,13 @@ def guard_ask(request: Request, x_api_token: str | None = Header(default=None)) 
         expected = settings.api_token.get_secret_value().encode()
         if x_api_token is None or not secrets.compare_digest(x_api_token.encode(), expected):
             raise HTTPException(401, "A valid X-API-Token header is required.")
-    if settings.ask_limit_per_hour or settings.ask_limit_per_day:
-        _count(get_limiter(), request, "Too many questions; try again later.")
+
+
+def guard_library(request: Request, x_api_token: str | None = Header(default=None)) -> None:
+    """guard_site, then the switch for changing the papers from the web app. Not counted as a question."""
+    guard_site(request, x_api_token)
+    if not settings.add_papers:
+        raise HTTPException(403, "Adding and removing papers is switched off on this server (ADD_PAPERS=false).")
 
 
 def _count(limiter: RateLimiter, request: Request, refusal: str) -> None:
@@ -180,6 +209,87 @@ def ask_endpoint(req: AskRequest) -> dict:
         raise HTTPException(502, error_message(e))
 
 
+def _arxiv_failure(e: Exception) -> HTTPException:
+    """arXiv's side of a failed search or add, as a reply."""
+    if isinstance(e, library.UnknownPaper):
+        return HTTPException(404, str(e))
+    if isinstance(e, ValueError):
+        return HTTPException(422, str(e))
+    return HTTPException(503, library.fetch_failure(e))
+
+
+@app.post("/api/papers", dependencies=[Depends(guard_library)])
+def add_paper(req: AddRequest, response: Response) -> dict:
+    """Download a paper from arXiv by id or link and index it: 201 when it is new, 200 when it was already there."""
+    try:
+        paper_id = library.normalize_id(req.id)
+        with _arxiv:
+            have = library.downloaded()
+            if paper_id not in have and len(have) >= settings.max_papers:
+                raise HTTPException(409, f"This server holds {len(have)} papers, its limit (MAX_PAPERS). "
+                                         "Remove one first.")
+            meta, added = library.add(paper_id)
+            if added:
+                _forget_corpus()
+    except (library.UnknownPaper, ValueError, *library.FETCH_ERRORS) as e:
+        raise _arxiv_failure(e)
+    row = next((r for r in _paper_rows(get_corpus()) if r["id"] == meta.id), None)
+    if row is None:  # downloaded, but its details could not be read back
+        raise HTTPException(502, f"{meta.id} was downloaded but could not be indexed.")
+    response.status_code = 201 if added else 200
+    return {**row, "added": added}
+
+
+def _from_path(paper_id: str) -> str:
+    """A paper id as a URL path holds it: an old-style id's slash is written as an underscore (cs_0112017).
+
+    A slash, even encoded, would split the path, and no arXiv id has an underscore of its own.
+    """
+    return paper_id.replace("_", "/")
+
+
+@app.delete("/api/papers/{paper_id}", dependencies=[Depends(guard_library)])
+def remove_paper(paper_id: str) -> dict:
+    """Delete a paper that was added; the reading list's own papers stay (409)."""
+    try:
+        with _arxiv:
+            meta = library.remove(_from_path(paper_id))
+            _forget_corpus()
+    except library.OnReadingList as e:
+        raise HTTPException(409, str(e))
+    except library.UnknownPaper as e:
+        raise HTTPException(404, str(e))
+    except ValueError as e:
+        raise HTTPException(422, str(e))
+    return {"removed": meta.id}
+
+
+def _found(m: arxiv.PaperMeta, have: set[str]) -> dict:
+    return {"id": m.id, "title": m.title, "authors": m.authors, "year": m.year, "category": m.primary_category,
+            "abstract": m.abstract, "added": m.id in have}
+
+
+@app.get("/api/arxiv/search", dependencies=[Depends(guard_library)])
+def arxiv_search(q: str = Query(min_length=1, max_length=300), start: int = Query(default=0, ge=0, le=1000),
+                 newest: bool = False) -> dict:
+    """Search arXiv by title, keywords or its own query syntax; an arXiv id or link finds that one paper.
+
+    added marks the papers this server already holds. next is the start of the following page, or null.
+    """
+    try:
+        with _arxiv:
+            try:
+                found, total = arxiv.fetch_meta([library.normalize_id(q)]), 1
+            except ValueError:  # not an id, or one arXiv does not know (which then matches nothing as words either)
+                found, total = arxiv.search(q, start, arxiv.SEARCH_LIMIT, newest)
+    except (ValueError, *library.FETCH_ERRORS) as e:
+        raise _arxiv_failure(e)
+    have = library.downloaded()
+    following = start + arxiv.SEARCH_LIMIT
+    return {"total": total, "start": start, "next": following if following < total else None,
+            "results": [_found(m, have) for m in found]}
+
+
 def _wire(event: dict) -> dict:
     """An event as it is sent: an answer in it is written out as /api/ask returns it.
 
@@ -210,7 +320,7 @@ def ask_stream(req: AskRequest) -> StreamingResponse:
 
 def _pdf_and_passage(paper_id: str, chunk: str) -> tuple[Path, str]:
     """A listed paper's PDF and the text of one of its chunks ("" when the chunk is not this paper's)."""
-    c = get_corpus()
+    c, paper_id = get_corpus(), _from_path(paper_id)
     if paper_id not in c.metas:  # only listed papers: the id never reaches the file system unchecked
         raise HTTPException(404, "No such paper.")
     pdf = arxiv.paper_dir(paper_id) / "paper.pdf"
@@ -269,6 +379,7 @@ def paper_locate(paper_id: str, quote: str = Query(default="", max_length=1000),
 
 
 _AGENTIC_BOX = '<input id="agentic" type="checkbox">'
+_ADD_FORM = '<form id="add">'
 
 
 @app.get("/")
@@ -277,4 +388,6 @@ def index() -> HTMLResponse:
     html = (STATIC / "index.html").read_text(encoding="utf-8")
     if settings.agentic:
         html = html.replace(_AGENTIC_BOX, _AGENTIC_BOX[:-1] + " checked>")
+    if not settings.add_papers:
+        html = html.replace(_ADD_FORM, _ADD_FORM[:-1] + " hidden>")
     return HTMLResponse(html)

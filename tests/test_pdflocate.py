@@ -233,4 +233,5 @@ def test_pdf_endpoint_without_a_downloaded_pdf(client):
 
 def test_page_links_citations_to_the_pdf():
     html = (main.STATIC / "index.html").read_text(encoding="utf-8")
-    assert "function pdfLink" in html and 'a.rel = "noopener"' in html and "encodeURIComponent(cit.paper_id)" in html
+    assert "function pdfLink" in html and 'a.rel = "noopener"' in html and "paperPath(cit.paper_id)" in html
+    assert 'encodeURIComponent(id.replace("/", "_"))' in html  # an id never goes into a path unencoded
