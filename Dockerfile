@@ -24,5 +24,7 @@ RUN python -m app.cli fetch && python -m app.cli index
 RUN useradd --system --home-dir /app app && mkdir -p /app/.cache && chown -R app /app/data /app/.cache
 USER app
 
+# A served image keeps to the papers it was built with; -e ADD_PAPERS=true (with an API_TOKEN) lets visitors add more.
+ENV ADD_PAPERS=false
 EXPOSE 8000
 CMD ["python", "-m", "app.serve"]

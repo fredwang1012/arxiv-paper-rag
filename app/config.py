@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     ask_limit_per_day: int = 0
     # load limit for GET /api/papers/{id}/pdf (0 = no limit): PDF requests per client address per hour
     pdf_limit_per_hour: int = 120
+    # whether the web app may add papers from arXiv and remove them again (the command line always may)
+    add_papers: bool = True
+    max_papers: int = 100  # the web app adds no paper beyond this many
 
     @field_validator("allowed_hosts", mode="before")
     @classmethod

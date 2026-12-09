@@ -143,6 +143,7 @@ def test_pdf_responses_may_be_cached_by_the_browser_only(client):
 
 
 def test_serve_refuses_without_a_spend_guard_or_public_host(monkeypatch, capsys):
+    monkeypatch.setattr(settings, "add_papers", False)  # its own rule: tests/test_library.py
     monkeypatch.setattr(settings, "allowed_hosts", serve.DEFAULT_HOSTS)
     assert serve.main() == 1
     err = capsys.readouterr().err

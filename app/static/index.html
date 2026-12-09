@@ -49,14 +49,48 @@
   ul#support { padding-left: 0; list-style: none; margin: 0; }
   ul#support li { padding: 6px 0; border-bottom: 1px solid var(--border); }
   ul#support li:last-child { border-bottom: 0; }
+  details#library { margin: 0 0 16px; padding: 8px 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; }
+  details#library > summary { cursor: pointer; color: var(--accent); }
+  ul#papers, ol#found { list-style: none; padding-left: 0; margin: 8px 0; }
+  ul#papers li, ol#found li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  #library a { color: var(--accent); }
+  #add label[for=find] { display: block; margin-top: 12px; font-weight: 600; }
+  .row { display: flex; gap: 8px; align-items: stretch; margin-top: 4px; }
+  .row button { margin-top: 0; white-space: nowrap; }
+  input#find { flex: 1; min-width: 0; padding: 8px 10px; font: inherit; color: var(--fg); background: var(--bg);
+    border: 1px solid var(--border); border-radius: 6px; }
+  button.small { margin: 4px 0 0; padding: 3px 12px; font-size: .9rem; }
+  button.quiet { margin: 0 0 0 10px; padding: 1px 10px; font-size: .85rem; color: var(--accent);
+    background: transparent; border: 1px solid var(--border); }
+  #findStatus { margin: 8px 0 0; }
+  #findStatus.error { color: var(--error); }
+  ol#found details { margin: 2px 0; }
+  ol#found p { margin: 4px 0; font-size: .92rem; }
   [hidden] { display: none; }
 </style>
 </head>
 <body>
 <main>
   <h1>arXiv paper RAG</h1>
-  <p class="sub">Ask about the CSC2626 Week 5 papers. Every claim cites its paper and section, and each citation is
+  <p class="sub">Ask about the papers in the library. Every claim cites its paper and section, and each citation is
     checked against the passage it points to.</p>
+  <details id="library">
+    <summary id="libSummary">Papers</summary>
+    <ul id="papers"></ul>
+    <form id="add">
+      <label for="find">Add papers from arXiv</label>
+      <div class="row">
+        <input id="find" type="search" maxlength="300" required
+               placeholder="A title, keywords, or an arXiv id or link">
+        <button id="findGo" type="submit">Search arXiv</button>
+      </div>
+      <label class="token"><input id="newest" type="checkbox"> Newest first (instead of best match first)</label>
+      <div id="findStatus" class="meta" role="status"></div>
+      <ol id="found"></ol>
+      <button id="more" class="small" type="button" hidden>More results</button>
+    </form>
+  </details>
   <form id="form">
     <textarea id="q" maxlength="1000" required placeholder="How does the NPI core decide when to stop?"></textarea>
     <label class="token">API token (only if the server requires one)
@@ -112,11 +146,16 @@ function authorsOf(list) {
   return names.length === 2 ? names[0] + " & " + names[1] : names[0] + " et al.";
 }
 
+// A paper id as a path segment: an old-style id's slash (cs/0112017) is written as an underscore.
+function paperPath(id) {
+  return "/api/papers/" + encodeURIComponent(id.replace("/", "_"));
+}
+
 // Opens the PDF at the cited page with the passage highlighted; without a known page it opens at the start.
 function pdfLink(cit) {
   const params = new URLSearchParams({ quote: cit.quote || "", chunk: cit.chunk_id });
   const a = el("a", "pdf", cit.pdf_page ? "Open PDF at p. " + cit.pdf_page : "Open PDF");
-  a.href = "/api/papers/" + encodeURIComponent(cit.paper_id) + "/pdf?" + params.toString() +
+  a.href = paperPath(cit.paper_id) + "/pdf?" + params.toString() +
     (cit.pdf_page ? "#page=" + cit.pdf_page : "");
   a.target = "_blank";
   a.rel = "noopener";
@@ -175,6 +214,155 @@ function renderSupport(data) {
     list.append(li);
   }
 }
+
+// ---- the library: the papers on the server, and finding more on arXiv ----
+
+const canAdd = !$("add").hidden;  // the server hides the form when ADD_PAPERS is off
+const found = { q: "", newest: false, next: null };
+
+function tokenHeaders(extra) {
+  const headers = Object.assign({}, extra);
+  const token = $("token").value.trim();
+  if (token) headers["X-API-Token"] = token;
+  return headers;
+}
+
+// A JSON request; a failure is thrown as an Error that says what the server said.
+async function call(path, options) {
+  let res;
+  try {
+    res = await fetch(path, options);
+  } catch (e) {
+    throw new Error("Could not reach the server.");
+  }
+  const body = await res.json().catch(() => null);
+  if (!res.ok) {
+    throw new Error(body && typeof body.detail === "string" ? body.detail : "Request failed (" + res.status + ").");
+  }
+  return body;
+}
+
+function findSays(message, isError) {
+  $("findStatus").className = isError ? "error" : "meta";
+  $("findStatus").textContent = message;
+}
+
+function newTab(href, text) {
+  const a = el("a", "", text);
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noopener";
+  return a;
+}
+
+function paperItem(p) {
+  const li = el("li");
+  li.append(newTab(paperPath(p.id) + "/pdf", p.title || p.id));
+  const about = " " + authorsOf(p.authors) + (p.year ? " (" + p.year + ")" : "") + ", " +
+    (p.chunks ? p.chunks + " passages" : "no text could be read from it");
+  li.append(el("span", p.chunks ? "meta" : "warn", about));
+  if (canAdd && !p.listed) {
+    const button = el("button", "quiet", "Remove");
+    button.type = "button";
+    button.addEventListener("click", () => removePaper(p, button));
+    li.append(button);
+  }
+  return li;
+}
+
+async function loadPapers() {
+  let papers;
+  try {
+    papers = await call("/api/papers");
+  } catch (e) {
+    $("libSummary").textContent = "Papers (the list could not be loaded)";
+    return;
+  }
+  $("libSummary").textContent = papers.length + (papers.length === 1 ? " paper" : " papers") + " in the library" +
+    (canAdd ? ": see them, or add more from arXiv" : "");
+  $("papers").replaceChildren(...papers.map(paperItem));
+}
+
+async function removePaper(p, button) {
+  if (!confirm("Remove this paper from the library?\n\n" + (p.title || p.id))) return;
+  button.disabled = true;
+  try {
+    await call(paperPath(p.id), { method: "DELETE", headers: tokenHeaders() });
+    findSays("Removed: " + (p.title || p.id));
+    await loadPapers();
+  } catch (e) {
+    button.disabled = false;
+    findSays(e.message, true);
+  }
+}
+
+async function addPaper(p, button) {
+  button.disabled = true;
+  button.textContent = "Adding...";
+  findSays("Downloading \u201c" + p.title + "\u201d from arXiv and indexing it (about 10 seconds)...");
+  try {
+    const row = await call("/api/papers", {
+      method: "POST", headers: tokenHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ id: p.id }),
+    });
+    button.replaceWith(el("span", "ok", "In the library"));
+    if (row.chunks) findSays("Added: " + row.title + " (" + row.chunks + " passages). You can ask about it now.");
+    else findSays("Added " + row.title + ", but no text could be read from it.", true);
+    await loadPapers();
+  } catch (e) {
+    button.disabled = false;
+    button.textContent = "Add";
+    findSays(e.message, true);
+  }
+}
+
+function foundItem(p) {
+  const li = el("li");
+  li.append(newTab("https://arxiv.org/abs/" + encodeURI(p.id), p.title));
+  const names = p.authors.slice(0, 4).join(", ") + (p.authors.length > 4 ? " et al." : "");
+  li.append(el("div", "meta", names + " (" + p.year + "), " + p.category + ", arXiv:" + p.id));
+  const abstract = el("details");
+  abstract.append(el("summary", "meta", "Abstract"), el("p", "", p.abstract));
+  li.append(abstract);
+  if (p.added) {
+    li.append(el("span", "ok", "In the library"));
+  } else {
+    const button = el("button", "small", "Add");
+    button.type = "button";
+    button.addEventListener("click", () => addPaper(p, button));
+    li.append(button);
+  }
+  return li;
+}
+
+async function findPapers(start) {
+  $("findGo").disabled = true;
+  $("more").hidden = true;
+  findSays("Searching arXiv (it asks for 3 seconds between requests)...");
+  if (start === 0) $("found").replaceChildren();
+  try {
+    const params = new URLSearchParams({ q: found.q, start: String(start) });
+    if (found.newest) params.set("newest", "true");
+    const body = await call("/api/arxiv/search?" + params.toString(), { headers: tokenHeaders() });
+    $("found").append(...body.results.map(foundItem));
+    found.next = body.next;
+    $("more").hidden = body.next === null;
+    const shown = $("found").children.length;
+    findSays(shown ? "Showing " + shown + " of " + body.total + " on arXiv." : "No papers on arXiv match that.");
+  } catch (e) {
+    findSays(e.message, true);
+  } finally {
+    $("findGo").disabled = false;
+  }
+}
+
+$("add").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  found.q = $("find").value.trim();
+  found.newest = $("newest").checked;
+  if (found.q) findPapers(0);
+});
+$("more").addEventListener("click", () => { if (found.next !== null) findPapers(found.next); });
 
 // The token lives in sessionStorage only (this tab, never the URL); storage can be blocked, so every access is guarded.
 try { $("token").value = sessionStorage.getItem("apiToken") || ""; } catch (e) { /* storage unavailable */ }
@@ -269,6 +457,8 @@ $("form").addEventListener("submit", async (ev) => {
     $("go").disabled = false;
   }
 });
+
+loadPapers();
 </script>
 </body>
 </html>

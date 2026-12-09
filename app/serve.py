@@ -18,6 +18,9 @@ def problems() -> list[str]:
     if settings.api_token is None and not (settings.ask_limit_per_hour and settings.ask_limit_per_day):
         out.append("set API_TOKEN, or both ASK_LIMIT_PER_HOUR and ASK_LIMIT_PER_DAY, so strangers cannot spend "
                    "your API credit without limit")
+    if settings.add_papers and settings.api_token is None:
+        out.append("set ADD_PAPERS=false, or API_TOKEN, so strangers cannot make the server download and index "
+                   "papers of their choosing")
     if settings.allowed_hosts == DEFAULT_HOSTS:
         out.append("set ALLOWED_HOSTS to the public hostname (requests for any other Host are refused)")
     return out

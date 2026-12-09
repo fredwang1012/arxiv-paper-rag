@@ -468,6 +468,13 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     latex = corpus_mod.build()
     by_section = args.source == "latex"
     corpus = latex if by_section else corpus_mod.build_pdf()
+    # papers added since (python -m app.cli add) would compete with the gold ones and move every number
+    used = {paper_id for q in questions for paper_id in q.papers}
+    extra = sorted(set(corpus.metas) - used)
+    if extra:
+        print(f"Leaving out {len(extra)} paper{'' if len(extra) == 1 else 's'} the questions do not use: "
+              f"{', '.join(extra)}")
+        latex, corpus = latex.only(used), corpus.only(used)
     if not corpus.chunks:
         print(f"No papers indexed under {settings.data_dir / 'papers'}: download the reading list first.",
               file=sys.stderr)

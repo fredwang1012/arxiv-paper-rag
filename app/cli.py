@@ -1,58 +1,20 @@
-"""Command line: fetch the reading list, build the index, list the papers and ask a question."""
+"""Command line: fetch the reading list, add or remove a paper, build the index, list the papers and ask a question."""
 import argparse
-import gzip
-import json
 import re
 import sys
-import tomllib
-import urllib.error
 
 from app import arxiv, corpus as corpus_mod
+from app import library
 from app.answer import NO_PAPERS, UNCHECKED, Answer, ask, surname
-from app.config import ROOT, settings
+from app.config import settings
+from app.library import FETCH_ERRORS, fetch_failure, reading_list_ids, saved_meta
 from app.llm import LLM, AnthropicLLM, LLMError, error_message
-
-READING_LIST = ROOT / "readinglist.toml"
-
-
-def reading_list_ids() -> list[str]:
-    with READING_LIST.open("rb") as f:
-        return [p["id"] for p in tomllib.load(f)["paper"]]
-
-
-FETCH_ERRORS = (urllib.error.URLError, OSError, EOFError, gzip.BadGzipFile)  # HTTPError is a URLError
-KEPT = "Papers already saved are kept"
-
-
-def fetch_failure(e: BaseException) -> str:
-    """One line saying what stopped the fetch: status codes and error classes only, never the response text."""
-    if isinstance(e, urllib.error.HTTPError):
-        if e.code in (429, 503):
-            return f"arXiv is throttling requests (HTTP {e.code}). {KEPT}; try again in a few minutes."
-        return f"arXiv answered HTTP {e.code}. {KEPT}."
-    if isinstance(e, arxiv.FetchError):
-        return f"{e}. {KEPT}; try again in a few minutes."
-    if isinstance(e, (EOFError, gzip.BadGzipFile)):
-        return f"arXiv sent an incomplete or damaged file. {KEPT}; try again."
-    if isinstance(e, OSError) and not isinstance(e, urllib.error.URLError) and e.filename is not None:
-        # an OSError that names a file came from saving one (no permission, disk full), not from the network
-        return f"Could not write {e.filename} ({e.strerror or type(e).__name__}). {KEPT}."
-    return f"arXiv could not be reached ({type(e).__name__}). {KEPT}; try again in a few minutes."
-
-
-def _saved_meta(paper_id: str) -> arxiv.PaperMeta | None:
-    path = arxiv.paper_dir(paper_id) / "meta.json"
-    try:
-        return arxiv.PaperMeta(**json.loads(path.read_text(encoding="utf-8")))
-    except (OSError, ValueError, TypeError):
-        return None
-
 
 def cmd_fetch(_args) -> int:
     ids = reading_list_ids()
     try:
         bare = [re.sub(r"v\d+$", "", i) for i in ids]
-        saved = {b: _saved_meta(b) for b in bare}
+        saved = {b: saved_meta(b) for b in bare}
         # no metadata request at all when every paper is already saved
         new = {m.id: m for m in arxiv.fetch_meta([i for i, b in zip(ids, bare) if saved[b] is None])}
         metas = [saved[b] or new[b] for b in bare]
@@ -73,6 +35,59 @@ def cmd_index(_args) -> int:
         return 0
     mode = "hybrid" if c.index.embedder else "BM25 only"
     print(f"Indexed {len(c.chunks)} chunks from {len(c.metas)} papers ({mode}).")
+    return 0
+
+
+def cmd_add(args) -> int:
+    """Download each paper and index it; stops at the first id that fails, keeping what was added before it."""
+    for text in args.ids:
+        try:
+            meta, added = library.add(text)
+        except ValueError as e:
+            print(f"{text}: {e}", file=sys.stderr)
+            return 1
+        except library.UnknownPaper as e:
+            print(e, file=sys.stderr)
+            return 1
+        except FETCH_ERRORS as e:
+            print(fetch_failure(e), file=sys.stderr)
+            return 1
+        print(f"{'Added' if added else 'Already there:'} {meta.id}  {meta.title}")
+    return cmd_index(args)
+
+
+def cmd_search(args) -> int:
+    query = " ".join(args.query)
+    try:
+        found, total = arxiv.search(query, limit=args.n, newest=args.newest)
+    except ValueError as e:
+        print(e, file=sys.stderr)
+        return 1
+    except FETCH_ERRORS as e:
+        print(fetch_failure(e), file=sys.stderr)
+        return 1
+    if not found:
+        print(f"No papers on arXiv match {query!r}.")
+        return 0
+    have = library.downloaded()
+    print(f"{len(found)} of {total} papers on arXiv:")
+    for m in found:
+        names = ", ".join(surname(a) for a in m.authors[:3]) + (" et al." if len(m.authors) > 3 else "")
+        print(f"{m.id}  {m.year}  {m.title} - {names}{'  (added)' if m.id in have else ''}")
+    print("Add one with: python -m app.cli add ID")
+    return 0
+
+
+def cmd_remove(args) -> int:
+    try:
+        meta = library.remove(args.id)
+    except ValueError as e:
+        print(f"{args.id}: {e}", file=sys.stderr)
+        return 1
+    except (library.UnknownPaper, library.OnReadingList) as e:
+        print(e, file=sys.stderr)
+        return 1
+    print(f"Removed {meta.id}  {meta.title}".rstrip())
     return 0
 
 
@@ -160,6 +175,18 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("fetch", help="download the reading list from arXiv (cached)").set_defaults(func=cmd_fetch)
     sub.add_parser("index", help="chunk and index the downloaded papers").set_defaults(func=cmd_index)
+    p = sub.add_parser("add", help="download papers from arXiv by id or link and index them")
+    p.add_argument("ids", nargs="+", metavar="ID", help="an arXiv id such as 1706.03762, or an arxiv.org link")
+    p.set_defaults(func=cmd_add)
+    p = sub.add_parser("search", help="search arXiv by title, keywords or its own syntax (ti: au: abs: cat:)")
+    p.add_argument("query", nargs="+")
+    p.add_argument("-n", type=int, choices=range(1, 51), default=arxiv.SEARCH_LIMIT, metavar="N",
+                   help="how many papers to list (1 to 50, default %(default)s)")
+    p.add_argument("--newest", action="store_true", help="newest first instead of best match first")
+    p.set_defaults(func=cmd_search)
+    p = sub.add_parser("remove", help="delete a paper that was added (reading-list papers stay)")
+    p.add_argument("id", metavar="ID")
+    p.set_defaults(func=cmd_remove)
     sub.add_parser("papers", help="list the downloaded papers").set_defaults(func=cmd_papers)
     p = sub.add_parser("ask", help="ask a question and print the answer with its references")
     p.add_argument("question")

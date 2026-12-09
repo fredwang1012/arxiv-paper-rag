@@ -39,6 +39,14 @@ class Corpus:
     def paper(self, paper_id: str) -> PaperMeta:
         return self.metas[paper_id]
 
+    def only(self, paper_ids: set[str]) -> "Corpus":
+        """The same corpus with just these papers: what the eval searches, whatever else has been added."""
+        keep = [i for i, c in enumerate(self.chunks) if c.paper_id in paper_ids]
+        embeddings = self.index.embeddings[keep] if self.index.embeddings is not None else None
+        return Corpus({pid: m for pid, m in self.metas.items() if pid in paper_ids},
+                      Index([self.chunks[i] for i in keep], [self.index.texts[i] for i in keep], embeddings,
+                            self.index.embedder))
+
 
 def _paper_folders(data_dir: Path) -> list[Path]:
     """Downloaded papers (folders with a meta.json), sorted by folder name."""
