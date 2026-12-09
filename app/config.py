@@ -44,6 +44,10 @@ class Settings(BaseSettings):
     ask_limit_per_day: int = 0
     # load limit for GET /api/papers/{id}/pdf (0 = no limit): PDF requests per client address per hour
     pdf_limit_per_hour: int = 120
+    # mark prompts that repeat for Anthropic's cache: the search loop's rounds, and the web app's answers, which a
+    # follow-up question sends again (a stored prompt costs 1.25 times its input once and 0.05 times when read back)
+    prompt_cache: bool = True
+    rewrite_model: str | None = None  # rewrites a follow-up question to stand alone; default: LLM_MODEL, effort low
     # whether the web app may add papers from arXiv and remove them again (the command line always may)
     add_papers: bool = True
     max_papers: int = 100  # the web app adds no paper beyond this many

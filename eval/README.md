@@ -414,6 +414,11 @@ at effort `medium`.
 
 ### Time and cost
 
+These numbers are from before prompt caching. The agentic search now marks its rounds for Anthropic's cache
+(`PROMPT_CACHE`), so a later round reads the earlier ones at a twentieth of the input price; a new run would cost
+somewhat less for `agentic` and the same for `plain`. Reports written from now on count cached tokens in
+`input_tokens`, give the part read from the cache as `cache_read_tokens`, and price both at the cache rates.
+
 A third run of `plain` and `agentic`, on 2026-12-07 with the same settings as above, recorded how long each
 question took and the tokens of every API call (`eval/cost.json`):
 

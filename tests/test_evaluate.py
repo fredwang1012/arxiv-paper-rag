@@ -590,7 +590,7 @@ def test_answer_rows_record_time_tokens_and_cost(setup):
     row = result["questions"][0]
     assert row["seconds"] >= 0
     assert row["usage"] == {"calls": 2, "input_tokens": 1_500_000, "output_tokens": 150_000,
-                            "cost_usd": pytest.approx(7.5)}
+                            "cache_read_tokens": 0, "cost_usd": pytest.approx(7.5)}
     s = result["summary"]
     assert s["calls_mean"] == 2 and s["input_tokens_mean"] == 1_500_000 and s["output_tokens_mean"] == 150_000
     assert s["cost_usd_mean"] == pytest.approx(7.5) and s["cost_usd_total"] == pytest.approx(15.0)

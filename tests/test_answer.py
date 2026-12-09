@@ -435,8 +435,10 @@ def test_tokens_are_recorded_per_call_with_the_model_that_ran_it(monkeypatch):
     llm.answer("q", passages())
     llm.verify([ClaimCheck(1, "x [1]", [1])], passages())
     assert llm.usage == [
-        {"call": "answer", "model": settings.llm_model, "input_tokens": 1200, "output_tokens": 300},
-        {"call": "verify", "model": "claude-sonnet-5-5", "input_tokens": 500, "output_tokens": 40},
+        {"call": "answer", "model": settings.llm_model, "input_tokens": 1200, "output_tokens": 300,
+         "cache_write_tokens": 0, "cache_read_tokens": 0},
+        {"call": "verify", "model": "claude-sonnet-5-5", "input_tokens": 500, "output_tokens": 40,
+         "cache_write_tokens": 0, "cache_read_tokens": 0},
     ]
 
 

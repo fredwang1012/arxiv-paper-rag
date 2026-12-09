@@ -35,6 +35,10 @@ Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so 
   An optional cross-encoder reranker (`RERANK=auto`, same extra) reorders the top 30 candidates. It is off by
   default: it helps one-search answers, adds about 6 seconds a question on a CPU, and adds nothing to agentic
   search ([numbers](eval/README.md#reranking-and-the-answers)).
+- **Follow-up questions.** On the page and in the API a question can continue a conversation ("And how is that
+  trained?"). It is rewritten to stand alone for the search, the model gets the earlier questions, answers and
+  passages again, and new passages are numbered on from the old ones, so an answer can cite either. The part of the
+  prompt that repeats is read from Anthropic's prompt cache at a twentieth of the input price.
 - **Three ways in.** A command line, a JSON API and a one-page web UI. The page shows the model's searches and
   the answer as they are produced, and the claim check when it arrives.
 - **Polite to arXiv.** One request every 3 seconds, a project User-Agent, and everything cached under `data/`, so a
@@ -109,9 +113,18 @@ old-style id is written with an underscore in a path (`cs_0112017` for `cs/01120
 `POST /api/ask` takes
 `{"question": "...", "k": 8, "verify": true, "agentic": true}` (question 1 to 1000 characters, `k` 1 to 20;
 `agentic` defaults to the `AGENTIC` setting, and the page's "Search in several steps" box starts at it) and returns
-`{text, references, citations, unresolved_markers, unmarked_citations, support, verify_error, searches}`. `support` has one
-`{claim, passage, verdict, reason}` per cited sentence and passage; if the check itself fails, `verify_error` says
-why and the answer is still returned. Each citation also has `pdf_page` (or `null`).
+`{text, references, citations, unresolved_markers, unmarked_citations, support, verify_error, searches, passages,
+standalone}`. `support` has one `{claim, passage, verdict, reason}` per cited sentence and passage; if the check
+itself fails, `verify_error` says why and the answer is still returned. Each citation also has `pdf_page` (or
+`null`).
+
+For a follow-up question, send the conversation so far as `history`, oldest turn first: one
+`{"question": ..., "answer": ..., "passages": [...]}` per earlier turn, where `answer` is that reply's `text` and
+`passages` is that reply's `passages` (the ids of the passages first shown in that turn). The server keeps no
+conversation of its own. The reply's `standalone` is the question as it was rewritten for the search (`null` for a
+first question), and its passage numbers run on from the earlier turns. Limits: 8 turns, 20 passages a turn and 120
+in all, 40,000 characters of answers in all (422 beyond them); a history that names a passage the library no longer
+holds is 409, and the conversation has to be started again. The command line asks single questions only.
 
 `POST /api/ask/stream` takes the same body, under the same guards and limits, and answers as it works: one JSON
 object per line (`application/x-ndjson`). The page uses it, so the searches and the answer appear while the model
@@ -119,7 +132,8 @@ is still working. The events, by `type`:
 
 | Event | Meaning |
 | --- | --- |
-| `stage` | A step began: `search` (agentic search), `answer` (with `passages`, how many it reads) or `check` |
+| `stage` | A step began: `rewrite` (a follow-up is being rewritten), `search` (agentic search), `answer` (with `passages`, how many it reads) or `check` |
+| `rewrite` | A follow-up question as it will be searched for, in `question` |
 | `search` | A follow-up search the model ran, in `query` |
 | `text` | The next piece of the answer text, in `text` |
 | `answer` | The answer with its references, in `answer`, before the claim check has run |
@@ -149,7 +163,9 @@ Settings come from the environment or a `.env` file at the repo root; see [.env.
 `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`), `RERANK_DEPTH` (default `30`), `EMBED` (`auto` or `off`), `DATA_DIR`,
 `ARXIV_DELAY_S`, `ALLOWED_HOSTS`, `API_TOKEN`, `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY` (both default `0`, no
 limit), `PDF_LIMIT_PER_HOUR` (default `120`; `0` is no limit), `ADD_PAPERS` (default `true`: the web app may add
-and remove papers) and `MAX_PAPERS` (default `100`: the web app adds none beyond that).
+and remove papers), `MAX_PAPERS` (default `100`: the web app adds none beyond that), `PROMPT_CACHE` (default `true`:
+prompts that repeat are marked for Anthropic's cache) and `REWRITE_MODEL` (rewrites follow-up questions; default: the
+same as `LLM_MODEL`, at low effort).
 
 ## Deploying
 
