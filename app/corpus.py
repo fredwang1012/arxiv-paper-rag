@@ -1,5 +1,6 @@
 """The searchable reading list: every downloaded paper chunked and indexed, cached under data/index/."""
 import hashlib
+import io
 import json
 import logging
 import os
@@ -19,7 +20,8 @@ from app.sections import Section, load_sections
 
 log = logging.getLogger(__name__)
 
-SCHEMA = 1  # bump when the parser or chunker output changes, so cached chunks are rebuilt
+SCHEMA = 2  # bump when the parser or chunker output changes, so cached chunks are rebuilt
+# 2: an abstract given as a macro (\abstract{...}) is read
 
 
 class Corpus:
@@ -69,24 +71,53 @@ def _fingerprint(folders: list[Path]) -> dict[str, list]:
     return out
 
 
+def _sha(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
 def _load_cached(index_dir: Path, manifest: dict) -> tuple[list[Chunk], np.ndarray | None] | None:
+    """The cached chunks and embeddings when the cache was built from the papers as they are now. The manifest
+    records a digest of the other two files: files left by two builds that overlapped are not read as one index.
+    (A manifest from before it recorded them is taken at its word.)"""
     try:
-        if json.loads((index_dir / "manifest.json").read_text(encoding="utf-8")) != manifest:
+        saved = json.loads((index_dir / "manifest.json").read_text(encoding="utf-8"))
+        digests = saved.pop("sha256", None)
+        if saved != manifest:
             return None
-        chunks = [Chunk(**c) for c in json.loads((index_dir / "chunks.json").read_text(encoding="utf-8"))]
-        embeddings = np.load(index_dir / "embeddings.npy") if manifest["embed"] == "e5" else None
-    except (OSError, ValueError, TypeError, KeyError):  # missing, unreadable or from an older layout
+        raw = (index_dir / "chunks.json").read_bytes()
+        if digests is not None and digests["chunks.json"] != _sha(raw):
+            return None
+        chunks = [Chunk(**c) for c in json.loads(raw)]
+        embeddings = None
+        if manifest["embed"] == "e5":
+            raw = (index_dir / "embeddings.npy").read_bytes()
+            if digests is not None and digests["embeddings.npy"] != _sha(raw):
+                return None
+            embeddings = np.load(io.BytesIO(raw))
+            if len(embeddings) != len(chunks):
+                return None
+    except (OSError, ValueError, TypeError, KeyError, AttributeError):  # missing, unreadable, or an older layout
         return None
     return chunks, embeddings
+
+
+def _write(path: Path, data: bytes) -> str:
+    """Write under a temporary name and rename, so a reader never sees half a file; returns the data's digest."""
+    part = path.with_name(path.name + ".part")
+    part.write_bytes(data)
+    os.replace(part, path)
+    return _sha(data)
 
 
 def _save_cache(index_dir: Path, manifest: dict, chunks: list[Chunk], embeddings: np.ndarray | None) -> None:
     index_dir.mkdir(parents=True, exist_ok=True)
     (index_dir / "manifest.json").unlink(missing_ok=True)  # written last, so a half-written cache is never trusted
-    (index_dir / "chunks.json").write_text(json.dumps([asdict(c) for c in chunks]), encoding="utf-8")
+    digests = {"chunks.json": _write(index_dir / "chunks.json", json.dumps([asdict(c) for c in chunks]).encode())}
     if embeddings is not None:
-        np.save(index_dir / "embeddings.npy", embeddings)
-    (index_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+        buffer = io.BytesIO()
+        np.save(buffer, embeddings)
+        digests["embeddings.npy"] = _write(index_dir / "embeddings.npy", buffer.getvalue())
+    _write(index_dir / "manifest.json", json.dumps({**manifest, "sha256": digests}).encode())
 
 
 # ---- each paper's embeddings, kept apart from the index ----
