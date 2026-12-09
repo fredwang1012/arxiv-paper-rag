@@ -188,6 +188,19 @@ def make_passage(corpus: Corpus, n: int, hit: Hit) -> Passage:
     return passage_of(corpus, n, hit.chunk)
 
 
+# What a conversation may carry into its next question. The web app counts a question once in its spend limits
+# whatever history comes with it, and the history is the client's word for what was said, so its size is capped.
+HISTORY_TURNS, HISTORY_PASSAGES, HISTORY_ANSWER_CHARS = 8, 120, 40000
+TURN_PASSAGES = 20  # the most new passages one turn shows (k, or the agentic search's pool of 16)
+
+
+def conversation_full(history: list[Turn]) -> bool:
+    """Whether another question would not fit. A full conversation is ended, never trimmed from the front: its
+    answers cite passages by numbers that count from the first turn."""
+    passages = sum(len(turn.passages) for turn in history)
+    return len(history) >= HISTORY_TURNS or passages > HISTORY_PASSAGES - TURN_PASSAGES
+
+
 class HistoryGone(Exception):
     """A conversation refers to a passage the corpus no longer holds (its paper was removed or indexed again)."""
 
