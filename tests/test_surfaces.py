@@ -26,6 +26,9 @@ class RaisingLLM:
     def answer(self, question, passages):
         raise self.exc
 
+    def research(self, opening, papers, search, rounds):
+        raise self.exc  # with AGENTIC on, the search step is the first call to fail
+
 
 @pytest.fixture(autouse=True)
 def _reset_main(monkeypatch):

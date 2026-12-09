@@ -5,7 +5,7 @@ from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -239,6 +239,13 @@ def paper_locate(paper_id: str, quote: str = Query(default="", max_length=1000),
             "rects": [[round(v, 2) for v in rect] for rect in loc.rects], "matched": loc.needles}
 
 
+_AGENTIC_BOX = '<input id="agentic" type="checkbox">'
+
+
 @app.get("/")
-def index() -> FileResponse:
-    return FileResponse(STATIC / "index.html")
+def index() -> HTMLResponse:
+    """The page; its "search in several steps" box starts ticked when AGENTIC is on, as the server's default is."""
+    html = (STATIC / "index.html").read_text(encoding="utf-8")
+    if settings.agentic:
+        html = html.replace(_AGENTIC_BOX, _AGENTIC_BOX[:-1] + " checked>")
+    return HTMLResponse(html)

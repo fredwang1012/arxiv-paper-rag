@@ -411,7 +411,8 @@ Seconds run from the question to the checked answer; the claim check is one of t
   in all) cost 10 cents and took 17 seconds; `x-behavioral-cloning` was both the slowest (25.6 seconds) and the
   dearest (15 cents).
 - **Against what it buys**: in run 2, `agentic` answered 29 of 32 questions fully against 23 for `plain`
-  ([Correctness](#correctness-against-reference-answers)). That is about 3 cents and 3.5 seconds more a question.
+  ([Correctness](#correctness-against-reference-answers)), and 31 in run 3. That is about 3 cents and 3.5 seconds
+  more a question, and it is why `AGENTIC` is now `true` by default.
 - **For a deployment**: 50 questions a day cost about $2 with `plain` and $3.60 with `agentic`, and no more than
   $7.50 even if every question cost as much as the dearest `agentic` one.
 - Not measured: hybrid search's time (BM25 only) and PaperQA2, which calls the model through its own client. The
