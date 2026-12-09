@@ -13,7 +13,8 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import arxiv, library, pdflocate, stream
 from app import corpus as corpus_mod
-from app.answer import Answer, HistoryGone, ask, history_turns
+from app.answer import (HISTORY_ANSWER_CHARS, HISTORY_PASSAGES, HISTORY_TURNS, TURN_PASSAGES, Answer, HistoryGone,
+                        ask, history_turns)
 from app.config import settings
 from app.corpus import Corpus
 from app.llm import LLM, AnthropicLLM, LLMError, LLMRefusal, LLMTransient, LLMUnavailable, error_message
@@ -98,17 +99,11 @@ class AddRequest(BaseModel):
     id: str = Field(min_length=1, max_length=200)  # an arXiv id or an arxiv.org link
 
 
-# A question is counted once by the spend limits whatever history comes with it, and the history is the client's
-# word for what was said, so its size is capped: at most this much prompt can ride on one question.
-HISTORY_TURNS, HISTORY_PASSAGES, HISTORY_ANSWER_CHARS = 8, 120, 40000
-
-
 class HistoryTurn(BaseModel):
     """An earlier turn of the conversation, as its answer came back."""
     question: str = Field(min_length=1, max_length=1000)
     answer: str = Field(min_length=1, max_length=20000)  # the answer's text
-    # the answer's `passages`; one turn shows at most 20 new ones (k, or the agentic pool of 16)
-    passages: list[Annotated[str, Field(max_length=100)]] = Field(default_factory=list, max_length=20)
+    passages: list[Annotated[str, Field(max_length=100)]] = Field(default_factory=list, max_length=TURN_PASSAGES)
 
 
 class AskRequest(BaseModel):

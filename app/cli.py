@@ -5,10 +5,10 @@ import sys
 
 from app import arxiv, corpus as corpus_mod
 from app import library
-from app.answer import NO_PAPERS, UNCHECKED, Answer, ask, surname
+from app.answer import NO_PAPERS, UNCHECKED, Answer, ask, conversation_full, surname
 from app.config import settings
 from app.library import FETCH_ERRORS, fetch_failure, reading_list_ids, saved_meta
-from app.llm import LLM, AnthropicLLM, LLMError, error_message
+from app.llm import LLM, AnthropicLLM, LLMError, Turn, error_message
 
 def cmd_fetch(_args) -> int:
     ids = reading_list_ids()
@@ -170,6 +170,68 @@ def cmd_ask(args, llm: LLM | None = None) -> int:
     return 0
 
 
+CHAT_INTRO = ("Ask about the papers. A question can follow up on the answers so far.\n"
+              "/new starts over, /quit (or the end of the input) ends.")
+
+
+def _typed(first: str | None):
+    """The questions of a chat: the one given on the command line, then each line typed until the input ends."""
+    if first:
+        yield first
+    while True:
+        try:
+            yield input("\n> ")
+        except EOFError:
+            return
+
+
+def cmd_chat(args, llm: LLM | None = None) -> int:
+    """Questions in a row, each asked with the answered ones before it as its history."""
+    c = corpus_mod.build()
+    if not c.chunks:
+        print(NO_PAPERS, file=sys.stderr)
+        return 1
+    llm = llm or AnthropicLLM(cache_answers=settings.prompt_cache)  # a follow-up sends the prompt again
+    print(CHAT_INTRO)
+    history: list[Turn] = []
+    for line in _typed(args.question):
+        question = " ".join(line.split())
+        if question in ("/quit", "/exit"):
+            break
+        if question == "/new":
+            history = []
+            print("Starting over: the next question does not see the earlier ones.")
+            continue
+        if not question:
+            continue
+        if conversation_full(history):
+            history = []
+            print("That conversation was as long as it can get, so this question starts a new one.")
+        shown = sum(len(turn.passages) for turn in history)
+        try:
+            a = ask(question, c, llm, args.k, verify=settings.verify and not args.no_verify,
+                    agentic=settings.agentic if args.agentic is None else args.agentic, history=history)
+        except LLMError as e:  # say so and go on: the conversation so far is still good
+            print(error_message(e), file=sys.stderr)
+            continue
+        if a.standalone and a.standalone != question:
+            print(f"Searched for: {a.standalone}\n")
+        print(format_answer(a))
+        if a.citations:  # an answer that cites nothing ("I couldn't find...") is not carried forward
+            history = history + [Turn(question, a.text, a.passages[shown:])]  # a new list: the old one was handed on
+    return 0
+
+
+def _ask_options(p: argparse.ArgumentParser) -> None:
+    p.add_argument("-k", type=int, default=8, choices=range(1, 21), metavar="K",
+                   help="passages to retrieve, 1 to 20 (default 8)")
+    p.add_argument("--agentic", action=argparse.BooleanOptionalAction,
+                   help="let the model run follow-up searches before answering, or with --no-agentic answer from one "
+                        "search (fewer calls); the default is the AGENTIC setting, which is on")
+    p.add_argument("--no-verify", action="store_true",
+                   help="skip the claim check (a second model call that grades each citation)")
+
+
 def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli", description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -190,14 +252,12 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
     sub.add_parser("papers", help="list the downloaded papers").set_defaults(func=cmd_papers)
     p = sub.add_parser("ask", help="ask a question and print the answer with its references")
     p.add_argument("question")
-    p.add_argument("-k", type=int, default=8, choices=range(1, 21), metavar="K",
-                   help="passages to retrieve, 1 to 20 (default 8)")
-    p.add_argument("--agentic", action=argparse.BooleanOptionalAction,
-                   help="let the model run follow-up searches before answering, or with --no-agentic answer from one "
-                        "search (fewer calls); the default is the AGENTIC setting, which is on")
-    p.add_argument("--no-verify", action="store_true",
-                   help="skip the claim check (a second model call that grades each citation)")
+    _ask_options(p)
     p.set_defaults(func=lambda a: cmd_ask(a, llm))
+    p = sub.add_parser("chat", help="ask questions in a row; each can follow up on the answers before it")
+    p.add_argument("question", nargs="?", help="the first question (the rest are typed at the prompt)")
+    _ask_options(p)
+    p.set_defaults(func=lambda a: cmd_chat(a, llm))
     args = parser.parse_args(argv)
     return args.func(args)
 

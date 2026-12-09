@@ -36,10 +36,11 @@ Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so 
   An optional cross-encoder reranker (`RERANK=auto`, same extra) reorders the top 30 candidates. It is off by
   default: it helps one-search answers, adds about 6 seconds a question on a CPU, and adds nothing to agentic
   search ([numbers](eval/README.md#reranking-and-the-answers)).
-- **Follow-up questions.** On the page and in the API a question can continue a conversation ("And how is that
-  trained?"). It is rewritten to stand alone for the search, the model gets the earlier questions, answers and
-  passages again, and new passages are numbered on from the old ones, so an answer can cite either. The part of the
-  prompt that repeats is read from Anthropic's prompt cache at a twentieth of the input price.
+- **Follow-up questions.** On the page, in the API and in `chat` on the command line a question can continue a
+  conversation ("And how is that trained?"). It is rewritten to stand alone for the search, the model gets the
+  earlier questions, answers and passages again, and new passages are numbered on from the old ones, so an answer
+  can cite either. The part of the prompt that repeats is read from Anthropic's prompt cache at a twentieth of the
+  input price.
 - **Three ways in.** A command line, a JSON API and a one-page web UI. The page shows the model's searches and
   the answer as they are produced, and the claim check when it arrives.
 - **Polite to arXiv.** One request every 3 seconds, a project User-Agent, and everything cached under `data/`, so a
@@ -57,6 +58,7 @@ cp .env.example .env                    # then set ANTHROPIC_API_KEY, or run `an
 py -3.12 -m uv run python -m app.cli fetch    # download the papers from arXiv (about 1 minute, cached)
 py -3.12 -m uv run python -m app.cli index    # chunk and index them
 py -3.12 -m uv run python -m app.cli ask "How does the NPI core decide when to stop?"
+py -3.12 -m uv run python -m app.cli chat   # questions in a row; each can follow up on the answers before it
 ```
 
 To ask about other papers, find them on arXiv and add them:
@@ -127,7 +129,8 @@ For a follow-up question, send the conversation so far as `history`, oldest turn
 conversation of its own. The reply's `standalone` is the question as it was rewritten for the search (`null` for a
 first question), and its passage numbers run on from the earlier turns. Limits: 8 turns, 20 passages a turn and 120
 in all, 40,000 characters of answers in all (422 beyond them); a history that names a passage the library no longer
-holds is 409, and the conversation has to be started again. The command line asks single questions only.
+holds is 409, and the conversation has to be started again. On the command line, `ask` takes one question and `chat` a
+conversation, with the same limits: when it is full, the next question starts a new one.
 
 `POST /api/ask/stream` takes the same body, under the same guards and limits, and answers as it works: one JSON
 object per line (`application/x-ndjson`). The page uses it, so the searches and the answer appear while the model
