@@ -158,7 +158,8 @@ optional embedder needs PyTorch.
 ```
 app/        fetch, parse, search, answer, claim check, agentic search (agent.py), PDF lookup (pdflocate.py) and its
             measurement (locate_eval.py), CLI (cli.py), API (main.py), public server (serve.py), PaperQA2 adapter
-            (paperqa2.py), eval (evaluate.py) and its second grader (judge.py), page (static/)
+            (paperqa2.py), eval (evaluate.py), its second grader (judge.py) and the label review sheet (review.py),
+            page (static/)
 eval/       question set, baseline numbers and their README
 WRITEUP.md  what was built and what the evaluation found
 tests/      pytest suite
@@ -169,8 +170,9 @@ data/       downloaded papers and the index (gitignored)
 
 `app/evaluate.py` scores retrieval on 32 questions about the five papers, with no model call. The questions, their
 gold section labels and their reference answers were drafted from the parsed paper text and checked by script; nobody
-who knows the papers has reviewed them yet, so treat the numbers as provisional. Section recall counts a hit when its
-own section title contains a gold substring for that hit's paper. Setup, metrics and how the labels changed are in
+who knows the papers has reviewed them yet, so treat the numbers as provisional (`python -m app.review` writes a page
+for that review, each question beside its gold sections' text). Section recall counts a hit when its own section
+title contains a gold substring for that hit's paper. Setup, metrics and how the labels changed are in
 [eval/README.md](eval/README.md).
 
 ```bash

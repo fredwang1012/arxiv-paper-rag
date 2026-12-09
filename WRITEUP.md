@@ -243,7 +243,8 @@ still opens the right page.
 
 ## What is left
 
-- Review of the 32 labels and reference answers by someone who knows the papers.
+- Review of the 32 labels and reference answers by someone who knows the papers. `python -m app.review` writes a
+  page for it, with each question beside the text of its gold sections.
 - A public deployment. The container image builds and is tested in CI, and the server refuses to start without a
   token or spend limits; it needs a host and an API key with a spend cap.
 - A demo video.
