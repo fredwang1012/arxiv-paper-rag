@@ -100,11 +100,16 @@ def remove(text: str) -> PaperMeta | None:
     return meta or PaperMeta(paper_id, 1, "", [], 0, "", "")
 
 
+def saved() -> list[PaperMeta]:
+    """The details of every paper that has a folder with readable details."""
+    root = arxiv.paper_dir("x").parent
+    folders = sorted(root.iterdir()) if root.is_dir() else []
+    return [m for m in (saved_meta(f.name.replace("_", "/")) for f in folders) if m]
+
+
 def downloaded() -> set[str]:
     """Ids of the papers that have a folder with readable details."""
-    root = arxiv.paper_dir("x").parent
-    folders = root.iterdir() if root.is_dir() else []
-    return {m.id for m in (saved_meta(f.name.replace("_", "/")) for f in folders) if m}
+    return {m.id for m in saved()}
 
 
 def fetch_failure(e: BaseException) -> str:

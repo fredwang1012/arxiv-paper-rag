@@ -153,13 +153,24 @@ def search_queries(text: str) -> list[str]:
     return queries
 
 
-def _search(query: str, start: int, limit: int, newest: bool) -> tuple[list[PaperMeta], int]:
+def _asked(query: str, start: int, limit: int, newest: bool) -> ET.Element:
     sort = "submittedDate" if newest else "relevance"
-    feed = _feed(_get(f"{API_URL}?search_query={urllib.parse.quote(query)}&start={start}&max_results={limit}"
+    return _feed(_get(f"{API_URL}?search_query={urllib.parse.quote(query)}&start={start}&max_results={limit}"
                       f"&sortBy={sort}&sortOrder=descending"))
+
+
+def _search(query: str, start: int, limit: int, newest: bool) -> tuple[list[PaperMeta], int]:
+    feed = _asked(query, start, limit, newest)
     papers = _entries(feed)
     total = _text(feed, "o:totalResults")
     return papers, int(total) if total.isdigit() else len(papers)
+
+
+def newest(query: str, start: int, limit: int) -> list[tuple[PaperMeta, str]]:
+    """One page of the papers matching an arXiv query, the latest submission first, each with the time it was first
+    submitted as arXiv writes it (UTC, "2026-12-08T18:59:59Z")."""
+    feed = _asked(query, start, limit, True)
+    return list(zip(_entries(feed), (_text(e, "a:published") for e in feed.findall("a:entry", _NS))))
 
 
 def search(text: str, start: int = 0, limit: int = SEARCH_LIMIT, newest: bool = False) -> tuple[list[PaperMeta], int]:

@@ -1,10 +1,11 @@
-"""Command line: fetch the reading list, add or remove a paper, build the index, list the papers and ask a question."""
+"""Command line: fetch the reading list, add or remove a paper, list what is new on arXiv, build the index, list the
+papers and ask a question."""
 import argparse
 import re
 import sys
 
 from app import arxiv, corpus as corpus_mod
-from app import library
+from app import digest, library
 from app.answer import NO_PAPERS, UNCHECKED, Answer, ask, conversation_full, surname
 from app.config import settings
 from app.library import FETCH_ERRORS, fetch_failure, reading_list_ids, saved_meta
@@ -72,9 +73,56 @@ def cmd_search(args) -> int:
     have = library.downloaded()
     print(f"{len(found)} of {total} papers on arXiv:")
     for m in found:
-        names = ", ".join(surname(a) for a in m.authors[:3]) + (" et al." if len(m.authors) > 3 else "")
-        print(f"{m.id}  {m.year}  {m.title} - {names}{'  (added)' if m.id in have else ''}")
+        print(f"{m.id}  {m.year}  {m.title} - {_names(m.authors)}{'  (added)' if m.id in have else ''}")
     print("Add one with: python -m app.cli add ID")
+    return 0
+
+
+def _names(authors: list[str]) -> str:
+    return ", ".join(surname(a) for a in authors[:3]) + (" et al." if len(authors) > 3 else "")
+
+
+def digest_lines(made: dict, have: set[str]) -> list[str]:
+    """A digest as the command line prints it."""
+    about = " about " + ", ".join(f'"{k}"' for k in made["keywords"]) if made["keywords"] else ""
+    chosen = "arXiv in " + ", ".join(made["categories"]) + about
+    after, newest = ((made[key] or "")[:16].replace("T", " ") for key in ("after", "newest"))
+    papers = made["papers"]
+    if not papers:
+        return [f"Nothing new on {chosen}" + (f" since {after} UTC." if after else ".")]
+    lines = [f"New on {chosen}: {len(papers)} paper{'' if len(papers) == 1 else 's'}, "
+             f"submitted after {after} and up to {newest} UTC."]
+    if made["truncated"]:
+        lines.append(f"More were submitted in that time: the {len(papers)} newest are shown "
+                     "(-n raises the limit, --about narrows the choice).")
+    for p in papers:
+        lines.append(f"{p['id']}  {p.get('category', '')}  {p.get('title', '')} - {_names(p.get('authors', []))}"
+                     f"{'  (added)' if p['id'] in have else ''}")
+    return lines
+
+
+def cmd_digest(args) -> int:
+    """Make today's digest of new arXiv papers and print it, or print the saved one."""
+    if args.saved:
+        made = digest.latest()
+        if made is None:
+            print("No digest has been made yet. Run: python -m app.cli digest", file=sys.stderr)
+            return 1
+    else:
+        try:
+            made = digest.make(args.cat, args.about, args.n)
+        except ValueError as e:
+            print(e, file=sys.stderr)
+            return 1
+        except FETCH_ERRORS as e:
+            print(fetch_failure(e), file=sys.stderr)
+            return 1
+    for line in digest_lines(made, library.downloaded()):
+        print(line)
+    if not args.saved:
+        print(f"Saved to {digest.path_of(made)}")
+    if made["papers"]:
+        print("Add one with: python -m app.cli add ID")
     return 0
 
 
@@ -246,6 +294,15 @@ def main(argv: list[str] | None = None, llm: LLM | None = None) -> int:
                    help="how many papers to list (1 to 50, default %(default)s)")
     p.add_argument("--newest", action="store_true", help="newest first instead of best match first")
     p.set_defaults(func=cmd_search)
+    p = sub.add_parser("digest", help="list the papers newly submitted to chosen arXiv categories")
+    p.add_argument("--cat", nargs="+", metavar="CATEGORY",
+                   help="arXiv categories such as cs.RO stat.ML (default: DIGEST_CATEGORIES, else the library's)")
+    p.add_argument("--about", nargs="+", metavar="PHRASE",
+                   help="only papers with one of these words or phrases in the title or abstract")
+    p.add_argument("-n", type=int, choices=range(1, digest.MAX_LIMIT + 1), default=digest.LIMIT, metavar="N",
+                   help=f"the most papers to list (default {digest.LIMIT})")
+    p.add_argument("--saved", action="store_true", help="print the last digest made, without asking arXiv")
+    p.set_defaults(func=cmd_digest)
     p = sub.add_parser("remove", help="delete a paper that was added (reading-list papers stay)")
     p.add_argument("id", metavar="ID")
     p.set_defaults(func=cmd_remove)

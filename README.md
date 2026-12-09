@@ -27,6 +27,9 @@ Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so 
 - **Any arXiv paper.** Search arXiv by title, keywords or its own query syntax, from the page or the command line,
   and add a result (or an id or link you paste) to the library: it is downloaded, parsed and indexed in about 10
   seconds, and questions can cite it at once. Added papers can be removed again; the reading list's own stay.
+- **A daily digest.** The papers newly submitted to the arXiv categories you choose, optionally only those about
+  some keywords, from the command line or the web page; each can be added with one click. A digest starts where
+  the last one ended, so a weekend or a missed day loses nothing.
 - **Agentic search.** The model sees the first results and runs up to 8 follow-up searches of its own, on the
   whole list or one paper, before the answer is written. On by default; `--no-agentic` (or `AGENTIC=false`)
   answers from one search. In the eval it answers 29 and 31 of the 32 questions fully in two runs, against 23 for
@@ -77,6 +80,26 @@ rebuilds the index. With the embedder on, only the new paper's passages are embe
 are kept under `data/index/vectors/` and read back for as long as its text is unchanged, also after a run with
 `EMBED=off` in between.
 
+To see what is new in your fields, make a digest:
+
+```bash
+py -3.12 -m uv run python -m app.cli digest --cat cs.RO cs.LG --about "imitation learning" "diffusion policy"
+py -3.12 -m uv run python -m app.cli digest             # DIGEST_CATEGORIES, else the categories of your papers
+py -3.12 -m uv run python -m app.cli digest --saved     # the last digest made, without asking arXiv
+```
+
+`digest` lists the papers newly submitted to those arXiv categories (cross-lists included), the newest first, and
+saves them as `data/digests/<date>.json`. `--about` keeps only papers with one of the words or phrases in the
+title or abstract; a category such as cs.LG gets hundreds of papers a day, so without it the list stops at `-n`
+papers (default 100, at most 500) and says so. It needs no API key and costs one request per 100 papers.
+
+- The first digest covers the day before the newest paper. arXiv lists a paper only once it is announced, so the
+  last 24 hours by the clock would often hold nothing.
+- Every later digest starts where the last one with the same categories and keywords ended, and goes back a week
+  at most. Making it twice on one day covers the same time again and replaces that day's file.
+- Nothing runs on its own. To have it made every morning, schedule the command, for example with Windows Task
+  Scheduler, and read it later with `--saved` or on the web page.
+
 `ask` prints the answer, its references and the claim check; `--no-verify` skips the check (one call fewer), and
 `--no-agentic` answers from one search, without the model's follow-up searches. `papers` lists what is downloaded.
 `fetch`, `index` and `papers` need no API key; only `ask` calls the model. Without credentials `ask` prints one
@@ -100,17 +123,22 @@ the spend limits `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY`. Use HTTPS in fron
 sent in the clear otherwise.
 
 Open **http://localhost:8000**. The line under the heading opens the library: the papers, each linked to its PDF,
-and a box that searches arXiv and adds a result with one click.
+a box that searches arXiv and adds a result with one click, and under it the last digest of new papers with a
+button that makes today's.
 
-`GET /api/papers` lists the papers; `listed` is true for the reading list's own. Three routes change the library,
-under the same origin check and token as `/api/ask` but not counted as questions, and all three answer 403 when
-`ADD_PAPERS=false`:
+`GET /api/papers` lists the papers; `listed` is true for the reading list's own. Four routes ask arXiv or change
+the library, under the same origin check and token as `/api/ask` but not counted as questions, and all four answer
+403 when `ADD_PAPERS=false`:
 
 | Route | Does |
 | --- | --- |
 | `GET /api/arxiv/search?q=...&start=0&newest=false` | Searches arXiv: `{total, start, next, results}`, each result `{id, title, authors, year, category, abstract, added}`. An id or link as `q` finds that one paper. 10 results a page; `next` is the next `start` or `null` |
 | `POST /api/papers` with `{"id": "2303.04137"}` | Downloads and indexes the paper (an id or an arxiv.org link): 201 with its row and `added: true`, or 200 when it was already there. 404 for an id arXiv does not know, 409 at `MAX_PAPERS` |
 | `DELETE /api/papers/{id}` | Removes an added paper: `{"removed": id}`. 409 for a reading-list paper, 404 for one that is not there |
+| `POST /api/digest` with `{"categories": ["cs.RO"], "keywords": ["imitation learning"]}` | Makes today's digest and saves it: `{digest: {date, made, categories, keywords, after, newest, truncated, papers}}`, each paper `{id, title, authors, year, category, abstract, published, added}`. Both fields may be left out (the server's choice is used). 422 for a category or keyword that is not one |
+
+`GET /api/digest` returns the last digest made (`digest` is null when there is none) and the `categories` and
+`keywords` a new one would use; it asks arXiv nothing and needs no token.
 
 A failure on arXiv's side (throttling, no connection, a damaged download) is 503 with a line saying which. An
 old-style id is written with an underscore in a path (`cs_0112017` for `cs/0112017`), here and in the PDF routes.
@@ -169,8 +197,9 @@ Settings come from the environment or a `.env` file at the repo root; see [.env.
 `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`), `RERANK_DEPTH` (default `30`), `EMBED` (`auto` or `off`), `DATA_DIR`,
 `ARXIV_DELAY_S`, `ALLOWED_HOSTS`, `API_TOKEN`, `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY` (both default `0`, no
 limit), `PDF_LIMIT_PER_HOUR` (default `120`; `0` is no limit), `ADD_PAPERS` (default `true`: the web app may add
-and remove papers), `MAX_PAPERS` (default `100`: the web app adds none beyond that), `PROMPT_CACHE` (default `true`:
-prompts that repeat are marked for Anthropic's cache) and `REWRITE_MODEL` (rewrites follow-up questions; default: the
+and remove papers), `MAX_PAPERS` (default `100`: the web app adds none beyond that), `DIGEST_CATEGORIES` and
+`DIGEST_KEYWORDS` (comma-separated; what a digest is made for when nothing else is named), `PROMPT_CACHE`
+(default `true`: prompts that repeat are marked for Anthropic's cache) and `REWRITE_MODEL` (rewrites follow-up questions; default: the
 same as `LLM_MODEL`, at low effort).
 
 ## Deploying
@@ -373,7 +402,8 @@ Tiers follow the project plan.
   - [ ] Deploy it (needs a hosting account and an API key with a spend cap)
   - [x] A writeup with the results table: [WRITEUP.md](WRITEUP.md)
   - [ ] A demo video
-- Later: users add their own arXiv ids; a daily digest of new papers in chosen arXiv categories.
+- **Beyond the reading list (done).** Search arXiv and add any paper; a daily digest of new papers in chosen
+  arXiv categories.
 
 ## License
 

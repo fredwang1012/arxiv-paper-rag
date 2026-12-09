@@ -51,10 +51,14 @@ class Settings(BaseSettings):
     # whether the web app may add papers from arXiv and remove them again (the command line always may)
     add_papers: bool = True
     max_papers: int = 100  # the web app adds no paper beyond this many
+    # the daily digest of new arXiv papers: categories such as cs.RO,cs.LG (empty: the categories of the papers in
+    # the library), and optionally words or phrases a paper's title or abstract must hold one of (comma-separated)
+    digest_categories: Annotated[list[str], NoDecode] = []
+    digest_keywords: Annotated[list[str], NoDecode] = []
 
-    @field_validator("allowed_hosts", mode="before")
+    @field_validator("allowed_hosts", "digest_categories", "digest_keywords", mode="before")
     @classmethod
-    def _split_hosts(cls, v):
+    def _split_commas(cls, v):
         return [h.strip() for h in v.split(",") if h.strip()] if isinstance(v, str) else v
 
     @field_validator("api_token", mode="before")
