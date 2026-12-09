@@ -43,6 +43,10 @@
   .meta { color: var(--muted); }
   blockquote { margin: 6px 0 0; padding-left: 10px; border-left: 3px solid var(--border); }
   .warn { color: var(--warn); }
+  a.marker { color: var(--accent); font-weight: 600; text-decoration: none; }
+  a.marker:hover, a.marker:focus-visible { text-decoration: underline; }
+  .cite { margin-top: 6px; border-radius: 4px; outline: 2px solid transparent; outline-offset: 4px; transition: outline-color .3s; }
+  .cite.hit { outline-color: var(--accent); }
   a.pdf { display: inline-block; margin-top: 6px; color: var(--accent); font-size: .9rem; }
   .ok { color: var(--ok); }
   .bad { color: var(--error); }
@@ -174,8 +178,101 @@ function pdfLink(cit) {
   return a;
 }
 
+// ---- the [n] of an answer: each cited number is a link to its quote in the references ----
+
+// markerParts:start
+const MARKER = /\[\s*(\d+(?:\s*[,–-]\s*\d+)*)\s*\]/g;  // the same pattern as _MARKER in app/answer.py
+
+// The answer cut into text and links: a string for text, {n, text} for a number in `cited` (a Set). The pieces
+// joined give the answer back unchanged. A link takes the bracket next to its number, so "[3]" is one link and
+// "[1, 2]" is "[1" and "2]". A number with no citation stays text; the warning under the answer names it.
+function markerParts(text, cited) {
+  const parts = [];
+  const add = (piece) => {
+    const last = parts.length - 1;
+    if (piece === "") return;
+    if (typeof piece === "string" && typeof parts[last] === "string") parts[last] += piece;
+    else parts.push(piece);
+  };
+  let at = 0;
+  for (const marker of text.matchAll(MARKER)) {
+    add(text.slice(at, marker.index));
+    const numbers = [...marker[0].matchAll(/\d+/g)];
+    let from = 0;
+    numbers.forEach((number, i) => {
+      const start = i === 0 ? 0 : number.index;
+      const end = i === numbers.length - 1 ? marker[0].length : number.index + number[0].length;
+      const n = Number(number[0]), piece = marker[0].slice(start, end);
+      add(marker[0].slice(from, start));
+      add(cited.has(n) ? { n, text: piece } : piece);
+      from = end;
+    });
+    at = marker.index + marker[0].length;
+  }
+  add(text.slice(at));
+  return parts;
+}
+// markerParts:end
+
+let hitTimer = null;
+
+// Brings the quote of passage n into view and outlines it for a moment.
+function goToCite(n) {
+  const box = $("cite-" + n);
+  if (!box) return;
+  const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  box.scrollIntoView({ behavior: still ? "auto" : "smooth", block: "center" });
+  for (const old of document.querySelectorAll(".cite.hit")) old.classList.remove("hit");
+  box.classList.add("hit");
+  clearTimeout(hitTimer);
+  hitTimer = setTimeout(() => box.classList.remove("hit"), 2500);
+}
+
+function linkedAnswer(data) {
+  const where = new Map();  // passage number -> what it cites, for the link's tooltip
+  for (const r of data.references) {
+    for (const n of r.passages) where.set(n, authorsOf(r.authors) + " " + r.year + ", §" + r.section);
+  }
+  const out = document.createDocumentFragment();
+  for (const part of markerParts(data.text, new Set(where.keys()))) {
+    if (typeof part === "string") {
+      out.append(part);
+      continue;
+    }
+    const a = el("a", "marker", part.text);
+    a.href = "#cite-" + part.n;
+    a.title = where.get(part.n);
+    a.addEventListener("click", (event) => {
+      event.preventDefault();
+      goToCite(part.n);
+    });
+    out.append(a);
+  }
+  return out;
+}
+
+// What an answer's [n] links to: the quotes it gave for that passage, each with its place in the PDF.
+function citeBox(n, citations, numbered) {
+  const box = el("div", "cite");
+  box.id = "cite-" + n;
+  const seen = new Set();
+  for (const cit of citations) {
+    if (seen.has(cit.quote)) continue;
+    seen.add(cit.quote);
+    if (cit.quote) {
+      const q = el("blockquote", "meta");
+      if (numbered) q.append(el("span", "num", "[" + n + "] "));
+      q.append(cit.quote);
+      if (!cit.quote_found) q.append(el("span", "warn", " ⚠ quote not found in the passage"));
+      box.append(q);
+    }
+    box.append(pdfLink(cit));
+  }
+  return box;
+}
+
 function render(data) {
-  $("answer").textContent = data.text;
+  $("answer").replaceChildren(linkedAnswer(data));
   $("searches").hidden = data.searches.length === 0;
   $("searches").textContent = "Searches: " + data.searches.join("; ");
   const un = $("unresolved");
@@ -188,13 +285,9 @@ function render(data) {
     const li = el("li");
     li.append(el("span", "num", "[" + r.passages.join(", ") + "] "));
     li.append(el("span", "", authorsOf(r.authors) + " " + r.year + ", " + r.title + ", §" + r.section));
-    const cit = data.citations.find((c) => c.paper_id === r.paper_id && c.section === r.section);
-    if (cit && cit.quote) {
-      const q = el("blockquote", "meta", cit.quote);
-      if (!cit.quote_found) q.append(el("span", "warn", " ⚠ quote not found in the passage"));
-      li.append(q);
+    for (const n of r.passages) {
+      li.append(citeBox(n, data.citations.filter((c) => c.passage === n), r.passages.length > 1));
     }
-    if (cit) li.append(pdfLink(cit));
     refs.append(li);
   }
   renderSupport(data);
