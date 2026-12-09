@@ -31,7 +31,8 @@ Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so 
   An optional cross-encoder reranker (`RERANK=auto`, same extra) reorders the top 30 candidates. It is off by
   default: it helps one-search answers, adds about 6 seconds a question on a CPU, and adds nothing to agentic
   search ([numbers](eval/README.md#reranking-and-the-answers)).
-- **Three ways in.** A command line, a JSON API and a one-page web UI.
+- **Three ways in.** A command line, a JSON API and a one-page web UI. The page shows the model's searches and
+  the answer as they are produced, and the claim check when it arrives.
 - **Polite to arXiv.** One request every 3 seconds, a project User-Agent, and everything cached under `data/`, so a
   paper is downloaded once.
 
@@ -76,8 +77,25 @@ Open **http://localhost:8000**. `GET /api/papers` lists the papers. `POST /api/a
 `agentic` defaults to the `AGENTIC` setting, and the page's "Search in several steps" box starts at it) and returns
 `{text, references, citations, unresolved_markers, unmarked_citations, support, verify_error, searches}`. `support` has one
 `{claim, passage, verdict, reason}` per cited sentence and passage; if the check itself fails, `verify_error` says
-why and the answer is still returned. Each citation also has `pdf_page` (or `null`). `GET
-/api/papers/{id}/pdf?quote=...&chunk=...` returns the paper's PDF with the quote, or failing that the cited chunk,
+why and the answer is still returned. Each citation also has `pdf_page` (or `null`).
+
+`POST /api/ask/stream` takes the same body, under the same guards and limits, and answers as it works: one JSON
+object per line (`application/x-ndjson`). The page uses it, so the searches and the answer appear while the model
+is still working. The events, by `type`:
+
+| Event | Meaning |
+| --- | --- |
+| `stage` | A step began: `search` (agentic search), `answer` (with `passages`, how many it reads) or `check` |
+| `search` | A follow-up search the model ran, in `query` |
+| `text` | The next piece of the answer text, in `text` |
+| `answer` | The answer with its references, in `answer`, before the claim check has run |
+| `done` | The last event: the finished `answer`, exactly as `/api/ask` returns it |
+| `error` | The last event when the model call failed: `error` is `unavailable`, `transient`, `refused` or `failed`, and `detail` says why |
+
+The reply is 200 as soon as the request is accepted, so a model failure arrives as an `error` event and not as a
+status code. If the client disconnects, the server stops before its next model call.
+
+`GET /api/papers/{id}/pdf?quote=...&chunk=...` returns the paper's PDF with the quote, or failing that the cited chunk,
 highlighted; only ids on the reading list are served. It needs no token (the citation links are plain links, and
 the papers are public) but answers 429 with `Retry-After` after `PDF_LIMIT_PER_HOUR` requests from one address, and
 it builds at most two highlighted copies at a time: a request that would have to wait gets the PDF without the
@@ -257,8 +275,9 @@ No test uses the network or a paid API; arXiv responses are recorded or built in
 
 - Only the five arXiv papers are searchable. Motion Grammar is not on arXiv.
 - Answers need the Anthropic API and cost money per question: about 4 cents and 9 seconds with the claim check, and
-  about 7 cents and 12.5 seconds with agentic search ([numbers](eval/README.md#time-and-cost)). `LLM_EFFORT`
-  trades cost for care.
+  about 7 cents and 12.5 seconds with agentic search ([numbers](eval/README.md#time-and-cost)). The page shows
+  the searches and the answer while they are produced, which shortens the wait for the first words and not the
+  total. `LLM_EFFORT` trades cost for care.
 - A section path is only as good as the parser. LaTeX with unusual macros can land text under the wrong heading.
 - Equations and tables are kept as source text, which embeds and quotes poorly, and is hard to find in the PDF: such
   a citation is highlighted only on the plain words around the math, or opens at the first page when none match.

@@ -126,7 +126,9 @@ Search = Callable[[str, str | None], str]  # (query, paper id or None) -> the pa
 
 
 class LLM(Protocol):
-    def answer(self, question: str, passages: list[Passage]) -> RawAnswer: ...
+    def answer(self, question: str, passages: list[Passage],
+               on_text: Callable[[str], None] | None = None) -> RawAnswer:
+        """on_text, when given, is called with each new piece of the answer text while it is being written."""
 
     def research(self, opening: str, papers: dict[str, str], search: Search, rounds: int) -> None: ...
 
@@ -238,9 +240,11 @@ class AnthropicLLM:
             self._client = anthropic.Anthropic(api_key=key.get_secret_value()) if key else anthropic.Anthropic()
         return self._client
 
-    def answer(self, question: str, passages: list[Passage]) -> RawAnswer:
+    def answer(self, question: str, passages: list[Passage],
+               on_text: Callable[[str], None] | None = None) -> RawAnswer:
         return self._parse("answer", settings.llm_model, settings.llm_effort, SYSTEM_PROMPT,
-                           user_message(question, passages), RawAnswer, "The model declined to answer this question.")
+                           user_message(question, passages), RawAnswer, "The model declined to answer this question.",
+                           on_text=on_text)
 
     def verify(self, claims: list[ClaimCheck], passages: list[Passage]) -> RawVerification:
         model, effort = self._grader()
@@ -279,13 +283,30 @@ class AnthropicLLM:
             self.usage.append({"call": call, "model": model, "input_tokens": usage.input_tokens,
                                "output_tokens": usage.output_tokens})
 
-    def _parse(self, call: str, model: str, effort: str, system: str, content: str, output_format, refusal: str):
-        response = self._call(lambda: self._get_client().messages.parse(
-            model=model, max_tokens=16000, system=system,
-            messages=[{"role": "user", "content": content}],
-            output_config={"effort": effort},
-            output_format=output_format,
-        ))
+    def _parse(self, call: str, model: str, effort: str, system: str, content: str, output_format, refusal: str,
+               on_text: Callable[[str], None] | None = None):
+        """One structured-output call. With on_text the same request is streamed, and on_text gets each new piece
+        of the output's "answer" field as the model writes it."""
+        request = dict(model=model, max_tokens=16000, system=system,
+                       messages=[{"role": "user", "content": content}],
+                       output_config={"effort": effort}, output_format=output_format)
+
+        def streamed():
+            sent = ""
+            with self._get_client().messages.stream(**request) as stream:
+                for event in stream:
+                    if event.type != "text":
+                        continue
+                    try:  # the JSON so far, cut wherever the last piece ended
+                        text = event.parsed_snapshot().get("answer")
+                    except (ValueError, AttributeError):
+                        continue
+                    if isinstance(text, str) and len(text) > len(sent) and text.startswith(sent):
+                        on_text(text[len(sent):])
+                        sent = text
+                return stream.get_final_message()
+
+        response = self._call(streamed if on_text else lambda: self._get_client().messages.parse(**request))
         self._record(call, model, response)
         if response.stop_reason == "refusal":
             raise LLMRefusal(refusal)

@@ -181,6 +181,10 @@ Measured on a third run of the 32 questions, claim check included, at list price
 A public demo capped at 50 questions a day would cost about $2 a day with one search and under $4 with agentic
 search.
 
+The web page does not wait for the whole answer. It shows each follow-up search as the model runs it, the answer
+text as it is written, and the claim check when that arrives. On one agentic question tried by hand, the first
+search appeared after 2.6 seconds and the first words of the answer after 9, with everything finished at 15.4.
+
 ### LaTeX against PDF text
 
 The same questions were run on plain PDF page text, to see what parsing LaTeX buys.

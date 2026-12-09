@@ -1,15 +1,16 @@
 """The web app: a JSON API over the reading list and a single static page."""
+import json
 import secrets
 import threading
 from pathlib import Path
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
+from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
 from pydantic import BaseModel, Field
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import arxiv, pdflocate
+from app import arxiv, pdflocate, stream
 from app import corpus as corpus_mod
 from app.answer import Answer, ask
 from app.config import settings
@@ -177,6 +178,34 @@ def ask_endpoint(req: AskRequest) -> dict:
         return JSONResponse({"error": "refused", "detail": error_message(e)}, status_code=422)
     except LLMError as e:
         raise HTTPException(502, error_message(e))
+
+
+def _wire(event: dict) -> dict:
+    """An event as it is sent: an answer in it is written out as /api/ask returns it.
+
+    Called when the event is made, not when it is sent: the claim check later fills in the same Answer object.
+    """
+    return {**event, "answer": answer_json(event["answer"])} if "answer" in event else event
+
+
+@app.post("/api/ask/stream", dependencies=[Depends(guard_ask)])
+def ask_stream(req: AskRequest) -> StreamingResponse:
+    """The same question as /api/ask, answered as a stream of JSON lines (the events of app.stream).
+
+    The reply is 200 once the request is accepted; a model failure after that arrives as the last event, of type
+    "error". The last event is otherwise "done", holding the answer as /api/ask returns it.
+    """
+    corpus, llm = get_corpus(), get_llm()
+    agentic = settings.agentic if req.agentic is None else req.agentic
+
+    def run(emit) -> dict:
+        return answer_json(ask(req.question, corpus, llm, req.k, verify=settings.verify and req.verify,
+                               agentic=agentic, emit=lambda event: emit(_wire(event))))
+
+    lines = (json.dumps(event, ensure_ascii=False) + "\n" for event in stream.events(run))
+    # no-store: an answer is not for caches; X-Accel-Buffering: ask a proxy in front not to hold the lines back
+    return StreamingResponse(lines, media_type="application/x-ndjson",
+                             headers={"Cache-Control": "no-store", "X-Accel-Buffering": "no"})
 
 
 def _pdf_and_passage(paper_id: str, chunk: str) -> tuple[Path, str]:
