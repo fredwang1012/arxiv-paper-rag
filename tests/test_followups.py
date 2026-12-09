@@ -241,7 +241,21 @@ def test_api_refuses_history_it_cannot_use(api, monkeypatch):
     turn = {"question": "q", "answer": "a", "passages": []}
     assert post([turn] * 9).status_code == 422
     assert post([{"question": "q", "answer": "a" * 20001, "passages": []}]).status_code == 422
-    assert post([{"question": "q", "answer": "a", "passages": ["x"] * 41}]).status_code == 422
+    assert post([{"question": "q", "answer": "a", "passages": ["x"] * 21}]).status_code == 422
+
+
+def test_api_caps_the_whole_history_so_one_question_cannot_carry_a_huge_prompt(api, monkeypatch):
+    """A question is counted once by the spend limits, whatever history comes with it."""
+    monkeypatch.setattr(main, "_llm", FollowLLM(raw("x")))
+    ids = [ch.id for ch in main.get_corpus().chunks]
+    post = lambda history: api.post("/api/ask", json={"question": "And then?", "history": history})
+    many = [{"question": "q", "answer": "a", "passages": [f"p{t}-{i}" for i in range(20)]} for t in range(7)]
+    r = post(many)  # 140 passages: each turn is within its own limit, the conversation is not
+    assert r.status_code == 422 and "120 passages" in json.dumps(r.json())
+    long = [{"question": "q", "answer": "a" * 15000, "passages": []}] * 3
+    r = post(long)
+    assert r.status_code == 422 and "40000 characters" in json.dumps(r.json())
+    assert post([{"question": "q", "answer": "a" * 15000, "passages": ids[:2]}] * 1).status_code == 200
     stream = api.post("/api/ask/stream", json={"question": "q", "history": [
         {"question": "q", "answer": "a", "passages": ["9999.9999:0"]}]})
     assert stream.status_code == 409
@@ -258,6 +272,8 @@ def test_the_server_stores_answer_prompts_for_follow_ups_and_the_command_line_do
 def test_the_page_keeps_the_conversation_and_can_start_a_new_one(api):
     page = api.get("/").text
     assert 'id="thread"' in page and 'id="fresh"' in page and "history: conversation" in page
+    # a full conversation is never trimmed from the front: that would renumber the passages its answers cite
+    assert "slice(1" not in page and 'id="full"' in page
 
 
 # ---------- the Anthropic client ----------

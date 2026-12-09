@@ -107,6 +107,7 @@
       follow-up searches before answering)</label>
     <button id="go" type="submit">Ask</button>
     <button id="fresh" type="button" hidden>New conversation</button>
+    <div id="full" class="warn" hidden>This conversation is as long as it can get. Start a new one to ask more.</div>
   </form>
   <div id="thread" hidden></div>
   <div id="asked" hidden></div>
@@ -377,7 +378,9 @@ $("more").addEventListener("click", () => { if (found.next !== null) findPapers(
 
 // ---- the conversation: each answered question is sent back with the next one, so a follow-up is understood ----
 
-const MAX_TURNS = 8;  // the server takes no more; the oldest turns are left out after that
+// The server takes 8 turns and 120 passages of history. A full conversation is ended, never trimmed from the
+// front: the answers cite passages by number, and the numbers count from the first turn.
+const MAX_TURNS = 8, MAX_PASSAGES = 100;
 let conversation = [];  // {question, answer, passages}: the question, the answer's text and its new passages' ids
 
 function showThread() {
@@ -390,6 +393,10 @@ function showThread() {
   $("thread").replaceChildren(...earlier);
   $("thread").hidden = earlier.length === 0;
   $("fresh").hidden = conversation.length === 0;
+  const passages = conversation.reduce((n, turn) => n + turn.passages.length, 0);
+  const full = conversation.length >= MAX_TURNS || passages >= MAX_PASSAGES;
+  $("full").hidden = !full;
+  $("go").disabled = full;
   $("q").placeholder = conversation.length
     ? "Ask a follow-up (it can refer to the answers so far), or start a new conversation"
     : "How does the NPI core decide when to stop?";
@@ -488,13 +495,13 @@ $("form").addEventListener("submit", async (ev) => {
   $("asked").hidden = false;
   $("status").className = "";
   $("status").textContent = "Searching the papers...";
-  if (conversation.length >= MAX_TURNS) conversation = conversation.slice(1 - MAX_TURNS);
   // with the last answer folded into the thread, the screen shows this question alone until it is answered
   const pending = conversation.concat([{ question, answer: "", passages: [] }]);
   const shownBefore = conversation;
   conversation = pending;
   showThread();
   conversation = shownBefore;
+  $("go").disabled = true;  // showThread sets it from the conversation's length; a question is on its way
   const state = { ended: false, answer: null };
   try {
     const res = await fetch("/api/ask/stream", {
@@ -518,7 +525,7 @@ $("form").addEventListener("submit", async (ev) => {
   } finally {
     $("checking").hidden = true;
     $("go").disabled = false;
-    showThread();
+    showThread();  // disables Ask again when the conversation is now full
   }
 });
 

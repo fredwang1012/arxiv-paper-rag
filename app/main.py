@@ -8,7 +8,7 @@ from typing import Annotated
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response, StreamingResponse
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import arxiv, library, pdflocate, stream
@@ -98,16 +98,31 @@ class AddRequest(BaseModel):
     id: str = Field(min_length=1, max_length=200)  # an arXiv id or an arxiv.org link
 
 
+# A question is counted once by the spend limits whatever history comes with it, and the history is the client's
+# word for what was said, so its size is capped: at most this much prompt can ride on one question.
+HISTORY_TURNS, HISTORY_PASSAGES, HISTORY_ANSWER_CHARS = 8, 120, 40000
+
+
 class HistoryTurn(BaseModel):
     """An earlier turn of the conversation, as its answer came back."""
     question: str = Field(min_length=1, max_length=1000)
     answer: str = Field(min_length=1, max_length=20000)  # the answer's text
-    passages: list[Annotated[str, Field(max_length=100)]] = Field(default_factory=list, max_length=40)  # its passages
+    # the answer's `passages`; one turn shows at most 20 new ones (k, or the agentic pool of 16)
+    passages: list[Annotated[str, Field(max_length=100)]] = Field(default_factory=list, max_length=20)
 
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
-    history: list[HistoryTurn] = Field(default_factory=list, max_length=8)  # earlier turns, oldest first
+    history: list[HistoryTurn] = Field(default_factory=list, max_length=HISTORY_TURNS)  # earlier turns, oldest first
+
+    @model_validator(mode="after")
+    def _history_fits(self) -> "AskRequest":
+        if sum(len(turn.passages) for turn in self.history) > HISTORY_PASSAGES:
+            raise ValueError(f"the history holds more than {HISTORY_PASSAGES} passages; start a new conversation")
+        if sum(len(turn.answer) for turn in self.history) > HISTORY_ANSWER_CHARS:
+            raise ValueError(f"the history's answers are longer than {HISTORY_ANSWER_CHARS} characters in all; "
+                             "start a new conversation")
+        return self
     k: int = Field(default=8, ge=1, le=20)
     verify: bool = True  # also check each citation supports its sentence (a second model call; off when VERIFY=false)
     agentic: bool | None = None  # follow-up searches before answering; None uses the AGENTIC setting
