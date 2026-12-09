@@ -11,7 +11,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field, model_validator
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from app import arxiv, library, pdflocate, stream
+from app import arxiv, digest, library, pdflocate, stream
 from app import corpus as corpus_mod
 from app.answer import (HISTORY_ANSWER_CHARS, HISTORY_PASSAGES, HISTORY_TURNS, TURN_PASSAGES, Answer, HistoryGone,
                         ask, history_turns)
@@ -297,6 +297,45 @@ def remove_paper(paper_id: str) -> dict:
     return {"removed": meta.id}
 
 
+_Short = Annotated[str, Field(max_length=100)]
+
+
+class DigestRequest(BaseModel):
+    """What to make a digest for; left out, the server's own choice (DIGEST_CATEGORIES, DIGEST_KEYWORDS)."""
+    categories: list[_Short] | None = Field(default=None, max_length=digest.MAX_CATEGORIES)
+    keywords: list[_Short] | None = Field(default=None, max_length=digest.MAX_KEYWORDS)
+
+
+def _digest_json(made: dict | None) -> dict | None:
+    """A digest with each paper marked as held by this server or not (which changes after it was saved)."""
+    if made is None:
+        return None
+    have = library.downloaded()
+    return {**made, "papers": [{**p, "added": p["id"] in have} for p in made["papers"]]}
+
+
+@app.get("/api/digest")
+def saved_digest() -> dict:
+    """The last digest made (null when there is none), and the choice a new one would be made for. Asks arXiv
+    nothing."""
+    try:
+        categories, keywords = digest.chosen()
+    except ValueError:
+        categories, keywords = [], []
+    return {"digest": _digest_json(digest.latest()), "categories": categories, "keywords": keywords}
+
+
+@app.post("/api/digest", dependencies=[Depends(guard_library)])
+def make_digest(req: DigestRequest) -> dict:
+    """Ask arXiv for the papers newly submitted to the chosen categories and save them as today's digest."""
+    try:
+        with _arxiv:
+            made = digest.make(req.categories, req.keywords)
+    except (ValueError, *library.FETCH_ERRORS) as e:
+        raise _arxiv_failure(e)
+    return {"digest": _digest_json(made)}
+
+
 def _found(m: arxiv.PaperMeta, have: set[str]) -> dict:
     return {"id": m.id, "title": m.title, "authors": m.authors, "year": m.year, "category": m.primary_category,
             "abstract": m.abstract, "added": m.id in have}
@@ -414,6 +453,7 @@ def paper_locate(paper_id: str, quote: str = Query(default="", max_length=1000),
 
 _AGENTIC_BOX = '<input id="agentic" type="checkbox">'
 _ADD_FORM = '<form id="add">'
+_DIGEST = '<div id="digest">'
 
 
 @app.get("/")
@@ -423,5 +463,5 @@ def index() -> HTMLResponse:
     if settings.agentic:
         html = html.replace(_AGENTIC_BOX, _AGENTIC_BOX[:-1] + " checked>")
     if not settings.add_papers:
-        html = html.replace(_ADD_FORM, _ADD_FORM[:-1] + " hidden>")
+        html = html.replace(_ADD_FORM, _ADD_FORM[:-1] + " hidden>").replace(_DIGEST, _DIGEST[:-1] + " hidden>")
     return HTMLResponse(html)

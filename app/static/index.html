@@ -56,13 +56,14 @@
   details#library { margin: 0 0 16px; padding: 8px 14px; background: var(--card); border: 1px solid var(--border);
     border-radius: 6px; }
   details#library > summary { cursor: pointer; color: var(--accent); }
-  ul#papers, ol#found { list-style: none; padding-left: 0; margin: 8px 0; }
-  ul#papers li, ol#found li { padding: 8px 0; border-bottom: 1px solid var(--border); }
+  ul#papers, ol#found, ol#digestList { list-style: none; padding-left: 0; margin: 8px 0; }
+  ul#papers li, ol#found li, ol#digestList li { padding: 8px 0; border-bottom: 1px solid var(--border); }
   #library a { color: var(--accent); }
-  #add label[for=find] { display: block; margin-top: 12px; font-weight: 600; }
+  #add label[for=find], #digest label { display: block; margin-top: 12px; font-weight: 600; }
   .row { display: flex; gap: 8px; align-items: stretch; margin-top: 4px; }
   .row button { margin-top: 0; white-space: nowrap; }
-  input#find { flex: 1; min-width: 0; padding: 8px 10px; font: inherit; color: var(--fg); background: var(--bg);
+  input#find, #digest input { flex: 1; min-width: 0; padding: 8px 10px; font: inherit; color: var(--fg);
+    background: var(--bg);
     border: 1px solid var(--border); border-radius: 6px; }
   button.small { margin: 4px 0 0; padding: 3px 12px; font-size: .9rem; }
   button.quiet { margin: 0 0 0 10px; padding: 1px 10px; font-size: .85rem; color: var(--accent);
@@ -74,10 +75,12 @@
   #asked { margin: 16px 0 8px; font-weight: 600; }
   #searchedFor { margin: -4px 0 8px; font-size: .9rem; }
   button#fresh { margin-left: 8px; color: var(--accent); background: transparent; border: 1px solid var(--border); }
-  #findStatus { margin: 8px 0 0; }
-  #findStatus.error { color: var(--error); }
-  ol#found details { margin: 2px 0; }
-  ol#found p { margin: 4px 0; font-size: .92rem; }
+  #findStatus, #digestStatus { margin: 8px 0 0; }
+  #findStatus.error, #digestStatus.error { color: var(--error); }
+  ol#found details, ol#digestList details { margin: 2px 0; }
+  ol#found p, ol#digestList p { margin: 4px 0; font-size: .92rem; }
+  #digest { margin-top: 16px; }
+  @media (max-width: 640px) { #digest .row { flex-wrap: wrap; } }
   [hidden] { display: none; }
 </style>
 </head>
@@ -101,6 +104,17 @@
       <ol id="found"></ol>
       <button id="more" class="small" type="button" hidden>More results</button>
     </form>
+    <div id="digest">
+      <label for="digestCats">New on arXiv: a digest of the papers just submitted</label>
+      <div class="row">
+        <input id="digestCats" type="text" maxlength="200" placeholder="Categories: cs.RO, cs.LG">
+        <input id="digestWords" type="text" maxlength="300" aria-label="Only papers about (optional, comma-separated)"
+               placeholder="Only about (optional): imitation learning, grasping">
+        <button id="digestGo" type="button">Get today's digest</button>
+      </div>
+      <div id="digestStatus" class="meta" role="status"></div>
+      <ol id="digestList"></ol>
+    </div>
   </details>
   <form id="form">
     <textarea id="q" maxlength="1000" required placeholder="How does the NPI core decide when to stop?"></textarea>
@@ -401,31 +415,33 @@ async function removePaper(p, button) {
   }
 }
 
-async function addPaper(p, button) {
+async function addPaper(p, button, says) {
   button.disabled = true;
   button.textContent = "Adding...";
-  findSays("Downloading \u201c" + p.title + "\u201d from arXiv and indexing it (about 10 seconds)...");
+  says("Downloading \u201c" + p.title + "\u201d from arXiv and indexing it (about 10 seconds)...");
   try {
     const row = await call("/api/papers", {
       method: "POST", headers: tokenHeaders({ "Content-Type": "application/json" }),
       body: JSON.stringify({ id: p.id }),
     });
     button.replaceWith(el("span", "ok", "In the library"));
-    if (row.chunks) findSays("Added: " + row.title + " (" + row.chunks + " passages). You can ask about it now.");
-    else findSays("Added " + row.title + ", but no text could be read from it.", true);
+    if (row.chunks) says("Added: " + row.title + " (" + row.chunks + " passages). You can ask about it now.");
+    else says("Added " + row.title + ", but no text could be read from it.", true);
     await loadPapers();
   } catch (e) {
     button.disabled = false;
     button.textContent = "Add";
-    findSays(e.message, true);
+    says(e.message, true);
   }
 }
 
-function foundItem(p) {
+// One paper on arXiv, with a button that adds it; says is where the outcome of adding it is written.
+function foundItem(p, says = findSays) {
   const li = el("li");
   li.append(newTab("https://arxiv.org/abs/" + encodeURI(p.id), p.title));
   const names = p.authors.slice(0, 4).join(", ") + (p.authors.length > 4 ? " et al." : "");
-  li.append(el("div", "meta", names + " (" + p.year + "), " + p.category + ", arXiv:" + p.id));
+  const date = p.published ? "submitted " + p.published.slice(0, 10) : p.year;
+  li.append(el("div", "meta", names + " (" + date + "), " + p.category + ", arXiv:" + p.id));
   const abstract = el("details");
   abstract.append(el("summary", "meta", "Abstract"), el("p", "", p.abstract));
   li.append(abstract);
@@ -434,7 +450,7 @@ function foundItem(p) {
   } else {
     const button = el("button", "small", "Add");
     button.type = "button";
-    button.addEventListener("click", () => addPaper(p, button));
+    button.addEventListener("click", () => addPaper(p, button, says));
     li.append(button);
   }
   return li;
@@ -468,6 +484,69 @@ $("add").addEventListener("submit", (ev) => {
   if (found.q) findPapers(0);
 });
 $("more").addEventListener("click", () => { if (found.next !== null) findPapers(found.next); });
+
+// ---- the digest: the papers newly submitted to chosen arXiv categories, one saved a day ----
+
+function digestSays(message, isError) {
+  $("digestStatus").className = isError ? "error" : "meta";
+  $("digestStatus").textContent = message;
+}
+
+function listed(text) {
+  return text.split(",").map((part) => part.trim()).filter(Boolean);
+}
+
+function minute(stamp) {
+  return stamp.slice(0, 16).replace("T", " ");
+}
+
+function digestSummary(d) {
+  const chosen = d.categories.join(", ") + (d.keywords.length ? " about " + d.keywords.join(", ") : "");
+  const n = d.papers.length;
+  const made = " (digest of " + d.date + ").";
+  if (!n) return "Nothing new in " + chosen + (d.after ? " since " + minute(d.after) + " UTC" : "") + made;
+  return n + (n === 1 ? " new paper in " : " new papers in ") + chosen + ", submitted after " + minute(d.after) +
+    " and up to " + minute(d.newest) + " UTC" + made +
+    (d.truncated ? " More were submitted in that time; these are the newest. Keywords in the second box narrow it."
+      : "");
+}
+
+function showDigest(d) {
+  $("digestCats").value = d.categories.join(", ");
+  $("digestWords").value = d.keywords.join(", ");
+  $("digestList").replaceChildren(...d.papers.map((p) => foundItem(p, digestSays)));
+  digestSays(digestSummary(d));
+}
+
+async function loadDigest() {
+  if (!canAdd) return;
+  try {
+    const body = await call("/api/digest");
+    if (body.digest) return showDigest(body.digest);
+    $("digestCats").value = body.categories.join(", ");
+    $("digestWords").value = body.keywords.join(", ");
+    digestSays("No digest has been made yet.");
+  } catch (e) {
+    digestSays(e.message, true);
+  }
+}
+
+$("digestGo").addEventListener("click", async () => {
+  $("digestGo").disabled = true;
+  digestSays("Asking arXiv for the newest papers (it asks for 3 seconds between requests)...");
+  $("digestList").replaceChildren();
+  try {
+    const body = await call("/api/digest", {
+      method: "POST", headers: tokenHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ categories: listed($("digestCats").value), keywords: listed($("digestWords").value) }),
+    });
+    showDigest(body.digest);
+  } catch (e) {
+    digestSays(e.message, true);
+  } finally {
+    $("digestGo").disabled = false;
+  }
+});
 
 // ---- the conversation: each answered question is sent back with the next one, so a follow-up is understood ----
 
@@ -623,6 +702,7 @@ $("form").addEventListener("submit", async (ev) => {
 });
 
 loadPapers();
+loadDigest();
 </script>
 </body>
 </html>
