@@ -199,7 +199,8 @@ def test_a_run_without_the_embedder_keeps_the_embedded_cache(monkeypatch):
     monkeypatch.setattr(corpus, "get_embedder", lambda: fake)
     corpus.build()
     index_dir = settings.data_dir / "index"
-    saved = {p.name: p.read_bytes() for p in index_dir.iterdir()}
+    files = lambda: {str(p.relative_to(index_dir)): p.read_bytes() for p in index_dir.rglob("*") if p.is_file()}
+    saved = files()
     chunked = []
     real = corpus.chunk_sections
     monkeypatch.setattr(corpus, "chunk_sections", lambda s: chunked.append(1) or real(s))
@@ -208,7 +209,7 @@ def test_a_run_without_the_embedder_keeps_the_embedded_cache(monkeypatch):
     plain = corpus.build()
     assert plain.index.mode == "bm25" and plain.search("automobile")
     assert chunked == []  # the cached chunks were read
-    assert {p.name: p.read_bytes() for p in index_dir.iterdir()} == saved  # and the cache was left as it was
+    assert files() == saved  # and the cache was left as it was, each paper's stored vectors included
 
     embedded = []
     monkeypatch.setattr(fake, "embed_passages", lambda t: embedded.append(1))

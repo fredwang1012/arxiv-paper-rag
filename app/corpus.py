@@ -1,6 +1,8 @@
 """The searchable reading list: every downloaded paper chunked and indexed, cached under data/index/."""
+import hashlib
 import json
 import logging
+import os
 from dataclasses import asdict
 from pathlib import Path
 
@@ -9,7 +11,7 @@ import numpy as np
 from app.arxiv import PaperMeta
 from app.chunks import Chunk, chunk_sections, search_text
 from app.config import settings
-from app.embedder import get_embedder
+from app.embedder import MODEL_NAME, get_embedder
 from app.reranker import get_reranker
 from app.retrieval import DEFAULT_K, Hit, Index
 from app.pdftext import pdf_sections
@@ -87,6 +89,85 @@ def _save_cache(index_dir: Path, manifest: dict, chunks: list[Chunk], embeddings
     (index_dir / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 
 
+# ---- each paper's embeddings, kept apart from the index ----
+#
+# Embedding is the slow step, and the one that needs PyTorch in memory. The index's own embeddings.npy is one
+# matrix for all papers, thrown away whenever any paper changes or a run without the embedder rewrites the index.
+# So every paper's rows are also kept in data/index/vectors/<paper folder>.npz, with a digest of the texts they
+# were made from. A paper is embedded again only when its texts (or the model) are no longer the ones stored.
+
+def _digest(texts: list[str]) -> str:
+    return hashlib.sha256(json.dumps([MODEL_NAME, texts]).encode("utf-8")).hexdigest()
+
+
+def _rows_by_paper(chunks: list[Chunk]) -> dict[str, list[int]]:
+    rows: dict[str, list[int]] = {}
+    for i, chunk in enumerate(chunks):
+        rows.setdefault(chunk.paper_id, []).append(i)
+    return rows
+
+
+def _load_vectors(path: Path, digest: str, n: int) -> np.ndarray | None:
+    try:
+        with np.load(path) as saved:
+            vectors = np.asarray(saved["vectors"], dtype=np.float32)
+            return vectors if str(saved["digest"]) == digest and vectors.ndim == 2 and len(vectors) == n else None
+    except Exception:  # missing, cut short, or not an archive: the paper is embedded again
+        return None
+
+
+def _save_vectors(path: Path, digest: str, vectors: np.ndarray) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    with part.open("wb") as f:
+        np.savez(f, digest=np.array(digest), vectors=vectors)
+    os.replace(part, path)  # never a half-written file under the real name
+
+
+def _prune_vectors(folder: Path, names: dict[str, str]) -> None:
+    """Delete the vectors of papers that are no longer in the library."""
+    keep = {f"{name}.npz" for name in names.values()}
+    for f in folder.iterdir() if folder.is_dir() else []:
+        if f.name not in keep:
+            f.unlink(missing_ok=True)
+
+
+def _embed(folder: Path, names: dict[str, str], chunks: list[Chunk], texts: list[str], embedder) -> np.ndarray:
+    """One row per chunk. Papers whose stored vectors still match their texts are read, the rest are embedded in
+    one call and stored. names maps a paper's id to its folder's name."""
+    rows = _rows_by_paper(chunks)
+    digests = {pid: _digest([texts[i] for i in idx]) for pid, idx in rows.items()}
+    have: dict[str, np.ndarray] = {}
+    for pid, idx in rows.items():
+        saved = _load_vectors(folder / f"{names[pid]}.npz", digests[pid], len(idx)) if pid in names else None
+        if saved is not None:
+            have[pid] = saved
+    missing = [i for pid, idx in rows.items() if pid not in have for i in idx]
+    if missing:
+        new = np.asarray(embedder.embed_passages([texts[i] for i in missing]), dtype=np.float32)
+        at = {i: j for j, i in enumerate(missing)}
+        for pid, idx in rows.items():
+            if pid not in have:
+                have[pid] = new[[at[i] for i in idx]]
+                if pid in names:
+                    _save_vectors(folder / f"{names[pid]}.npz", digests[pid], have[pid])
+        log.info("embedded %d of %d chunks; the rest were already stored", len(missing), len(chunks))
+    out = np.empty((len(chunks), next(iter(have.values())).shape[1]), dtype=np.float32)
+    for pid, idx in rows.items():
+        out[idx] = have[pid]
+    _prune_vectors(folder, names)
+    return out
+
+
+def _keep_vectors(folder: Path, names: dict[str, str], chunks: list[Chunk], texts: list[str],
+                  embeddings: np.ndarray) -> None:
+    """Store the rows of a cached index for any paper that has none stored (an index from an older version)."""
+    for pid, idx in _rows_by_paper(chunks).items():
+        if pid in names and not (folder / f"{names[pid]}.npz").is_file():
+            _save_vectors(folder / f"{names[pid]}.npz", _digest([texts[i] for i in idx]), embeddings[idx])
+    _prune_vectors(folder, names)
+
+
 def _papers(data_dir: Path) -> list[tuple[Path, PaperMeta]]:
     """Each downloaded paper's folder and metadata; a paper whose meta.json cannot be read is skipped."""
     out = []
@@ -115,10 +196,12 @@ def build_pdf(data_dir: Path | None = None) -> Corpus:
 
 
 def build(data_dir: Path | None = None) -> Corpus:
-    """Load the downloaded papers, reusing the cached chunks and embeddings when nothing has changed."""
+    """Load the downloaded papers, reusing the cached chunks and embeddings when nothing has changed. When
+    something has, only the papers whose text changed are embedded again."""
     data_dir = data_dir or settings.data_dir
     papers = _papers(data_dir)
     folders, metas = [folder for folder, _ in papers], {m.id: m for _, m in papers}
+    names = {m.id: folder.name for folder, m in papers}
     embedder = get_embedder()
     manifest = {"schema": SCHEMA, "papers": sorted(metas), "files": _fingerprint(folders), "embed": "e5" if embedder else "off"}
     index_dir = data_dir / "index"
@@ -145,11 +228,13 @@ def build(data_dir: Path | None = None) -> Corpus:
     if not cached:
         if embedder and chunks:
             try:
-                embeddings = np.asarray(embedder.embed_passages(texts), dtype=np.float32)
+                embeddings = _embed(index_dir / "vectors", names, chunks, texts, embedder)
             except Exception as e:  # the cache then records bm25 so a later run tries again
                 log.warning("embedding the chunks failed (%s): BM25-only search", e)
-                embedder, manifest["embed"] = None, "off"
+                embedder, embeddings, manifest["embed"] = None, None, "off"
         elif embedder:
             manifest["embed"] = "off"
         _save_cache(index_dir, manifest, chunks, embeddings)
+    elif embeddings is not None:
+        _keep_vectors(index_dir / "vectors", names, chunks, texts, embeddings)
     return Corpus(metas, Index(chunks, texts, embeddings, embedder))
