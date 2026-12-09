@@ -6,7 +6,8 @@ Written on 2026-12-03. Every figure here comes from the reports committed under 
 ## Summary
 
 The project answers questions about a fixed reading list of five arXiv papers on learning programs and task
-structure from demonstrations. Each claim in an answer cites a paper, a section of it and a quote from the passage,
+structure from demonstrations; the app can also search arXiv and add any other paper to ask about, but every number
+here is on those five. Each claim in an answer cites a paper, a section of it and a quote from the passage,
 and a click on a citation opens the paper's PDF at that passage. On a set of 32 test questions:
 
 - **Citations name the right place.** Answers cite the right papers (precision 0.97, recall 0.96) and, for 92% of

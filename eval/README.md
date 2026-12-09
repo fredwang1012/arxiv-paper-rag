@@ -83,6 +83,9 @@ The page needs the downloaded papers and makes no model call. It holds the paper
 
 ## Running it
 
+The eval searches only the papers its questions name. Papers added to the library since (`python -m app.cli add`)
+are left out, with a line saying which, so the numbers below do not move when the library grows.
+
 ```bash
 py -3.12 -m uv run python -m app.evaluate                       # retrieval only, no LLM, free
 py -3.12 -m uv run python -m app.evaluate --k 1 3 5 8 --json out.json

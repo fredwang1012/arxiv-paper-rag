@@ -1,9 +1,10 @@
 # arXiv Paper RAG
 
-Ask a question about a fixed reading list of arXiv papers and get an answer where every claim cites the exact paper
-and section, for example "[2] Reed & de Freitas 2015, §3.1 Inference". The seed list is the CSC2626 Week 5 papers on
-learning programs and task structure from demonstrations. Papers are fetched from arXiv, parsed from their LaTeX
-source, chunked by section and searched with BM25 plus optional embeddings. The answer comes from the Anthropic API.
+Ask a question about a set of arXiv papers and get an answer where every claim cites the exact paper and section,
+for example "[2] Reed & de Freitas 2015, §3.1 Inference". The set starts as a fixed reading list, the CSC2626 Week 5
+papers on learning programs and task structure from demonstrations, and any other arXiv paper can be found and
+added. Papers are fetched from arXiv, parsed from their LaTeX source, chunked by section and searched with BM25 plus
+optional embeddings. The answer comes from the Anthropic API.
 
 Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so it is not in the reading list here.
 
@@ -22,6 +23,9 @@ Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so 
 - **Jump to the passage.** Each citation is looked up in the paper's PDF. The CLI prints its page; on the web page,
   "Open PDF at p. N" opens the PDF at that page with the passage highlighted. On the five papers the page and the
   highlight are found for every passage ([numbers](eval/README.md#jump-to-passage)).
+- **Any arXiv paper.** Search arXiv by title, keywords or its own query syntax, from the page or the command line,
+  and add a result (or an id or link you paste) to the library: it is downloaded, parsed and indexed in about 10
+  seconds, and questions can cite it at once. Added papers can be removed again; the reading list's own stay.
 - **Agentic search.** The model sees the first results and runs up to 8 follow-up searches of its own, on the
   whole list or one paper, before the answer is written. On by default; `--no-agentic` (or `AGENTIC=false`)
   answers from one search. In the eval it answers 29 and 31 of the 32 questions fully in two runs, against 23 for
@@ -50,6 +54,20 @@ py -3.12 -m uv run python -m app.cli index    # chunk and index them
 py -3.12 -m uv run python -m app.cli ask "How does the NPI core decide when to stop?"
 ```
 
+To ask about other papers, find them on arXiv and add them:
+
+```bash
+py -3.12 -m uv run python -m app.cli search "diffusion policy visuomotor"
+py -3.12 -m uv run python -m app.cli search 'au:"Chelsea Finn" AND cat:cs.RO' --newest
+py -3.12 -m uv run python -m app.cli add 2303.04137       # an id or an arxiv.org link; several at once work
+py -3.12 -m uv run python -m app.cli remove 2303.04137    # reading-list papers cannot be removed
+```
+
+`search` lists matching papers with their ids, the paper whose title you typed first, and marks the ones already
+added; it needs no API key. Plain words are looked up as a title and then as keywords that must all occur; a query
+that names fields (`ti:`, `au:`, `abs:`, `cat:`, `all:`) is sent to arXiv as it is. `add` downloads each paper and
+rebuilds the index. With the embedder on, that embeds every chunk again, not only the new paper's.
+
 `ask` prints the answer, its references and the claim check; `--no-verify` skips the check (one call fewer), and
 `--no-agentic` answers from one search, without the model's follow-up searches. `papers` lists what is downloaded.
 `fetch`, `index` and `papers` need no API key; only `ask` calls the model. Without credentials `ask` prints one
@@ -72,7 +90,23 @@ in the `X-API-Token` header, 401 otherwise; the page has a field for it, kept in
 the spend limits `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY`. Use HTTPS in front of the server, since the token is
 sent in the clear otherwise.
 
-Open **http://localhost:8000**. `GET /api/papers` lists the papers. `POST /api/ask` takes
+Open **http://localhost:8000**. The line under the heading opens the library: the papers, each linked to its PDF,
+and a box that searches arXiv and adds a result with one click.
+
+`GET /api/papers` lists the papers; `listed` is true for the reading list's own. Three routes change the library,
+under the same origin check and token as `/api/ask` but not counted as questions, and all three answer 403 when
+`ADD_PAPERS=false`:
+
+| Route | Does |
+| --- | --- |
+| `GET /api/arxiv/search?q=...&start=0&newest=false` | Searches arXiv: `{total, start, next, results}`, each result `{id, title, authors, year, category, abstract, added}`. An id or link as `q` finds that one paper. 10 results a page; `next` is the next `start` or `null` |
+| `POST /api/papers` with `{"id": "2303.04137"}` | Downloads and indexes the paper (an id or an arxiv.org link): 201 with its row and `added: true`, or 200 when it was already there. 404 for an id arXiv does not know, 409 at `MAX_PAPERS` |
+| `DELETE /api/papers/{id}` | Removes an added paper: `{"removed": id}`. 409 for a reading-list paper, 404 for one that is not there |
+
+A failure on arXiv's side (throttling, no connection, a damaged download) is 503 with a line saying which. An
+old-style id is written with an underscore in a path (`cs_0112017` for `cs/0112017`), here and in the PDF routes.
+
+`POST /api/ask` takes
 `{"question": "...", "k": 8, "verify": true, "agentic": true}` (question 1 to 1000 characters, `k` 1 to 20;
 `agentic` defaults to the `AGENTIC` setting, and the page's "Search in several steps" box starts at it) and returns
 `{text, references, citations, unresolved_markers, unmarked_citations, support, verify_error, searches}`. `support` has one
@@ -96,7 +130,7 @@ The reply is 200 as soon as the request is accepted, so a model failure arrives 
 status code. If the client disconnects, the server stops before its next model call.
 
 `GET /api/papers/{id}/pdf?quote=...&chunk=...` returns the paper's PDF with the quote, or failing that the cited chunk,
-highlighted; only ids on the reading list are served. It needs no token (the citation links are plain links, and
+highlighted; only papers in the library are served. It needs no token (the citation links are plain links, and
 the papers are public) but answers 429 with `Retry-After` after `PDF_LIMIT_PER_HOUR` requests from one address, and
 it builds at most two highlighted copies at a time: a request that would have to wait gets the PDF without the
 highlight. `GET /api/papers/{id}/locate?quote=...&chunk=...` returns the same lookup as JSON, for a viewer that draws
@@ -114,7 +148,8 @@ Settings come from the environment or a `.env` file at the repo root; see [.env.
 `true`), `AGENT_ROUNDS` (default `3`), `RERANK` (`off` or `auto`, default `off`), `RERANK_MODEL` (default
 `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1`), `RERANK_DEPTH` (default `30`), `EMBED` (`auto` or `off`), `DATA_DIR`,
 `ARXIV_DELAY_S`, `ALLOWED_HOSTS`, `API_TOKEN`, `ASK_LIMIT_PER_HOUR` and `ASK_LIMIT_PER_DAY` (both default `0`, no
-limit), and `PDF_LIMIT_PER_HOUR` (default `120`; `0` is no limit).
+limit), `PDF_LIMIT_PER_HOUR` (default `120`; `0` is no limit), `ADD_PAPERS` (default `true`: the web app may add
+and remove papers) and `MAX_PAPERS` (default `100`: the web app adds none beyond that).
 
 ## Deploying
 
@@ -125,6 +160,8 @@ runs `python -m app.serve`, which listens on `0.0.0.0:$PORT` with proxy headers 
   (questions in total) are, so strangers cannot spend your API credit without limit; over a limit, `/api/ask`
   answers 429 with `Retry-After`. A public demo would use the limits, since visitors have no token.
 - `ALLOWED_HOSTS` names the public hostname.
+- `ADD_PAPERS=false`, or `API_TOKEN` is set, so strangers cannot make the server download and index papers of
+  their choosing. The image sets `ADD_PAPERS=false`; pass `-e ADD_PAPERS=true` with an `API_TOKEN` to change it.
 
 The PDF endpoint spends no API credit, so it has its own limit, on by default: `PDF_LIMIT_PER_HOUR` (120) requests
 per visitor address.
@@ -174,8 +211,8 @@ optional embedder needs PyTorch.
    Passages and the answer are both treated as untrusted text. At most 40 pairs are graded per answer.
 
 ```
-app/        fetch, parse, search, answer, claim check, agentic search (agent.py), PDF lookup (pdflocate.py) and its
-            measurement (locate_eval.py), CLI (cli.py), API (main.py), public server (serve.py), PaperQA2 adapter
+app/        fetch, add and remove (library.py), parse, search, answer, claim check, agentic search (agent.py), PDF
+            lookup (pdflocate.py) and its measurement (locate_eval.py), CLI (cli.py), API (main.py), public server (serve.py), PaperQA2 adapter
             (paperqa2.py), eval (evaluate.py), its second grader (judge.py) and the label review sheet (review.py),
             page (static/)
 eval/       question set, baseline numbers and their README
