@@ -63,6 +63,13 @@
   button.small { margin: 4px 0 0; padding: 3px 12px; font-size: .9rem; }
   button.quiet { margin: 0 0 0 10px; padding: 1px 10px; font-size: .85rem; color: var(--accent);
     background: transparent; border: 1px solid var(--border); }
+  #thread details { margin: 0 0 8px; padding: 8px 14px; background: var(--card); border: 1px solid var(--border);
+    border-radius: 6px; }
+  #thread summary { cursor: pointer; }
+  #thread .old { white-space: pre-wrap; margin-top: 8px; color: var(--muted); }
+  #asked { margin: 16px 0 8px; font-weight: 600; }
+  #searchedFor { margin: -4px 0 8px; font-size: .9rem; }
+  button#fresh { margin-left: 8px; color: var(--accent); background: transparent; border: 1px solid var(--border); }
   #findStatus { margin: 8px 0 0; }
   #findStatus.error { color: var(--error); }
   ol#found details { margin: 2px 0; }
@@ -99,10 +106,14 @@
     <label class="token"><input id="agentic" type="checkbox"> Search in several steps (slower; the model runs
       follow-up searches before answering)</label>
     <button id="go" type="submit">Ask</button>
+    <button id="fresh" type="button" hidden>New conversation</button>
   </form>
+  <div id="thread" hidden></div>
+  <div id="asked" hidden></div>
   <div id="status" role="status"></div>
   <ul id="steps" hidden></ul>
   <div id="result" hidden>
+    <div id="searchedFor" class="meta" hidden></div>
     <div id="answer"></div>
     <div id="details" hidden>
       <div id="searches" class="meta" hidden></div>
@@ -364,6 +375,36 @@ $("add").addEventListener("submit", (ev) => {
 });
 $("more").addEventListener("click", () => { if (found.next !== null) findPapers(found.next); });
 
+// ---- the conversation: each answered question is sent back with the next one, so a follow-up is understood ----
+
+const MAX_TURNS = 8;  // the server takes no more; the oldest turns are left out after that
+let conversation = [];  // {question, answer, passages}: the question, the answer's text and its new passages' ids
+
+function showThread() {
+  // every turn but the last is folded away above; the last one is the answer on screen
+  const earlier = conversation.slice(0, -1).map((turn) => {
+    const box = el("details");
+    box.append(el("summary", "", turn.question), el("div", "old", turn.answer));
+    return box;
+  });
+  $("thread").replaceChildren(...earlier);
+  $("thread").hidden = earlier.length === 0;
+  $("fresh").hidden = conversation.length === 0;
+  $("q").placeholder = conversation.length
+    ? "Ask a follow-up (it can refer to the answers so far), or start a new conversation"
+    : "How does the NPI core decide when to stop?";
+}
+
+$("fresh").addEventListener("click", () => {
+  conversation = [];
+  showThread();
+  $("asked").hidden = true;
+  $("result").hidden = true;
+  $("status").textContent = "";
+  $("q").value = "";
+  $("q").focus();
+});
+
 // The token lives in sessionStorage only (this tab, never the URL); storage can be blocked, so every access is guarded.
 try { $("token").value = sessionStorage.getItem("apiToken") || ""; } catch (e) { /* storage unavailable */ }
 
@@ -389,7 +430,13 @@ async function readEvents(res, onEvent) {
 
 // Shows each step as the server reports it; returns true once the stream has said how it ended.
 function show(event, state) {
-  if (event.type === "stage" && event.stage === "search") {
+  if (event.type === "stage" && event.stage === "rewrite") {
+    $("status").textContent = "Working out what the follow-up refers to...";
+  } else if (event.type === "rewrite") {
+    $("searchedFor").textContent = "Searched for: " + event.question;
+    $("searchedFor").hidden = false;
+    $("status").textContent = "Searching the papers for: " + event.question;
+  } else if (event.type === "stage" && event.stage === "search") {
     $("status").textContent = "Reading the first results and deciding whether to search again...";
   } else if (event.type === "search") {
     $("steps").hidden = false;
@@ -411,6 +458,7 @@ function show(event, state) {
     $("checking").hidden = true;
     render(event.answer);
     state.ended = true;
+    state.answer = event.answer;
   } else if (event.type === "error") {
     $("checking").hidden = true;
     fail(typeof event.detail === "string" ? event.detail : "The server could not answer this question.");
@@ -435,13 +483,23 @@ $("form").addEventListener("submit", async (ev) => {
   $("answer").textContent = "";
   $("steps").replaceChildren();
   $("steps").hidden = true;
+  $("searchedFor").hidden = true;
+  $("asked").textContent = question;
+  $("asked").hidden = false;
   $("status").className = "";
   $("status").textContent = "Searching the papers...";
-  const state = { ended: false };
+  if (conversation.length >= MAX_TURNS) conversation = conversation.slice(1 - MAX_TURNS);
+  // with the last answer folded into the thread, the screen shows this question alone until it is answered
+  const pending = conversation.concat([{ question, answer: "", passages: [] }]);
+  const shownBefore = conversation;
+  conversation = pending;
+  showThread();
+  conversation = shownBefore;
+  const state = { ended: false, answer: null };
   try {
     const res = await fetch("/api/ask/stream", {
       method: "POST", headers,
-      body: JSON.stringify({ question, agentic: $("agentic").checked }),
+      body: JSON.stringify({ question, agentic: $("agentic").checked, history: conversation }),
     });
     if (!res.ok) {
       const body = await res.json().catch(() => ({}));
@@ -450,11 +508,17 @@ $("form").addEventListener("submit", async (ev) => {
     }
     await readEvents(res, (event) => show(event, state));
     if (!state.ended) fail("The connection closed before the answer was finished.");
+    if (state.answer && state.answer.citations.length) {
+      // an answer that cites nothing ("I couldn't find...") is not carried into the next question
+      conversation = conversation.concat([{ question, answer: state.answer.text, passages: state.answer.passages }]);
+      $("q").value = "";
+    }
   } catch (e) {
     fail(state.ended ? "The answer could not be shown." : "Could not reach the server, or the connection was lost.");
   } finally {
     $("checking").hidden = true;
     $("go").disabled = false;
+    showThread();
   }
 });
 

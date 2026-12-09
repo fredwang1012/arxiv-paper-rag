@@ -8,7 +8,8 @@ from typing import Callable
 from app import agent, arxiv, pdflocate
 from app.config import settings
 from app.corpus import Corpus
-from app.llm import LLM, ClaimCheck, LLMError, Passage, RawAnswer, RawVerification, error_message
+from app.chunks import Chunk
+from app.llm import LLM, ClaimCheck, LLMError, Passage, RawAnswer, RawVerification, Turn, error_message
 from app.retrieval import Hit
 
 # [1], [1, 2], [1-3] (hyphen or en dash)
@@ -75,6 +76,9 @@ class Answer:
     verify_error: str | None = None  # why the check failed; the answer itself is still good
     # follow-up searches the model ran (agentic retrieval only), "<paper id>: <query>" when limited to one paper
     searches: list[str] = field(default_factory=list)
+    # chunk ids of the passages first shown in this turn, in number order: what a follow-up sends back as history
+    new_passages: list[str] = field(default_factory=list)
+    standalone: str | None = None  # a follow-up question as it was rewritten for the search
 
     def references(self) -> list[Reference]:
         """One entry per distinct (paper, section), in the order first cited."""
@@ -175,9 +179,40 @@ def check_support(answer: Answer, llm: LLM) -> None:
     answer.support = map_support(claims, raw)
 
 
+def passage_of(corpus: Corpus, n: int, chunk: Chunk) -> Passage:
+    meta = corpus.paper(chunk.paper_id)
+    return Passage(n, chunk, meta.title, _surname(meta.authors), meta.year, " > ".join(chunk.section_path))
+
+
 def make_passage(corpus: Corpus, n: int, hit: Hit) -> Passage:
-    meta = corpus.paper(hit.chunk.paper_id)
-    return Passage(n, hit.chunk, meta.title, _surname(meta.authors), meta.year, " > ".join(hit.chunk.section_path))
+    return passage_of(corpus, n, hit.chunk)
+
+
+class HistoryGone(Exception):
+    """A conversation refers to a passage the corpus no longer holds (its paper was removed or indexed again)."""
+
+
+def history_turns(corpus: Corpus, rows: list[dict]) -> list[Turn]:
+    """The earlier turns of a conversation, rebuilt from what a client sends back: each turn's question, its answer
+    text and the chunk ids of the passages first shown with it (an answer's new_passages). Numbers run on from
+    turn to turn, as they did when the answers were written, so the [n] in an old answer still points at its passage.
+    """
+    chunks = {c.id: c for c in corpus.chunks}
+    turns: list[Turn] = []
+    seen: set[str] = set()
+    for row in rows:
+        passages = []
+        for chunk_id in row["passages"]:
+            if chunk_id in seen:
+                raise ValueError("a passage is listed twice in the history")
+            if chunk_id not in chunks:
+                raise HistoryGone(chunk_id)
+            seen.add(chunk_id)
+            passages.append(passage_of(corpus, len(seen), chunks[chunk_id]))
+        if not row["question"].strip() or not row["answer"].strip():
+            raise ValueError("a turn of the history has an empty question or answer")
+        turns.append(Turn(row["question"], row["answer"], passages))
+    return turns
 
 
 def build_passages(question: str, corpus: Corpus, k: int) -> list[Passage]:
@@ -206,35 +241,61 @@ def map_citations(raw: RawAnswer, passages: list[Passage], corpus: Corpus) -> li
     return out
 
 
+def _standalone(question: str, history: list[Turn], llm: LLM) -> str | None:
+    """The follow-up rewritten for the search, or None when that call failed (the question is then used as it is)."""
+    try:
+        return llm.standalone(history, question)
+    except LLMError as e:
+        log.warning("could not rewrite the follow-up question (%s); searching with it as asked", type(e).__name__)
+        return None
+
+
 def ask(question: str, corpus: Corpus, llm: LLM, k: int = 8, verify: bool = False, agentic: bool = False,
-        emit: Callable[[dict], None] | None = None) -> Answer:
+        emit: Callable[[dict], None] | None = None, history: list[Turn] | None = None) -> Answer:
     """With agentic, the model may run follow-up searches before answering; the first k passages are the same.
 
     With emit, each step is reported as it happens (the events are listed in app.stream) and the answer text is
     passed on while the model writes it. The "answer" event carries the returned object before its claim check.
+
+    With history (history_turns), the question continues a conversation. It is rewritten to stand alone and the
+    search runs on that; the model gets the earlier turns with their passages, and the passages found now that those
+    did not show, numbered on from them. The answer's passages are all of them, so an old number can be cited.
     """
     say = emit or (lambda event: None)
     if not corpus.chunks:
         return Answer(NO_PAPERS)
+    history = history or []
+    shown = [p for turn in history for p in turn.passages]
+    standalone = None
+    if history:
+        say({"type": "stage", "stage": "rewrite"})
+        standalone = _standalone(question, history, llm)
+        if standalone:
+            say({"type": "rewrite", "question": standalone})
+    search_for = standalone or question
     searches: list[str] = []
     if agentic:
         say({"type": "stage", "stage": "search"})
-        passages, searches = agent.gather(question, corpus, llm, k, settings.agent_rounds,
+        passages, searches = agent.gather(search_for, corpus, llm, k, settings.agent_rounds,
                                           lambda n, hit: make_passage(corpus, n, hit),
-                                          lambda query: say({"type": "search", "query": query}))
+                                          lambda query: say({"type": "search", "query": query}), known=shown)
     else:
-        passages = build_passages(question, corpus, k)
+        pool = agent.Pool(corpus, lambda n, hit: make_passage(corpus, n, hit), known=shown)
+        pool.add(corpus.search(search_for, k))
+        passages = pool.passages
     if not passages:
-        return Answer(NOTHING_FOUND, searches=searches)
+        return Answer(NOTHING_FOUND, searches=searches, standalone=standalone)
+    new = passages[len(shown):]
     say({"type": "stage", "stage": "answer", "passages": len(passages)})
+    extra: dict = {"history": history} if history else {}  # a first question calls the model as it always has
     if emit:
-        raw = llm.answer(question, passages, on_text=lambda text: emit({"type": "text", "text": text}))
-    else:
-        raw = llm.answer(question, passages)
+        extra["on_text"] = lambda text: emit({"type": "text", "text": text})
+    raw = llm.answer(question, new, **extra)
     citations = map_citations(raw, passages, corpus)
     cited = {c.passage for c in citations}
     marked = marker_numbers(raw.answer)
-    answer = Answer(raw.answer, citations, passages, sorted(marked - cited), sorted(cited - marked), searches=searches)
+    answer = Answer(raw.answer, citations, passages, sorted(marked - cited), sorted(cited - marked), searches=searches,
+                    new_passages=[p.chunk.id for p in new], standalone=standalone)
     say({"type": "answer", "answer": answer})
     if verify:
         say({"type": "stage", "stage": "check"})

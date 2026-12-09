@@ -218,6 +218,14 @@ def answer_metrics(q: Question, a: Answer, sections: bool = True, gold_text: Gol
 VERDICTS = ("supported", "partial", "unsupported")
 
 
+CACHE_WRITE, CACHE_READ = 1.25, 0.05  # of the input price, for both models in PRICES (5-minute cache)
+
+
+def prompt_tokens(usage: list[dict]) -> int:
+    """Everything the calls sent: plain input and what was written to or read from the cache."""
+    return sum(u["input_tokens"] + u.get("cache_write_tokens", 0) + u.get("cache_read_tokens", 0) for u in usage)
+
+
 def cost_usd(usage: list[dict]) -> float | None:
     """What the calls cost at PRICES, or None when one of them ran on a model with no price listed."""
     total = 0.0
@@ -225,7 +233,9 @@ def cost_usd(usage: list[dict]) -> float | None:
         if u["model"] not in PRICES:
             return None
         per_in, per_out = PRICES[u["model"]]
-        total += (u["input_tokens"] * per_in + u["output_tokens"] * per_out) / 1_000_000
+        sent = (u["input_tokens"] + u.get("cache_write_tokens", 0) * CACHE_WRITE
+                + u.get("cache_read_tokens", 0) * CACHE_READ)
+        total += (sent * per_in + u["output_tokens"] * per_out) / 1_000_000
     return total
 
 
@@ -339,7 +349,8 @@ def answers_eval(questions: list[Question], corpus: corpus_mod.Corpus, llm: LLM,
         row["seconds"] = round(time.perf_counter() - start, 2)
         if metered:
             calls = llm.usage[first_call:]
-            row["usage"] = {"calls": len(calls), "input_tokens": sum(c["input_tokens"] for c in calls),
+            row["usage"] = {"calls": len(calls), "input_tokens": prompt_tokens(calls),
+                            "cache_read_tokens": sum(c.get("cache_read_tokens", 0) for c in calls),
                             "output_tokens": sum(c["output_tokens"] for c in calls), "cost_usd": cost_usd(calls)}
         rows.append(row)
         result["summary"] = summarize_answers(rows)

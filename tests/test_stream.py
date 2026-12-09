@@ -266,7 +266,8 @@ def test_streamed_answer_sends_only_the_new_answer_text_and_returns_the_parsed_o
     assert sent["output_format"] is RawAnswer
     assert sent["output_config"] == {"effort": settings.llm_effort} and sent["max_tokens"] == 16000
     assert not {"thinking", "temperature"} & set(sent) and len(sent["messages"]) == 1
-    assert llm.usage == [{"call": "answer", "model": settings.llm_model, "input_tokens": 900, "output_tokens": 50}]
+    assert llm.usage == [{"call": "answer", "model": settings.llm_model, "input_tokens": 900, "output_tokens": 50,
+                          "cache_write_tokens": 0, "cache_read_tokens": 0}]
 
 
 def test_streamed_answer_keeps_the_refusal_and_empty_output_errors(monkeypatch):
