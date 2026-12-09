@@ -245,6 +245,10 @@ still opens the right page.
 - **Cost and time were measured once**, for `plain` and `agentic` with and without the reranker; not for hybrid
   search or PaperQA2. The reranker's time is a laptop CPU figure.
 - Equations and tables are kept as source text, which quotes poorly and is hard to find in the PDF.
+- **Follow-up questions and added papers are not in the evaluation.** Both were tried by hand only. In one
+  three-question conversation on the laptop the follow-ups were rewritten sensibly, cited passages from both the
+  new and the earlier turns, and read the repeated part of the prompt from the cache (4,320 and then 7,061 tokens);
+  the three turns cost 7.8, 7.5 and 1.4 cents.
 
 ## What is left
 
