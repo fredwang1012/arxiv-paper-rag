@@ -362,7 +362,8 @@ No test uses the network or a paid API; arXiv responses are recorded or built in
 
 ## Limitations
 
-- Only the five arXiv papers are searchable. Motion Grammar is not on arXiv.
+- Only papers on arXiv can be added, and only the five of the reading list are in the evaluation: nothing here
+  measures answers about an added paper. Motion Grammar is not on arXiv, so it cannot be added.
 - Answers need the Anthropic API and cost money per question: about 4 cents and 9 seconds with the claim check, and
   about 7 cents and 12.5 seconds with agentic search ([numbers](eval/README.md#time-and-cost)). The page shows
   the searches and the answer while they are produced, which shortens the wait for the first words and not the
