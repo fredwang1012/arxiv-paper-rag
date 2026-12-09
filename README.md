@@ -22,7 +22,8 @@ Motion Grammar (Dantam & Stilman) is on the course list but is not on arXiv, so 
   around it says more than the passage does; this catches that.
 - **Jump to the passage.** Each citation is looked up in the paper's PDF. The CLI prints its page; on the web page,
   "Open PDF at p. N" opens the PDF at that page with the passage highlighted. On the five papers the page and the
-  highlight are found for every passage ([numbers](eval/README.md#jump-to-passage)).
+  highlight are found for every passage ([numbers](eval/README.md#jump-to-passage)). On the page every `[n]` in an
+  answer is a link to the quote it cites, listed with that link under the references.
 - **Any arXiv paper.** Search arXiv by title, keywords or its own query syntax, from the page or the command line,
   and add a result (or an id or link you paste) to the library: it is downloaded, parsed and indexed in about 10
   seconds, and questions can cite it at once. Added papers can be removed again; the reading list's own stay.
