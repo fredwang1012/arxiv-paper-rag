@@ -3,6 +3,7 @@ optionally check that each cited passage supports the sentence that cites it."""
 import logging
 import re
 from dataclasses import dataclass, field
+from typing import Callable
 
 from app import agent, arxiv, pdflocate
 from app.config import settings
@@ -205,23 +206,37 @@ def map_citations(raw: RawAnswer, passages: list[Passage], corpus: Corpus) -> li
     return out
 
 
-def ask(question: str, corpus: Corpus, llm: LLM, k: int = 8, verify: bool = False, agentic: bool = False) -> Answer:
-    """With agentic, the model may run follow-up searches before answering; the first k passages are the same."""
+def ask(question: str, corpus: Corpus, llm: LLM, k: int = 8, verify: bool = False, agentic: bool = False,
+        emit: Callable[[dict], None] | None = None) -> Answer:
+    """With agentic, the model may run follow-up searches before answering; the first k passages are the same.
+
+    With emit, each step is reported as it happens (the events are listed in app.stream) and the answer text is
+    passed on while the model writes it. The "answer" event carries the returned object before its claim check.
+    """
+    say = emit or (lambda event: None)
     if not corpus.chunks:
         return Answer(NO_PAPERS)
     searches: list[str] = []
     if agentic:
+        say({"type": "stage", "stage": "search"})
         passages, searches = agent.gather(question, corpus, llm, k, settings.agent_rounds,
-                                          lambda n, hit: make_passage(corpus, n, hit))
+                                          lambda n, hit: make_passage(corpus, n, hit),
+                                          lambda query: say({"type": "search", "query": query}))
     else:
         passages = build_passages(question, corpus, k)
     if not passages:
         return Answer(NOTHING_FOUND, searches=searches)
-    raw = llm.answer(question, passages)
+    say({"type": "stage", "stage": "answer", "passages": len(passages)})
+    if emit:
+        raw = llm.answer(question, passages, on_text=lambda text: emit({"type": "text", "text": text}))
+    else:
+        raw = llm.answer(question, passages)
     citations = map_citations(raw, passages, corpus)
     cited = {c.passage for c in citations}
     marked = marker_numbers(raw.answer)
     answer = Answer(raw.answer, citations, passages, sorted(marked - cited), sorted(cited - marked), searches=searches)
+    say({"type": "answer", "answer": answer})
     if verify:
+        say({"type": "stage", "stage": "check"})
         check_support(answer, llm)
     return answer
