@@ -459,3 +459,19 @@ def test_usage_is_not_kept_unless_asked_for(monkeypatch):
     for _ in range(3):
         llm.answer("q", passages())
     assert llm.usage is None
+
+
+@pytest.mark.parametrize("text, expected", [
+    ("Gains are large, as Table 2 and Fig. 3 show [1]. Smith et al. (2020) report less [2].",
+     [("Gains are large, as Table 2 and Fig. 3 show [1].", [1]), ("Smith et al. (2020) report less [2].", [2])]),
+    ("See Eq. (4) and Sec. 3.2 for the loss [1]. Figs. 2 and 3 compare it, cf. Tab. 1 [2].",
+     [("See Eq. (4) and Sec. 3.2 for the loss [1].", [1]), ("Figs. 2 and 3 compare it, cf. Tab. 1 [2].", [2])]),
+    ("Recurrent models, e.g. LSTMs, i.e. gated ones, beat CNNs vs. MLPs [1]. Run No. 5 failed [2].",
+     [("Recurrent models, e.g. LSTMs, i.e. gated ones, beat CNNs vs. MLPs [1].", [1]), ("Run No. 5 failed [2].", [2])]),
+    ("No. The paper trains on traces [1]. It is fast [2].",
+     [("The paper trains on traces [1].", [1]), ("It is fast [2].", [2])]),
+    ("It holds (Fig. 2). [1] Then it resets [2].", [("It holds (Fig. 2). [1]", [1]), ("Then it resets [2].", [2])]),
+])
+def test_split_claims_keeps_abbreviations(text, expected):
+    claims = answer_mod.split_claims(text, 2)
+    assert [(c.text, c.passages) for c in claims] == expected

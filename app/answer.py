@@ -22,6 +22,12 @@ _EDGE_PUNCT = re.compile(r"^[\W_]+|[\W_]+$")
 # a sentence ends at . ! or ? before whitespace and a capital, digit or opening mark; always after a marker and a
 # full stop ("... [2]. next"); and after a trailing marker before a capital ("... stops. [1] Then")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z0-9(\"'*\-•<])|(?<=\][.!?])\s+|(?<=\])\s+(?=[A-Z])|\n+")
+# A full stop that ends an abbreviation, not a sentence: "Fig. 3 shows", "Smith et al. (2020) report", "e.g. LSTMs".
+# Its "." is hidden while the text is split, so the claim keeps its subject. "No." only before a number: "No. The
+# paper says" ends a sentence.
+_ABBREVIATION = re.compile(r"\b(?:[Ff]igs?|[Ee]qs?|[Ss]ecs?|[Tt]abs?|[Rr]efs?|al|vs|cf|e\.g|i\.e)\.(?=\s)"
+                           r"|\bNos?\.(?=\s+\d)")
+_HIDDEN_STOP = "\x00"
 _ONLY_MARKERS = re.compile(r"^(?:\s*\[[\d\s,–-]+\]\s*[.,;:]?)+$")
 MAX_CHECKS = 40  # claim-passage pairs per answer: bounds the cost of the check
 UNCHECKED = "unchecked"
@@ -130,7 +136,8 @@ def marker_numbers(text: str) -> set[int]:
 
 def split_claims(text: str, n_passages: int) -> list[ClaimCheck]:
     """Sentences (or lines) of the answer that mark at least one existing passage, with the passages they mark."""
-    parts = [x.strip() for x in _SENTENCE_END.split(text) if x and x.strip()]
+    hidden = _ABBREVIATION.sub(lambda m: m.group(0)[:-1] + _HIDDEN_STOP, text.replace(_HIDDEN_STOP, ""))
+    parts = [x.strip().replace(_HIDDEN_STOP, ".") for x in _SENTENCE_END.split(hidden) if x and x.strip()]
     merged: list[str] = []
     for part in parts:
         if merged and _ONLY_MARKERS.match(part):  # "... stops. [1]": the marker belongs to the sentence before

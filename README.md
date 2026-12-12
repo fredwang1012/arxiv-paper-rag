@@ -369,8 +369,10 @@ No test uses the network or a paid API; arXiv responses are recorded or built in
   the searches and the answer while they are produced, which shortens the wait for the first words and not the
   total. `LLM_EFFORT` trades cost for care.
 - A section path is only as good as the parser. LaTeX with unusual macros can land text under the wrong heading.
-- Equations and tables are kept as source text, which embeds and quotes poorly, and is hard to find in the PDF: such
-  a citation is highlighted only on the plain words around the math, or opens at the first page when none match.
+- Equations are kept as source text, which embeds and quotes poorly, and is hard to find in the PDF: such a citation
+  is highlighted only on the plain words around the math, or opens at the first page when none match. Tables are
+  indexed as their caption and their rows, cells separated by spaces (at most 4,000 characters a table), so a number
+  in a table can be found and cited; its highlight works where the PDF lays the cells out in the same order.
 - A passage that runs over a page break is highlighted on one page only, the one holding more of it.
 - The claim check is a model grading a model's citations. A second model agrees with it on 93% of the pairs from
   this project's eval answers, but both are Claude models and no person has checked a sample. It only judges the
