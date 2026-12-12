@@ -155,11 +155,6 @@ def _paper_rows(c: Corpus) -> list[dict]:
              "listed": m.id in fixed} for m in c.metas.values()]
 
 
-@app.get("/api/papers")
-def papers() -> list[dict]:
-    return _paper_rows(get_corpus())
-
-
 _DEFAULT_PORTS = {"http": ":80", "https": ":443"}
 
 
@@ -178,14 +173,31 @@ def guard_ask(request: Request, x_api_token: str | None = Header(default=None)) 
         _count(get_limiter(), request, "Too many questions; try again later.")
 
 
-def guard_site(request: Request, x_api_token: str | None = Header(default=None)) -> None:
-    """Refuse cross-site browser requests, then require the shared token when one is configured."""
+# Sec-Fetch-Site values a browser sends for this server's own page (same-origin) and for a typed URL or a bookmark
+# (none). A link, <img> or <script> on another site sends cross-site (or same-site, from another port or subdomain).
+_OWN_FETCH_SITES = {"same-origin", "none"}
+
+
+def refuse_cross_site(request: Request) -> None:
+    """403 for a browser request made by another site's page. Needs no token, so plain links (PDFs) can use it.
+
+    A browser sends Origin with every cross-site POST, but not with a cross-site GET (an <img>, a link, a navigation);
+    it does send Sec-Fetch-Site on both. A request with neither header (curl, the CLI, tests, old browsers) passes.
+    """
+    fetch_site = request.headers.get("sec-fetch-site")
+    if fetch_site is not None and fetch_site.strip().lower() not in _OWN_FETCH_SITES:
+        raise HTTPException(403, "Cross-origin requests are not allowed.")
     origin = request.headers.get("origin")
     if origin is not None:
         scheme, sep, netloc = origin.partition("://")
         same = sep and _origin_key(scheme.lower(), netloc) == _origin_key(request.url.scheme, request.headers.get("host", ""))
         if not same:
             raise HTTPException(403, "Cross-origin requests are not allowed.")
+
+
+def guard_site(request: Request, x_api_token: str | None = Header(default=None)) -> None:
+    """Refuse cross-site browser requests, then require the shared token when one is configured."""
+    refuse_cross_site(request)
     if settings.api_token is not None:
         expected = settings.api_token.get_secret_value().encode()
         if x_api_token is None or not secrets.compare_digest(x_api_token.encode(), expected):
@@ -208,10 +220,17 @@ def _count(limiter: RateLimiter, request: Request, refusal: str) -> None:
 def guard_pdf(request: Request) -> None:
     """Limit PDF requests per visitor: each one sends megabytes and may rebuild the file with highlights.
 
-    No token here: the citation links are plain links, which cannot send a header, and the papers are public.
+    No token here: the citation links are plain links, which cannot send a header, and the papers are public. Another
+    site's links are refused first, so they cannot use up a visitor's PDF budget.
     """
+    refuse_cross_site(request)
     if settings.pdf_limit_per_hour:
         _count(get_pdf_limiter(), request, "Too many PDF requests; try again later.")
+
+
+@app.get("/api/papers", dependencies=[Depends(refuse_cross_site)])
+def papers() -> list[dict]:
+    return _paper_rows(get_corpus())
 
 
 def _history(req: AskRequest, corpus: Corpus) -> list:
@@ -314,7 +333,7 @@ def _digest_json(made: dict | None) -> dict | None:
     return {**made, "papers": [{**p, "added": p["id"] in have} for p in made["papers"]]}
 
 
-@app.get("/api/digest")
+@app.get("/api/digest", dependencies=[Depends(refuse_cross_site)])
 def saved_digest() -> dict:
     """The last digest made (null when there is none), and the choice a new one would be made for. Asks arXiv
     nothing."""

@@ -168,3 +168,45 @@ def test_serve_starts_uvicorn_on_all_interfaces(monkeypatch):
     assert serve.main() == 0
     assert started["app"] == "app.main:app" and started["host"] == "0.0.0.0" and started["port"] == 9000
     assert started["proxy_headers"] is True
+
+
+CROSS_SITE_URLS = ["/api/arxiv/search?q=attention", "/api/papers", "/api/digest", "/api/papers/1111.0001/pdf",
+                   "/api/papers/1111.0001/locate?quote=abc"]
+
+
+def test_cross_site_get_is_refused(client, monkeypatch):
+    """A link, <img> or <script> on another site's page sends no Origin on a GET, but it does send Sec-Fetch-Site."""
+    write_pdf(arxiv.paper_dir("1111.0001") / "paper.pdf", PAGES)
+    monkeypatch.setattr(arxiv, "search", lambda *a, **k: ([], 0))  # the allowed search must not reach arXiv
+    for url in CROSS_SITE_URLS:
+        for site in ("cross-site", "same-site", "Cross-Site"):
+            assert client.get(url, headers={"Sec-Fetch-Site": site}).status_code == 403, (url, site)
+        for site in ("same-origin", "none"):  # the page's own requests; a typed URL or a bookmark
+            assert client.get(url, headers={"Sec-Fetch-Site": site}).status_code == 200, (url, site)
+        assert client.get(url).status_code == 200, url  # no header: curl, the CLI, old browsers
+
+
+def test_cross_site_get_is_refused_with_a_token_set_and_pdfs_still_need_none(client, monkeypatch):
+    write_pdf(arxiv.paper_dir("1111.0001") / "paper.pdf", PAGES)
+    monkeypatch.setattr(settings, "api_token", SecretStr("t"))
+    assert client.get("/api/papers/1111.0001/pdf", headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+    assert client.get("/api/papers/1111.0001/pdf", headers={"Sec-Fetch-Site": "same-origin"}).status_code == 200
+    assert client.get("/api/papers", headers={"Sec-Fetch-Site": "same-origin"}).status_code == 200
+
+
+def test_refused_cross_site_pdf_does_not_use_the_pdf_budget(client, monkeypatch):
+    write_pdf(arxiv.paper_dir("1111.0001") / "paper.pdf", PAGES)
+    monkeypatch.setattr(settings, "pdf_limit_per_hour", 1)
+    for url in ("/api/papers/1111.0001/pdf", "/api/papers/1111.0001/locate"):
+        for _ in range(3):
+            assert client.get(url, headers={"Sec-Fetch-Site": "cross-site"}).status_code == 403
+    assert client.get("/api/papers/1111.0001/pdf").status_code == 200
+
+
+def test_cross_site_post_is_refused_by_sec_fetch_site_too(client):
+    r = client.post("/api/ask", json={"question": "widgets hum", "verify": False},
+                    headers={"Sec-Fetch-Site": "cross-site"})
+    assert r.status_code == 403
+    r = client.post("/api/ask", json={"question": "widgets hum", "verify": False},
+                    headers={"Sec-Fetch-Site": "same-origin"})
+    assert r.status_code == 200
