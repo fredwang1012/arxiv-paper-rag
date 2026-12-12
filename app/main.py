@@ -170,7 +170,20 @@ def guard_ask(request: Request, x_api_token: str | None = Header(default=None)) 
     """guard_site, then the limit on questions."""
     guard_site(request, x_api_token)
     if settings.ask_limit_per_hour or settings.ask_limit_per_day:
-        _count(get_limiter(), request, "Too many questions; try again later.")
+        limiter = get_limiter()
+        stamp = _count(limiter, request, "Too many questions; try again later.")
+        request.state.question = (limiter, _client(request), stamp)
+
+
+def _refund_question(request: Request) -> None:
+    """The question failed before the model wrote any of the answer: it does not use up the visitor's limits.
+
+    Not for a refusal or a failure after the answer began, which can be billed.
+    """
+    limiter, client, stamp = getattr(request.state, "question", (None, None, None))
+    request.state.question = (None, None, None)  # once only
+    if limiter is not None:
+        limiter.refund(client, stamp)
 
 
 # Sec-Fetch-Site values a browser sends for this server's own page (same-origin) and for a typed URL or a bookmark
@@ -211,10 +224,16 @@ def guard_library(request: Request, x_api_token: str | None = Header(default=Non
         raise HTTPException(403, "Adding and removing papers is switched off on this server (ADD_PAPERS=false).")
 
 
-def _count(limiter: RateLimiter, request: Request, refusal: str) -> None:
-    wait = limiter.check(request.client.host if request.client else "unknown")
+def _client(request: Request) -> str:
+    return request.client.host if request.client else "unknown"
+
+
+def _count(limiter: RateLimiter, request: Request, refusal: str) -> float:
+    """Record one request and return its stamp, or refuse it with 429 when a limit is reached."""
+    wait, stamp = limiter.admit(_client(request))
     if wait is not None:
         raise HTTPException(429, refusal, headers={"Retry-After": str(max(1, int(wait) + 1))})
+    return stamp
 
 
 def guard_pdf(request: Request) -> None:
@@ -244,21 +263,23 @@ def _history(req: AskRequest, corpus: Corpus) -> list:
 
 
 @app.post("/api/ask", dependencies=[Depends(guard_ask)])
-def ask_endpoint(req: AskRequest) -> dict:
+def ask_endpoint(req: AskRequest, request: Request) -> dict:
     corpus = get_corpus()
-    history = _history(req, corpus)
+    try:
+        history = _history(req, corpus)
+    except HTTPException:
+        _refund_question(request)
+        raise
     try:
         agentic = settings.agentic if req.agentic is None else req.agentic
         return answer_json(ask(req.question, corpus, get_llm(), req.k, verify=settings.verify and req.verify,
                                agentic=agentic, history=history))
-    except LLMUnavailable as e:
-        raise HTTPException(503, error_message(e))
-    except LLMTransient as e:
-        raise HTTPException(503, error_message(e))
-    except LLMRefusal as e:
+    except LLMRefusal as e:  # billed like an answer: still counted
         return JSONResponse({"error": "refused", "detail": error_message(e)}, status_code=422)
     except LLMError as e:
-        raise HTTPException(502, error_message(e))
+        _refund_question(request)
+        status = 503 if isinstance(e, (LLMUnavailable, LLMTransient)) else 502
+        raise HTTPException(status, error_message(e))
 
 
 def _arxiv_failure(e: Exception) -> HTTPException:
@@ -390,19 +411,36 @@ def _wire(event: dict) -> dict:
 
 
 @app.post("/api/ask/stream", dependencies=[Depends(guard_ask)])
-def ask_stream(req: AskRequest) -> StreamingResponse:
+def ask_stream(req: AskRequest, request: Request) -> StreamingResponse:
     """The same question as /api/ask, answered as a stream of JSON lines (the events of app.stream).
 
     The reply is 200 once the request is accepted; a model failure after that arrives as the last event, of type
     "error". The last event is otherwise "done", holding the answer as /api/ask returns it.
     """
     corpus, llm = get_corpus(), get_llm()
-    history = _history(req, corpus)
+    try:
+        history = _history(req, corpus)
+    except HTTPException:
+        _refund_question(request)
+        raise
     agentic = settings.agentic if req.agentic is None else req.agentic
+    began = threading.Event()  # the model has started writing the answer
+
+    def on_event(emit, event: dict) -> None:
+        if event["type"] == "text":
+            began.set()
+        emit(_wire(event))
 
     def run(emit) -> dict:
-        return answer_json(ask(req.question, corpus, llm, req.k, verify=settings.verify and req.verify,
-                               agentic=agentic, emit=lambda event: emit(_wire(event)), history=history))
+        try:
+            return answer_json(ask(req.question, corpus, llm, req.k, verify=settings.verify and req.verify,
+                                   agentic=agentic, emit=lambda event: on_event(emit, event), history=history))
+        except LLMRefusal:
+            raise
+        except LLMError:
+            if not began.is_set():
+                _refund_question(request)
+            raise
 
     lines = (json.dumps(event, ensure_ascii=False) + "\n" for event in stream.events(run))
     # no-store: an answer is not for caches; X-Accel-Buffering: ask a proxy in front not to hold the lines back

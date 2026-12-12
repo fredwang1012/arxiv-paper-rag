@@ -3,11 +3,13 @@ import pytest
 from fastapi.testclient import TestClient
 from pydantic import SecretStr
 
-from app import arxiv, main, pdflocate, serve
+from app import arxiv, main, pdflocate, ratelimit, serve
 from app.config import Settings, settings
+from app.llm import LLMError, LLMRefusal, LLMTransient, LLMUnavailable
 from app.ratelimit import DAY, HOUR, RateLimiter
 from tests.test_answer import make_corpus
 from tests.test_pdflocate import PAGES, write_pdf
+from tests.test_stream import StreamingLLM, lines
 from tests.test_surfaces import good_llm
 
 
@@ -210,3 +212,100 @@ def test_cross_site_post_is_refused_by_sec_fetch_site_too(client):
     r = client.post("/api/ask", json={"question": "widgets hum", "verify": False},
                     headers={"Sec-Fetch-Site": "same-origin"})
     assert r.status_code == 200
+
+
+# ---------- AR-2: idle clients are forgotten, failed questions are not counted ----------
+
+def test_idle_clients_are_forgotten():
+    clock = Clock()
+    rl = RateLimiter(per_client_hour=5, per_day=0, clock=clock)
+    for i in range(2000):
+        assert rl.check(f"visitor-{i}") is None
+    clock.t += 2 * HOUR
+    assert rl.check("x") is None
+    assert list(rl._clients) == ["x"]
+
+
+def test_a_full_table_forgets_idle_clients_at_once(monkeypatch):
+    monkeypatch.setattr(ratelimit, "MAX_CLIENTS", 10)
+    clock = Clock()
+    rl = RateLimiter(per_client_hour=5, per_day=0, clock=clock)
+    for i in range(10):
+        rl.check(f"old-{i}")
+    clock.t += HOUR  # an hour since they asked, but not since the last sweep
+    for i in range(3):
+        rl.check(f"new-{i}")
+    assert sorted(rl._clients) == ["new-0", "new-1", "new-2"]
+
+
+def test_a_client_that_is_still_counted_is_kept():
+    clock = Clock()
+    rl = RateLimiter(per_client_hour=1, per_day=0, clock=clock)
+    assert rl.check("a") is None
+    clock.t += HOUR - 1
+    rl.check("b")
+    clock.t += 2  # the sweep is due, a's question is just over an hour old, b's is not
+    rl.check("c")
+    assert sorted(rl._clients) == ["b", "c"]
+    assert rl.check("b") is not None  # b's limit still holds
+
+
+def test_refund_gives_back_the_hourly_and_the_daily_slot():
+    clock = Clock()
+    rl = RateLimiter(per_client_hour=1, per_day=1, clock=clock)
+    wait, stamp = rl.admit("a")
+    assert wait is None and stamp == clock.t
+    assert rl.check("a") is not None and rl.check("b") is not None
+    rl.refund("a", stamp)
+    assert rl.check("b") is None
+
+
+def _ask(client, path="/api/ask"):
+    r = client.post(path, json={"question": "widgets hum", "verify": False, "agentic": False})
+    return r.status_code if path == "/api/ask" else lines(r)[-1]["type"]
+
+
+@pytest.mark.parametrize("exc,status", [(LLMTransient("x"), 503), (LLMUnavailable("x"), 503), (LLMError("x"), 502)])
+def test_failed_question_is_not_counted(client, monkeypatch, exc, status):
+    monkeypatch.setattr(settings, "ask_limit_per_hour", 1)
+    monkeypatch.setattr(settings, "ask_limit_per_day", 1)
+    monkeypatch.setattr(main, "_llm", StreamingLLM(fail=exc))
+    assert _ask(client) == status
+    assert _ask(client, "/api/ask/stream") == "error"
+    monkeypatch.setattr(main, "_llm", good_llm())
+    assert _ask(client) == 200  # neither failure used the visitor's hour or the server's day
+    assert _ask(client) == 429
+
+
+def test_refused_question_is_counted(client, monkeypatch):
+    """A refusal is billed like an answer (Anthropic's refusal docs), so it uses the slot."""
+    monkeypatch.setattr(settings, "ask_limit_per_hour", 1)
+    monkeypatch.setattr(main, "_llm", StreamingLLM(fail=LLMRefusal("no")))
+    assert _ask(client) == 422
+    monkeypatch.setattr(main, "_llm", good_llm())
+    assert _ask(client) == 429
+
+
+class FailsMidAnswer(StreamingLLM):
+    """Writes part of the answer, then the connection drops: that output can be billed."""
+
+    def answer(self, question, passages, on_text=None):
+        on_text("Widgets ")
+        raise LLMTransient("dropped")
+
+
+def test_streamed_failure_after_the_answer_began_is_counted(client, monkeypatch):
+    monkeypatch.setattr(settings, "ask_limit_per_hour", 1)
+    monkeypatch.setattr(main, "_llm", FailsMidAnswer())
+    assert _ask(client, "/api/ask/stream") == "error"
+    monkeypatch.setattr(main, "_llm", good_llm())
+    assert _ask(client) == 429
+
+
+def test_question_with_a_bad_history_is_not_counted(client, monkeypatch):
+    monkeypatch.setattr(settings, "ask_limit_per_hour", 1)
+    turn = {"question": "q", "answer": "a", "passages": ["no-such-chunk#c9"]}
+    for path in ("/api/ask", "/api/ask/stream"):
+        r = client.post(path, json={"question": "widgets hum", "verify": False, "history": [turn]})
+        assert r.status_code in (409, 422), r.status_code
+    assert _ask(client) == 200
