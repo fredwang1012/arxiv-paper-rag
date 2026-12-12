@@ -134,7 +134,7 @@ def test_cite_ref_label_formatting_and_math(tmp_path):
                  "Inline $x^2 + y$ and display $E = mc^2$ and $a = b$ done.")
 
 
-def test_figures_and_tables_keep_only_captions(tmp_path):
+def test_figures_keep_only_captions_and_tables_also_their_rows(tmp_path):
     body = (
         "\\section{Results}\nBefore.\n"
         "\\begin{figure}[t]\\centering\\includegraphics{x.png}\\caption{Overview of \\textit{TACO}.}"
@@ -143,7 +143,7 @@ def test_figures_and_tables_keep_only_captions(tmp_path):
         "After."
     )
     t = latex_sections(make_tar(tmp_path, {"a.tex": doc(body)}))[0][1]
-    assert t == "Before. Overview of TACO. Scores After."
+    assert t == "Before. Overview of TACO. a b Scores After."
 
 
 def test_preamble_and_bibliography_removed(tmp_path):
@@ -323,3 +323,59 @@ def test_chapters_number_their_sections_and_parts_are_not_numbered(tmp_path):
     assert [p for p, _ in s] == [
         ["Theory", "1 Basics"], ["Theory", "1 Basics", "1.1 Sets"], ["Theory", "1 Basics", "1.1 Sets", "1.1.1 Maps"],
         ["Theory", "Interlude"], ["Theory", "2 More"], ["Theory", "2 More", "2.1 Again"], ["Theory", "A Proofs"]]
+
+
+# ---------- AR-5: table contents, and box arguments ----------
+
+def _text(tmp_path, body: str) -> str:
+    return latex_sections(make_tar(tmp_path, {"a.tex": doc("\\section{R}\n" + body)}))[0][1]
+
+
+def test_table_keeps_its_caption_and_rows(tmp_path):
+    body = ("Text.\n\\begin{table}[t]\\centering\\caption{Accuracy.}\\label{t:a}\n"
+            "\\begin{tabular}{@{}l c c@{}}\\toprule Model & Acc & F1 \\\\ \\midrule\n"
+            "A & 91.2 & 88.0 \\\\\nB & \\textbf{93.4} & 90.1 \\\\[2pt] \\bottomrule\\end{tabular}\\end{table}\nAfter.")
+    assert _text(tmp_path, body) == "Text. Accuracy. Model Acc F1 A 91.2 88.0 B 93.4 90.1 After."
+
+
+def test_bare_tabular_leaves_no_column_spec_or_rules(tmp_path):
+    t = _text(tmp_path, "\\begin{tabular}{lcc}\\hline Model & Acc & F1 \\\\ \\hline A & 91.2 & 88.0 \\\\ \\end{tabular}")
+    assert t == "Model Acc F1 A 91.2 88.0"
+
+
+def test_table_spans_rules_and_escapes(tmp_path):
+    body = ("\\begin{table}\\begin{tabularx}{\\linewidth}{lXr}\n"
+            "\\multicolumn{2}{c}{\\textbf{Setting}} & Score \\\\ \\cmidrule(lr){1-2}\n"
+            "\\multirow[t]{2}{*}{Ours} & R\\&D & 1.0 \\\\ \\cline{2-3}\n"
+            "\\rowcolor[gray]{0.9} & \\makecell{two \\\\ lines} & 2.0 \\tabularnewline\n"
+            "\\end{tabularx}\\caption{Spans.}\\end{table}")
+    t = _text(tmp_path, body)
+    assert t == "Setting Score Ours R&D 1.0 two lines 2.0 Spans."
+    assert "\\\\" not in t and "lXr" not in t and "linewidth" not in t
+
+
+def test_nested_tabular_and_longtable(tmp_path):
+    body = ("\\begin{table}\\begin{tabular}{ll}a & \\begin{tabular}[c]{@{}c@{}}x\\\\y\\end{tabular} \\\\ "
+            "\\end{tabular}\\end{table}\n\\begin{longtable}[c]{ll}\\caption{Long.}\\\\ h1 & h2 \\\\ \\endhead "
+            "v1 & v2 \\\\ \\end{longtable}")
+    assert _text(tmp_path, body) == "a x y Long. h1 h2 v1 v2"
+
+
+def test_one_table_is_capped(tmp_path):
+    rows = "".join(f"r{i} & {i}.0 \\\\ " for i in range(3000))
+    t = _text(tmp_path, "\\begin{tabular}{ll}" + rows + "\\end{tabular} After.")
+    assert len(t) < latex.MAX_TABLE_CHARS + 100 and t.endswith("After.")
+
+
+def test_unclosed_table_pieces_are_fast(tmp_path):
+    body = ("\\begin{tabular}{ll}" + "\\multicolumn{2}{c}{" * 20000 + "x") * 2
+    start = time.monotonic()
+    _text(tmp_path, body)
+    assert time.monotonic() - start < 5
+
+
+def test_box_arguments_do_not_leak(tmp_path):
+    body = ("\\begin{minipage}[t]{0.5\\textwidth}x\\end{minipage} "
+            "\\begin{multicols}{2}y\\end{multicols} \\begin{adjustbox}{width=\\textwidth}z\\end{adjustbox}")
+    t = _text(tmp_path, body)
+    assert t == "x y z"

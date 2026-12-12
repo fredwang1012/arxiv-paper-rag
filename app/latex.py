@@ -385,20 +385,154 @@ def _math_closer(m: re.Match) -> str:
     return {"\\[": "\\]", "\\(": "\\)"}.get(m.group(0)) or "\\end{" + m.group(1) + "}"
 
 
-def _captions(m: re.Match, inner: str) -> str:
-    """Keep only the \\caption{} text of a figure or table environment."""
+# ---------- tables ----------
+
+# The environments that hold table rows. array is left out: it is nearly always a matrix inside math.
+_TABULARS = r"tabular\*?|tabularx|tabulary|longtable\*?|supertabular\*?|xtabular\*?"
+_TAB_TOKEN = re.compile(r"\\(begin|end)\s*\{(" + _TABULARS + r")\}")
+_TAB_WIDTH = {"tabular*", "tabularx", "tabulary", "supertabular*", "xtabular*"}  # a width before the column spec
+# Rules and spacing between rows: dropped. Each has its own argument shape, so a cell like {\bf A} after \hline stays.
+_TAB_RULES = re.compile(
+    r"\\(?:hline|hdashline|endhead|endfirsthead|endfoot|endlastfoot|morecmidrules)(?![A-Za-z])"
+    r"|\\(?:toprule|midrule|bottomrule|addlinespace)(?![A-Za-z])(?:\s*\[[^\]\n]{0,50}\])?"
+    r"|\\(?:cline|hhline|rowcolor|cellcolor|cmidrule)(?![A-Za-z])\s*(?:\[[^\]\n]{0,50}\])?\s*(?:\([^)\n]{0,20}\))?"
+    r"\s*\{[^{}]{0,100}\}"
+    r"|\\specialrule\s*(?:\{[^{}]{0,50}\}\s*){3}"
+    r"|\\rule\s*(?:\[[^\]\n]{0,50}\])?\s*(?:\{[^{}]{0,50}\}\s*){2}")
+_TAB_SPAN = re.compile(r"\\(multicolumn|multirow|makecell|shortstack|thead|caption)\*?(?![A-Za-z])\s*")
+_SPAN_ARGS = {"multicolumn": "mm", "multirow": "ommo"}  # the arguments before the cell text; others: one [..]
+MAX_TABLE_CHARS = 4_000  # one table's text: a huge results table must not crowd out the prose around it
+MAX_TABLE_TOKENS = 2_000
+# A converted table is marked so a float can keep it with its caption; the marks are removed after that.
+_ROWS_OPEN, _ROWS_CLOSE = "\x01", "\x02"
+
+
+def _skip_args(text: str, pos: int, shape: str) -> int:
+    """Index after the arguments at pos: shape has "o" for an optional [..] and "m" for a {..} group."""
+    for kind in shape:
+        while pos < len(text) and text[pos].isspace():
+            pos += 1
+        if kind == "o":
+            if text.startswith("[", pos):
+                end = text.find("]", pos, pos + 200)
+                pos = end + 1 if end >= 0 else pos
+        elif text.startswith("{", pos):
+            pos = _braced(text, pos)[1]
+    return pos
+
+
+def _spans(text: str) -> str:
+    """\\multicolumn{n}{spec}{X}, \\multirow[pos]{n}{width}[fix]{X}, \\makecell[c]{X} and a longtable's \\caption{X}
+    become X (a \\\\ inside X stays inside its brace group, so it does not end the row)."""
     out, pos = [], 0
+    for m in _TAB_SPAN.finditer(text):
+        if m.start() < pos:
+            continue
+        at = _skip_args(text, m.end(), _SPAN_ARGS.get(m.group(1), "o"))
+        if at >= len(text):  # an argument never closed: the rest stays as it is (and is not scanned again)
+            break
+        if not text.startswith("{", at):
+            continue
+        cell, end = _braced(text, at)
+        out += [text[pos:m.start()], cell]
+        pos = end
+    out.append(text[pos:])
+    return "".join(out)
+
+
+def _rows(text: str) -> list[list[str]]:
+    """Cut a table body into rows at \\\\ and cells at &, but not inside braces (\\makecell{a \\\\ b}) or at \\&."""
+    rows, cells, cell, depth, i = [], [], [], 0, 0
+    while i < len(text):
+        ch = text[i]
+        if ch == "\\":
+            if depth == 0 and text.startswith("\\\\", i):
+                cells.append("".join(cell))
+                rows.append(cells)
+                cells, cell = [], []
+                i = _skip_args(text, i + 2, "o")
+                continue
+            cell.append(text[i:i + 2])
+            i += 2
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth = max(0, depth - 1)
+        elif ch == "&" and depth == 0:
+            cells.append("".join(cell))
+            cell = []
+            i += 1
+            continue
+        cell.append(ch)
+        i += 1
+    cells.append("".join(cell))
+    rows.append(cells)
+    return rows
+
+
+def _table_text(name: str, inner: str) -> str:
+    """A tabular's rows as plain lines, cells joined by spaces so they read as the PDF's words do."""
+    body = inner[_skip_args(inner, 0, "omm" if name in _TAB_WIDTH else "om"):]  # position, width, column spec
+    body = _spans(_TAB_RULES.sub(" ", body.replace("\\tabularnewline", "\\\\")))
+    lines = [" ".join(c.strip() for c in row if c.strip()) for row in _rows(body)]
+    text = "\n".join(line for line in lines if line)[:MAX_TABLE_CHARS]
+    return f"\n{_ROWS_OPEN}{text}{_ROWS_CLOSE}\n"
+
+
+def _tables(text: str) -> str:
+    """Every tabular-like environment turned into its rows, inner ones first. Linear: one pass over the begin and
+    end markers with a stack; an end that matches no open table is left alone, and so is an unclosed begin."""
+    levels: list[list[str]] = [[]]
+    stack: list[re.Match] = []
+    pos = 0
+    for count, t in enumerate(_TAB_TOKEN.finditer(text)):
+        if count >= MAX_TABLE_TOKENS:
+            break
+        if t.group(1) == "begin":
+            levels[-1].append(text[pos:t.start()])
+            stack.append(t)
+            levels.append([])
+            pos = t.end()
+        elif stack and stack[-1].group(2) == t.group(2):
+            levels[-1].append(text[pos:t.start()])
+            opener, inner = stack.pop(), "".join(levels.pop())
+            levels[-1].append(_table_text(opener.group(2), inner))
+            pos = t.end()
+    levels[-1].append(text[pos:])
+    while stack:  # unclosed: put the opener back as it was
+        opener, inner = stack.pop(), "".join(levels.pop())
+        levels[-1].append(opener.group(0) + inner)
+    return "".join(levels[0])
+
+
+def _captions(m: re.Match, inner: str) -> str:
+    """Keep the \\caption{} text of a figure, and of a table also its rows, in the order they come."""
+    keep_rows = "table" in m.group(1)
+    found, pos = [], 0
     for c in re.finditer(r"\\caption\*?(?:\s*" + _OPT_ML + r")?\s*(?=\{)", inner):
         if c.start() < pos:
             continue
         cap, pos = _braced(inner, c.end())
-        out.append(cap)
+        found.append((c.start(), cap))
+    if keep_rows:
+        found += [(r.start(), r.group(1)) for r in re.finditer(f"{_ROWS_OPEN}([^{_ROWS_CLOSE}]*){_ROWS_CLOSE}", inner)]
+    out = [text for _, text in sorted(found, key=lambda f: f[0])]
     return "\n\n" + "\n\n".join(out) + "\n\n" if out else "\n\n"
 
 
+# Environments whose opener takes a width or a setting in braces, which is not text:
+# \begin{minipage}[t]{0.5\textwidth}
+_BOXES = re.compile(r"\\begin\s*\{(?:minipage|multicols\*?|adjustbox|subfigure|subtable|tabular\*|tabularx|tabulary"
+                    r"|wrapfigure|wraptable)\}(?:\s*" + _OPT_ML + r"){0,3}"
+                    r"\s*\{[^{}]{0,200}(?:\{[^{}]{0,200}\}[^{}]{0,200}){0,5}\}")
+
+
 def clean_text(raw: str) -> str:
-    """Light LaTeX-to-text: math kept as $...$, citations and refs replaced, formatting macros unwrapped."""
-    text = _replace_pairs(raw, _FLOAT_OPEN, lambda m: "\\end{" + m.group(1) + "}", _captions)
+    """Light LaTeX-to-text: math kept as $...$, citations and refs replaced, formatting macros unwrapped, tables as
+    rows of words."""
+    text = _replace_pairs(_tables(raw), _FLOAT_OPEN, lambda m: "\\end{" + m.group(1) + "}", _captions)
+    text = text.replace(_ROWS_OPEN, " ").replace(_ROWS_CLOSE, " ")  # a table outside a float keeps its rows
     maths: list[str] = []
 
     def stash(inner: str) -> str:
@@ -422,6 +556,7 @@ def clean_text(raw: str) -> str:
         text = new
     text = re.sub(r"\\(?:vspace|hspace|vskip|hskip)\*?\s*\{[^{}]*\}", " ", text)
     text = re.sub(r"\\item\b\s*(?:" + _OPT_ML + r")?", "\n- ", text)
+    text = _BOXES.sub(" ", text)
     text = re.sub(r"\\(?:begin|end)\s*\{[^{}]*\}(?:" + _OPT_ML + r")?", " ", text)
     text = text.replace("\\\\", " ").replace("~", " ").replace("``", '"').replace("''", '"')
     text = re.sub(r"\\([%&_#$])", r"\1", text)
