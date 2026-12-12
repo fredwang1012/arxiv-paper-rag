@@ -20,8 +20,10 @@ from app.sections import Section, load_sections
 
 log = logging.getLogger(__name__)
 
-SCHEMA = 2  # bump when the parser or chunker output changes, so cached chunks are rebuilt
+SCHEMA = 3  # bump when the parser or chunker output changes, so cached chunks are rebuilt
 # 2: an abstract given as a macro (\abstract{...}) is read
+# 3: \subfile, \import and brace-less \input are inlined, \chapter is a heading, tables keep their rows, and a
+#    LaTeX parse with far less text than the PDF uses the PDF
 
 
 class Corpus:

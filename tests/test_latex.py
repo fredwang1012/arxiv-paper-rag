@@ -262,3 +262,64 @@ def test_abstract_ends_at_first_closer_after_opener(tmp_path):
 def test_heading_and_caption_followed_by_long_whitespace_are_fast(tmp_path):
     _parses_fast(tmp_path, ("\\section" + " " * 200_000 + "\n") + "\\begin{figure}\\caption" + " " * 200_000
                  + "\\end{figure}\n\\cite" + " " * 200_000)
+
+
+# ---------- AR-4: other ways of pulling in files, and chapters ----------
+
+def test_braceless_input(tmp_path):
+    files = {"main.tex": doc("\\input intro\n\\input sec/model.tex\n"),
+             "intro.tex": "\\section{Intro}\nHello world.", "sec/model.tex": "\\section{Model}\nModel text."}
+    s = by_path(latex_sections(make_tar(tmp_path, files)))
+    assert s["1 Intro"] == "Hello world." and s["2 Model"] == "Model text."
+
+
+def test_inputenc_and_friends_are_not_includes(tmp_path):
+    files = {"main.tex": doc("\\section{A}\nText.", "\\usepackage[utf8]{inputenc}\n"), "inputenc.tex": "WRONG"}
+    assert by_path(latex_sections(make_tar(tmp_path, files))) == {"1 A": "Text."}
+
+
+def test_subfile_child_is_inlined_without_its_own_preamble(tmp_path):
+    child = ("\\documentclass[../main.tex]{subfiles}\n\\usepackage{childonly}\n\\begin{document}\n"
+             "\\section{Intro}\nHello world.\n\\end{document}\n")
+    files = {"main.tex": doc("\\subfile{sec/intro}\n\\section{After}\nMore text.", "\\usepackage{subfiles}\n"),
+             "sec/intro.tex": child}
+    s = by_path(latex_sections(make_tar(tmp_path, files)))
+    assert s == {"1 Intro": "Hello world.", "2 After": "More text."}
+
+
+def test_a_subfile_child_is_never_the_main_file(tmp_path):
+    child = ("\\documentclass[../paper.tex]{subfiles}\n\\begin{document}\n\\section{Intro}\n"
+             + "Long child text. " * 100 + "\n\\end{document}\n")
+    files = {"paper.tex": doc("\\subfile{sections/intro}\n\\section{Short}\nshort"), "sections/intro.tex": child}
+    s = latex_sections(make_tar(tmp_path, files))
+    assert [p for p, _ in s] == [["1 Intro"], ["2 Short"]]
+
+
+def test_import_and_subimport(tmp_path):
+    files = {
+        "main.tex": doc("\\import{chapters/}{one}\n\\subimport*{extra}{two.tex}"),
+        "chapters/one.tex": "\\section{One}\nFirst \\subimport{parts/}{bit}",
+        "chapters/parts/bit.tex": "imported bit.",
+        "extra/two.tex": "\\section{Two}\nSecond.",
+    }
+    s = by_path(latex_sections(make_tar(tmp_path, files)))
+    assert s == {"1 One": "First imported bit.", "2 Two": "Second."}
+
+
+def test_input_if_file_exists(tmp_path):
+    files = {"main.tex": doc("\\InputIfFileExists{intro}{}{}"), "intro.tex": "\\section{Intro}\nHello."}
+    assert by_path(latex_sections(make_tar(tmp_path, files))) == {"1 Intro": "Hello."}
+
+
+def test_chapter_only_paper(tmp_path):
+    s = latex_sections(make_tar(tmp_path, {"main.tex": doc("\\chapter{One}\nChapter prose.")}))
+    assert s == [(["1 One"], "Chapter prose.")]
+
+
+def test_chapters_number_their_sections_and_parts_are_not_numbered(tmp_path):
+    body = ("\\part{Theory}\n\\chapter{Basics}\nb\n\\section{Sets}\ns\n\\subsection{Maps}\nm\n"
+            "\\chapter*{Interlude}\ni\n\\chapter{More}\nx\n\\section{Again}\na\n\\appendix\n\\chapter{Proofs}\np")
+    s = latex_sections(make_tar(tmp_path, {"main.tex": doc(body)}))
+    assert [p for p, _ in s] == [
+        ["Theory", "1 Basics"], ["Theory", "1 Basics", "1.1 Sets"], ["Theory", "1 Basics", "1.1 Sets", "1.1.1 Maps"],
+        ["Theory", "Interlude"], ["Theory", "2 More"], ["Theory", "2 More", "2.1 Again"], ["Theory", "A Proofs"]]

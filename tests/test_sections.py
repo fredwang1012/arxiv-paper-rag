@@ -61,3 +61,33 @@ def test_meta_that_is_not_an_object_leaves_the_folder_name_as_the_id(tmp_path):
 
 def test_nothing_usable_gives_empty_list(tmp_path):
     assert load_sections(tmp_path) == []
+
+
+def test_thin_latex_falls_back_to_pdf(tmp_path, monkeypatch, caplog):
+    from app import sections
+    monkeypatch.setattr(sections, "latex_sections", lambda folder: [(["Abstract"], "A short abstract.")])
+    monkeypatch.setattr(sections, "pdf_sections", lambda folder: [(["p. 1"], "word " * 2000)])
+    with caplog.at_level("WARNING"):
+        s = load_sections(tmp_path)
+    assert [(x.path, x.source) for x in s] == [(["p. 1"], "pdf")]
+    assert "using the PDF" in caplog.text
+
+
+def test_latex_with_most_of_the_pdf_text_is_kept(tmp_path, monkeypatch):
+    from app import sections
+    monkeypatch.setattr(sections, "latex_sections", lambda folder: [(["1 Intro"], "word " * 700)])
+    monkeypatch.setattr(sections, "pdf_sections", lambda folder: [(["p. 1"], "word " * 2000)])
+    assert [x.source for x in load_sections(tmp_path)] == ["latex"]
+
+
+def test_short_paper_keeps_its_latex_and_a_broken_pdf_does_not_lose_it(tmp_path, monkeypatch):
+    from app import sections
+    monkeypatch.setattr(sections, "latex_sections", lambda folder: [(["1 Intro"], "hello")])
+    monkeypatch.setattr(sections, "pdf_sections", lambda folder: [(["p. 1"], "a much longer page of words")])
+    assert [x.source for x in load_sections(tmp_path)] == ["latex"]  # the PDF is too short to compare
+
+    def broken(folder):
+        raise RuntimeError("damaged")
+
+    monkeypatch.setattr(sections, "pdf_sections", broken)
+    assert [x.source for x in load_sections(tmp_path)] == ["latex"]

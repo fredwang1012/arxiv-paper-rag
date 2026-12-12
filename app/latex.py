@@ -1,6 +1,7 @@
 """Turn a paper's LaTeX source (gzipped tar or single gzipped .tex) into (section path, plain text) pairs."""
 import gzip
 import logging
+import posixpath
 import re
 import tarfile
 import zlib
@@ -20,7 +21,8 @@ MAX_INLINE_OPS = 2_000
 MAX_BODY_CHARS = 8_000_000
 MAX_SECTION_CHARS = 2_000_000
 MAX_UNWRAP_PASSES = 20
-_LEVELS = {"section": 0, "subsection": 1, "subsubsection": 2}
+# \part and \chapter (books, theses, report-class papers) sit above \section; a part is not numbered in the path
+_LEVELS = {"part": 0, "chapter": 1, "section": 2, "subsection": 3, "subsubsection": 4}
 _PREFERRED_MAIN = ("main.tex", "ms.tex")
 # an optional [...] argument: bounded and single-line, so an unclosed "[" cannot make a pattern scan far
 _OPT = r"\[[^\]\n]{0,200}\]"
@@ -42,7 +44,10 @@ def _strip_comments(text: str) -> str:
 
 
 def _norm(name: str) -> str:
-    return PurePosixPath(name.replace("\\", "/")).as_posix().removeprefix("./").lstrip("/")
+    name = name.replace("\\", "/").strip()
+    if not name:
+        return ""
+    return posixpath.normpath(name).removeprefix("./").lstrip("/")  # normpath folds "a/../b" (subfiles use ../)
 
 
 class _TooBig(Exception):
@@ -113,11 +118,17 @@ def _basenames(files: dict[str, str]) -> dict[str, list[str]]:
     return index
 
 
-def _lookup(files: dict[str, str], by_base: dict[str, list[str]], target: str) -> str | None:
+def _lookup(files: dict[str, str], by_base: dict[str, list[str]], target: str, here: str = "") -> str | None:
+    """The file a \\input-like command names: as written, then relative to `here` (the including file's folder),
+    then by its base name when only one file has it."""
     target = _norm(target)
-    for name in (target, target + ".tex"):
-        if name in files:
-            return name
+    if not target:
+        return None
+    tried = [target] + ([_norm(f"{here}/{target}")] if here else [])
+    for base in tried:
+        for name in (base, base + ".tex"):
+            if name in files:
+                return name
     matches = by_base.get(PurePosixPath(target).name, [])
     return matches[0] if len(matches) == 1 else None
 
@@ -126,11 +137,38 @@ def _new_budget() -> dict:
     return {"chars": 0, "ops": 0, "warned": False}
 
 
+# Commands that pull in another file. Group 1: \\input{x}, \\include{x}, \\subfile{x}, \\InputIfFileExists{x}{..}{..}
+# (its other two groups are left to the text cleanup). Group 2: a brace-less \\input x, whose name ends at a space;
+# (?![A-Za-z@]) keeps \\inputenc and \\inputminted out. Groups 3 and 4: \\import{dir}{file} and its kin from the
+# import package; the sub- forms are relative to the including file's folder.
+_INCLUDE = re.compile(
+    r"\\(?:input|include|subfile|InputIfFileExists)\s*\{([^{}]*)\}"
+    r"|\\input(?![A-Za-z@])[ \t]*([^\s{}\\%]+)"
+    r"|\\((?:sub)?(?:import|inputfrom|includefrom))\*?\s*\{([^{}]*)\}\s*\{([^{}]*)\}")
+# a child of the subfiles package (or a standalone figure) is a whole document of its own: only its body is inlined,
+# and it is never the main file
+_CHILD_CLASS = re.compile(r"\\documentclass\s*(?:\[[^\]]{0,500}\])?\s*\{\s*(?:subfiles|standalone)\s*\}")
+_DOC_OPEN, _DOC_CLOSE = "\\begin{document}", "\\end{document}"
+
+
+def _child_body(text: str) -> str:
+    """An included file's text; for a file with its own \\begin{document}, only what is between that and the end."""
+    start = text.find(_DOC_OPEN)
+    if start < 0:
+        return text
+    end = text.find(_DOC_CLOSE, start)
+    return text[start + len(_DOC_OPEN):end if end >= 0 else len(text)]
+
+
 def _inline(files: dict[str, str], main: str, by_base: dict[str, list[str]], budget: dict | None = None) -> str:
-    """Expand \\input/\\include recursively; a shared budget stops repeated includes from multiplying the text."""
+    """Expand \\input/\\include/\\subfile/\\import recursively; a shared budget stops repeated includes from
+    multiplying the text."""
     budget = budget if budget is not None else _new_budget()
 
-    def expand(name: str, stack: tuple[str, ...]) -> str:
+    def expand(name: str, stack: tuple[str, ...], text: str) -> str:
+        parent = str(PurePosixPath(name).parent)
+        here = "" if parent == "." else parent
+
         def repl(m: re.Match) -> str:
             if budget["ops"] >= MAX_INLINE_OPS or budget["chars"] >= MAX_INLINE_CHARS:
                 if not budget["warned"]:
@@ -138,20 +176,27 @@ def _inline(files: dict[str, str], main: str, by_base: dict[str, list[str]], bud
                     log.warning("\\input expansion budget exhausted; dropping further includes")
                 return ""
             budget["ops"] += 1  # every match is charged, found or not
-            found = _lookup(files, by_base, m.group(1).strip())
+            if m.group(3):  # \\import{dir}{file}: dir is from the main file's folder, \\subimport's from this one's
+                folder, target = m.group(4).strip(), m.group(5).strip()
+                target = f"{folder.rstrip('/')}/{target}" if folder else target
+                found = _lookup(files, by_base, target, here if m.group(3).startswith("sub") else "")
+            else:
+                found = _lookup(files, by_base, (m.group(1) if m.group(1) is not None else m.group(2)).strip(), here)
             if found is None or found in stack or len(stack) > MAX_INPUT_DEPTH:  # missing, cycle or too deep
                 return ""
             budget["chars"] += len(files[found])
-            return "\n" + expand(found, stack + (found,)) + "\n"
+            return "\n" + expand(found, stack + (found,), _child_body(files[found])) + "\n"
 
-        return re.sub(r"\\(?:input|include)\s*\{([^{}]*)\}", repl, files[name])
+        return _INCLUDE.sub(repl, text)
 
-    return expand(main, (main,))
+    return expand(main, (main,), files[main])
 
 
 def _find_main(files: dict[str, str]) -> tuple[str, str] | None:
     """The main file and its text with \\input/\\include expanded; None when no file has a \\documentclass."""
     candidates = [n for n, t in files.items() if r"\documentclass" in t]
+    # a subfiles child names the main file in its class options and is not the paper; keep them only if alone
+    candidates = [n for n in candidates if not _CHILD_CLASS.search(files[n])] or candidates
     if not candidates:
         return None
     by_base = _basenames(files)
@@ -270,13 +315,16 @@ def _braced(text: str, pos: int) -> tuple[str, int]:
     return text[pos + 1:], len(text)
 
 
-_HEADING = re.compile(r"\\(section|subsection|subsubsection)(\*?)(?:\s*" + _OPT + r")?\s*(?=\{)|\\appendix\b")
+_HEADING = re.compile(r"\\(part|chapter|section|subsection|subsubsection)(\*?)(?:\s*" + _OPT + r")?\s*(?=\{)"
+                      r"|\\appendix\b")
+_CHAPTER = re.compile(r"\\chapter\*?(?:\s*" + _OPT + r")?\s*\{")
 
 
-def _number(counters: list[int], level: int, appendix: bool) -> str:
-    parts = [str(c) for c in counters[:level + 1]]
-    if appendix and 1 <= counters[0] <= 26:
-        parts[0] = chr(ord("A") + counters[0] - 1)
+def _number(counters: list[int], first: int, level: int, appendix: bool) -> str:
+    """The heading's number, from the top numbered level (chapter in a book, else section) down to its own."""
+    parts = [str(c) for c in counters[first:level + 1]]
+    if appendix and 1 <= counters[first] <= 26:
+        parts[0] = chr(ord("A") + counters[first] - 1)
     return ".".join(parts)
 
 
@@ -284,7 +332,9 @@ def _split(body: str) -> list[tuple[list[str], str]]:
     """Cut the body at headings into (path, raw text); text before the first heading gets the path ["Introduction"]."""
     pieces: list[tuple[list[str], str]] = []
     path: list[tuple[int, str]] = []  # (level, "number title") for the headings in force
-    counters = [0, 0, 0]
+    counters = [0] * len(_LEVELS)
+    # with chapters, sections are numbered within them (2.1); without, numbering starts at the section as before
+    first = _LEVELS["chapter"] if _CHAPTER.search(body) else _LEVELS["section"]
     appendix = False
     current = ["Introduction"]
     pos = 0
@@ -294,17 +344,18 @@ def _split(body: str) -> list[tuple[list[str], str]]:
             continue
         pieces.append((current, body[pos:m.start()]))
         if m.group(0).startswith(r"\appendix"):
-            appendix, counters = True, [0, 0, 0]
+            appendix = True
+            counters[first:] = [0] * (len(counters) - first)
             pos = m.end()
             continue
         level = _LEVELS[m.group(1)]
         title_raw, pos = _braced(body, m.end())
         title = clean_text(title_raw)
-        if m.group(2) == "":
+        if m.group(2) == "" and level >= first:
             counters[level] += 1
-            for deeper in range(level + 1, 3):
+            for deeper in range(level + 1, len(counters)):
                 counters[deeper] = 0
-            element = f"{_number(counters, level, appendix)} {title}"
+            element = f"{_number(counters, first, level, appendix)} {title}"
         else:
             element = title
         path = [p for p in path if p[0] < level] + [(level, element)]
