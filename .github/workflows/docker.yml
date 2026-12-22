@@ -41,7 +41,7 @@ jobs:
           - search: hybrid
             extras: "--extra embed"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Build the image (${{ matrix.search }} search)
         run: docker build -t arxiv-paper-rag --build-arg EXTRAS="${{ matrix.extras }}" .
       - name: Report the image size
