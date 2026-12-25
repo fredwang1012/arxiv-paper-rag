@@ -1,7 +1,11 @@
 name: docker
 
-# Builds the image and checks that the container serves the reading list. The build downloads the papers from arXiv,
-# so it runs only when something the image depends on changes, or by hand.
+# Builds the image and checks that the container serves the reading list. The build runs the app (it fetches and
+# indexes the papers), so it is checked when:
+# - a pull request changes what the image is made from (not on app/ changes: each build asks arXiv for every paper);
+# - a push to main changes that or anything under app/;
+# - once a week, since the base image and arXiv change without a commit here;
+# - someone starts it by hand.
 on:
   pull_request:
     paths:
@@ -11,6 +15,7 @@ on:
       - uv.lock
       - .python-version
       - readinglist.toml
+      - .github/check_papers.py
       - .github/workflows/docker.yml
   push:
     branches: [main]
@@ -21,11 +26,21 @@ on:
       - uv.lock
       - .python-version
       - readinglist.toml
+      - app/**
+      - .github/check_papers.py
       - .github/workflows/docker.yml
+  schedule:
+    - cron: "23 9 * * 1"  # Mondays 09:23 UTC, away from the busy top of the hour
   workflow_dispatch:
 
 permissions:
   contents: read
+
+# one run at a time, whatever started it, so arXiv sees one polite client; later runs wait in line, none is dropped
+concurrency:
+  group: docker
+  cancel-in-progress: false
+  queue: max
 
 jobs:
   image:
@@ -33,7 +48,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 1  # one build at a time, so arXiv sees one polite client
+      max-parallel: 1  # and one build at a time within a run
       matrix:
         include:
           - search: bm25
