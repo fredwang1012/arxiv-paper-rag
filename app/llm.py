@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Callable, Literal, Protocol
 
 import anthropic
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from app.chunks import Chunk
 from app.config import settings
@@ -139,6 +139,10 @@ class LLMError(Exception):
 
 class LLMRefusal(LLMError):
     """The model declined to answer."""
+
+
+class LLMIncomplete(LLMError):
+    """The model wrote a reply that cannot be used (cut off, or not in the asked form). It is billed like any other."""
 
 
 class LLMUnavailable(LLMError):
@@ -390,7 +394,7 @@ class AnthropicLLM:
         if response.stop_reason == "refusal":
             raise LLMRefusal(refusal)
         if response.parsed_output is None:
-            raise LLMError(f"The model returned no structured answer (stop reason: {response.stop_reason}).")
+            raise LLMIncomplete(f"The model returned no structured answer (stop reason: {response.stop_reason}).")
         return response.parsed_output
 
     @staticmethod
@@ -405,6 +409,8 @@ class AnthropicLLM:
             if "authentication method" not in str(e):
                 raise
             raise LLMUnavailable(_NO_CREDENTIALS) from e
+        except ValidationError as e:  # the SDK parses the reply itself; its message quotes the reply, so it is left out
+            raise LLMIncomplete("the reply was cut off or not in the expected form") from e
         except anthropic.APIConnectionError as e:  # includes APITimeoutError
             raise LLMTransient(f"Could not reach the Anthropic API ({type(e).__name__}); try again.") from e
         except anthropic.APIStatusError as e:

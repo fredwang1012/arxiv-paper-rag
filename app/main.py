@@ -17,7 +17,7 @@ from app.answer import (HISTORY_ANSWER_CHARS, HISTORY_PASSAGES, HISTORY_TURNS, T
                         ask, history_turns)
 from app.config import settings
 from app.corpus import Corpus
-from app.llm import LLM, AnthropicLLM, LLMError, LLMRefusal, LLMTransient, LLMUnavailable, error_message
+from app.llm import LLM, AnthropicLLM, LLMError, LLMIncomplete, LLMRefusal, LLMTransient, LLMUnavailable, error_message
 from app.ratelimit import RateLimiter
 
 STATIC = Path(__file__).parent / "static"
@@ -178,7 +178,7 @@ def guard_ask(request: Request, x_api_token: str | None = Header(default=None)) 
 def _refund_question(request: Request) -> None:
     """The question failed before the model wrote any of the answer: it does not use up the visitor's limits.
 
-    Not for a refusal or a failure after the answer began, which can be billed.
+    Not for a refusal, an unusable reply or a failure after the answer began, which can be billed.
     """
     limiter, client, stamp = getattr(request.state, "question", (None, None, None))
     request.state.question = (None, None, None)  # once only
@@ -277,7 +277,8 @@ def ask_endpoint(req: AskRequest, request: Request) -> dict:
     except LLMRefusal as e:  # billed like an answer: still counted
         return JSONResponse({"error": "refused", "detail": error_message(e)}, status_code=422)
     except LLMError as e:
-        _refund_question(request)
+        if not isinstance(e, LLMIncomplete):  # billed too
+            _refund_question(request)
         status = 503 if isinstance(e, (LLMUnavailable, LLMTransient)) else 502
         raise HTTPException(status, error_message(e))
 
@@ -435,7 +436,7 @@ def ask_stream(req: AskRequest, request: Request) -> StreamingResponse:
         try:
             return answer_json(ask(req.question, corpus, llm, req.k, verify=settings.verify and req.verify,
                                    agentic=agentic, emit=lambda event: on_event(emit, event), history=history))
-        except LLMRefusal:
+        except (LLMRefusal, LLMIncomplete):  # billed: still counted
             raise
         except LLMError:
             if not began.is_set():

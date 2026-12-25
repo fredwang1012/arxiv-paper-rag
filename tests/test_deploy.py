@@ -5,7 +5,7 @@ from pydantic import SecretStr
 
 from app import arxiv, main, pdflocate, ratelimit, serve
 from app.config import Settings, settings
-from app.llm import LLMError, LLMRefusal, LLMTransient, LLMUnavailable
+from app.llm import LLMError, LLMIncomplete, LLMRefusal, LLMTransient, LLMUnavailable
 from app.ratelimit import DAY, HOUR, RateLimiter
 from tests.test_answer import make_corpus
 from tests.test_pdflocate import PAGES, write_pdf
@@ -282,6 +282,15 @@ def test_refused_question_is_counted(client, monkeypatch):
     monkeypatch.setattr(settings, "ask_limit_per_hour", 1)
     monkeypatch.setattr(main, "_llm", StreamingLLM(fail=LLMRefusal("no")))
     assert _ask(client) == 422
+    monkeypatch.setattr(main, "_llm", good_llm())
+    assert _ask(client) == 429
+
+
+@pytest.mark.parametrize("path", ["/api/ask", "/api/ask/stream"])
+def test_a_reply_that_was_written_but_cut_off_is_counted(client, monkeypatch, path):
+    monkeypatch.setattr(settings, "ask_limit_per_hour", 1)
+    monkeypatch.setattr(main, "_llm", StreamingLLM(fail=LLMIncomplete("cut off")))
+    assert _ask(client, path) in (502, "error")
     monkeypatch.setattr(main, "_llm", good_llm())
     assert _ask(client) == 429
 

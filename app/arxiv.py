@@ -1,4 +1,5 @@
 """Search arXiv and fetch paper metadata, LaTeX source and PDFs from it, politely (rate limited, identified, cached)."""
+import http.client
 import json
 import logging
 import re
@@ -49,6 +50,8 @@ def _http_get(url: str) -> bytes:
     try:
         with urllib.request.urlopen(req, timeout=60) as resp:
             return resp.read()
+    except http.client.HTTPException as e:  # not an OSError: the connection closed before the whole reply came
+        raise FetchError(f"arXiv's reply was cut off ({type(e).__name__})") from e
     finally:
         _last_request = time.monotonic()
 
@@ -124,8 +127,9 @@ def fetch_meta(ids: list[str]) -> list[PaperMeta]:
     return [by_id[b] for b in bare]
 
 
-# a query that names fields (ti:, au:, abs:, cat: ...) is arXiv's own syntax and is sent as it is
-_FIELDS = re.compile(r"\b(?:ti|au|abs|co|jr|cat|rn|id|all):")
+# a query that names fields (ti:, au:, abs:, cat: ...) is arXiv's own syntax and is sent as it is; a title can hold
+# the same letters before a colon ("Learning for all: a study"), but then a space follows
+_FIELDS = re.compile(r"\b(?:ti|au|abs|co|jr|cat|rn|id|all):(?=\S)")
 _WORD = re.compile(r"[^\W_]+(?:[-'.][^\W_]+)*")
 # words arXiv's index does not hold: required with AND, they leave nothing ("all:attention AND all:is" finds 0 papers)
 _STOP = frozenset("a an and are as at be but by for if in into is it no not of on or such that the their then there "
@@ -201,13 +205,13 @@ def _write_atomic(path: Path, data: bytes) -> None:
 
 
 def download(meta: PaperMeta, data_dir: Path | None = None) -> Path:
-    """Save meta.json, the source archive and paper.pdf under data/papers/<id>/; files already there are kept."""
+    """Save the source archive, paper.pdf and meta.json under data/papers/<id>/; files already there are kept.
+
+    meta.json is written last: it is what makes a folder a paper of the library, so a download that failed halfway
+    is not listed as one, and trying again fetches only what is missing.
+    """
     folder = paper_dir(meta.id, data_dir)
     folder.mkdir(parents=True, exist_ok=True)
-
-    meta_path = folder / "meta.json"
-    if not meta_path.exists():
-        _write_atomic(meta_path, json.dumps(asdict(meta), indent=2).encode("utf-8"))
 
     # source.none records that the paper has no LaTeX source, so later runs do not ask again
     if not any((folder / n).exists() for n in ("source.tar.gz", "source.gz", "source.none")):
@@ -228,5 +232,12 @@ def download(meta: PaperMeta, data_dir: Path | None = None) -> Path:
 
     pdf_path = folder / "paper.pdf"
     if not pdf_path.exists():
-        _write_atomic(pdf_path, _get(PDF_URL.format(id=meta.id)))
+        raw = _get(PDF_URL.format(id=meta.id))
+        if b"%PDF" not in raw[:1024]:  # the header may follow a few stray bytes; an HTML page has none
+            raise FetchError(f"arXiv returned something other than the PDF for {meta.id} (throttled?)")
+        _write_atomic(pdf_path, raw)
+
+    meta_path = folder / "meta.json"
+    if not meta_path.exists():
+        _write_atomic(meta_path, json.dumps(asdict(meta), indent=2).encode("utf-8"))
     return folder

@@ -117,6 +117,12 @@ def _paper(meta: arxiv.PaperMeta, published: str) -> dict:
             "category": meta.primary_category, "abstract": meta.abstract, "published": published}
 
 
+def _same_choice(made: dict, categories: list[str], keywords: list[str]) -> bool:
+    """Whether a saved digest was made for these categories and keywords, in any order."""
+    return ({str(c) for c in made["categories"]} == set(categories)
+            and {str(k).casefold() for k in made["keywords"]} == {k.casefold() for k in keywords})
+
+
 def make(categories: list[str] | None = None, keywords: list[str] | None = None, limit: int = LIMIT) -> dict:
     """Ask arXiv for the papers submitted since the last digest with this choice, save them as today's digest and
     return it. Making it again on the same day covers the same time again and replaces the file."""
@@ -124,7 +130,7 @@ def make(categories: list[str] | None = None, keywords: list[str] | None = None,
     limit = max(1, min(limit, MAX_LIMIT))
     day = today().isoformat()
     last = next((made for made_on, made in _saved() if made_on < day and made["newest"]
-                 and (made["categories"], made["keywords"]) == (categories, keywords)), None)
+                 and _same_choice(made, categories, keywords)), None)
     since = _when(last["newest"]) if last else None
     asked = query(categories, keywords)
 

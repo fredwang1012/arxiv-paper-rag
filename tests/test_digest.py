@@ -152,6 +152,16 @@ def test_a_different_choice_starts_over_with_the_last_day(monkeypatch):
     assert len(digest.make(["cs.LG"], [])["papers"]) == 24
 
 
+def test_the_same_choice_in_another_order_carries_on(monkeypatch):
+    fake = Arxiv(monkeypatch)
+    digest.make(["cs.RO", "cs.LG"], ["robot arm", "gears"])
+    fake.add_newer([0, 5, 60], NEWEST + timedelta(days=3))
+    monkeypatch.setattr(digest, "today", lambda: DAY + timedelta(days=3))
+    # without a choice the categories come from the library, most papers first: adding a paper can reorder them
+    made = digest.make(["cs.LG", "cs.RO"], ["gears", "Robot arm"])
+    assert made["after"] == stamp(NEWEST) and len(ids(made)) == 3
+
+
 def test_a_digest_goes_back_a_week_at_most(monkeypatch):
     net = Arxiv(monkeypatch, count=30)
     digest.make(["cs.RO"], [])

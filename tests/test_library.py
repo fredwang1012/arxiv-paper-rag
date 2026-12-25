@@ -178,6 +178,17 @@ def test_cli_add_reports_a_throttled_arxiv(monkeypatch, capsys):
     assert "arXiv is throttling requests (HTTP 429)" in capsys.readouterr().err
 
 
+def test_a_paper_whose_download_failed_is_not_in_the_library_and_can_be_added_again(net, api, monkeypatch):
+    widgets()
+    working = arxiv._http_get
+    monkeypatch.setattr(arxiv, "_http_get", lambda url: b"<html>slow down</html>" if "/pdf/" in url else working(url))
+    assert api.post("/api/papers", json={"id": NEW}).status_code == 503
+    assert [p["id"] for p in api.get("/api/papers").json()] == ["1111.0001"]
+    assert NEW not in library.downloaded()  # so a search still offers to add it
+    monkeypatch.setattr(arxiv, "_http_get", working)
+    assert api.post("/api/papers", json={"id": NEW}).status_code == 201
+
+
 def test_cli_remove(net, capsys):
     widgets()
     library.add(NEW)
@@ -333,6 +344,8 @@ def test_the_eval_searches_only_the_papers_its_questions_are_about(tmp_path, cap
     ("meta-learning for robots", ['ti:"meta-learning for robots"', "all:meta-learning AND all:robots"]),
     ("to be or not to be", ['ti:"to be or not to be"']),
     ('au:"Chelsea Finn" AND cat:cs.RO', ['au:"Chelsea Finn" AND cat:cs.RO']),
+    # a title with a colon in it is not a query in arXiv's syntax, which has no space after the field
+    ("Learning for all: a study", ['ti:"Learning for all a study"', "all:Learning AND all:all AND all:study"]),
     ('what is "imitation learning"?',
      ['ti:"what is imitation learning"', "all:what AND all:imitation AND all:learning"]),
 ])

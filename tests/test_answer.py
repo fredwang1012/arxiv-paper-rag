@@ -1,16 +1,18 @@
 """Cited answers: passage numbering, citation mapping, quote checks, error handling and the Anthropic request shape."""
+import json
 from types import SimpleNamespace
 
 import anthropic
 import httpx
+import httpx2
 import pytest
 from pydantic import SecretStr
 
 from app import answer as answer_mod
 from app import corpus
 from app.config import settings
-from app.llm import (VERIFY_SYSTEM_PROMPT, AnthropicLLM, ClaimCheck, LLMError, LLMRefusal, LLMTransient, LLMUnavailable,
-                     RawAnswer, RawCitation, RawVerdict, RawVerification, SYSTEM_PROMPT, user_message, verify_message)
+from app.llm import (VERIFY_SYSTEM_PROMPT, AnthropicLLM, ClaimCheck, LLMError, LLMIncomplete, LLMRefusal, LLMTransient,
+                     LLMUnavailable, RawAnswer, RawCitation, RawVerdict, RawVerification, SYSTEM_PROMPT, user_message, verify_message)
 from tests.test_corpus import add_paper, meta
 
 
@@ -248,6 +250,44 @@ def test_missing_structured_output_names_the_stop_reason(monkeypatch):
     patched(monkeypatch, lambda **kw: SimpleNamespace(stop_reason="max_tokens", parsed_output=None))
     with pytest.raises(LLMError, match="max_tokens"):
         AnthropicLLM().answer("q", passages())
+
+
+def cut_off_llm(text: str, stop_reason: str = "max_tokens") -> AnthropicLLM:
+    """The real SDK, answered by a pretend API whose reply is not the whole structured output."""
+    message = {"id": "m", "type": "message", "role": "assistant", "model": "x", "stop_reason": stop_reason,
+               "stop_sequence": None, "content": [{"type": "text", "text": text}],
+               "usage": {"input_tokens": 1, "output_tokens": 1}}
+    start = {**message, "content": [], "stop_reason": None}
+    events = [{"type": "message_start", "message": start},
+              {"type": "content_block_start", "index": 0, "content_block": {"type": "text", "text": ""}},
+              {"type": "content_block_delta", "index": 0, "delta": {"type": "text_delta", "text": text}},
+              {"type": "content_block_stop", "index": 0},
+              {"type": "message_delta", "delta": {"stop_reason": stop_reason, "stop_sequence": None},
+               "usage": {"output_tokens": 1}},
+              {"type": "message_stop"}]
+
+    def reply(request):
+        if json.loads(request.content).get("stream"):
+            body = "".join(f"event: {e['type']}\ndata: {json.dumps(e)}\n\n" for e in events)
+            return httpx2.Response(200, text=body, headers={"content-type": "text/event-stream"})
+        return httpx2.Response(200, json=message)
+
+    llm = AnthropicLLM()
+    llm._client = anthropic.Anthropic(api_key="k", http_client=httpx2.Client(transport=httpx2.MockTransport(reply)))
+    return llm
+
+
+@pytest.mark.parametrize("on_text", [None, lambda text: None])
+def test_a_reply_cut_off_in_the_middle_is_an_llm_error(on_text):
+    with pytest.raises(LLMIncomplete, match="cut off"):
+        cut_off_llm('{"answer": "Widgets hu').answer("q", passages(), on_text=on_text)
+
+
+def test_a_claim_check_cut_off_in_the_middle_keeps_the_answer():
+    llm = FakeLLM(RawAnswer(answer="Widgets hum [1].", citations=[RawCitation(passage=1, quote="They hum quietly")]))
+    llm.verify = cut_off_llm('{"verdicts": [{"claim": 1, "pass').verify
+    a = answer_mod.ask("widgets hum", make_corpus(), llm, verify=True)
+    assert a.text == "Widgets hum [1]." and a.support == [] and "cut off" in a.verify_error
 
 
 def test_passage_text_cannot_break_out_of_its_element():
