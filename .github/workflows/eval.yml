@@ -76,6 +76,8 @@ jobs:
       - name: Questions whose rank moved
         if: github.event_name == 'pull_request'
         run: python3 .github/eval_ranks.py eval-base.json eval-head.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Print this code's report (what eval/baseline.json holds, for where the artifact can't be downloaded)
+        run: cat eval-head.json
       - name: Keep the reports
         uses: actions/upload-artifact@v7
         with:
