@@ -436,7 +436,7 @@ async function addPaper(p, button, says) {
 }
 
 // One paper on arXiv, with a button that adds it; says is where the outcome of adding it is written.
-function foundItem(p, says = findSays) {
+function foundItem(p, says) {
   const li = el("li");
   li.append(newTab("https://arxiv.org/abs/" + encodeURI(p.id), p.title));
   const names = p.authors.slice(0, 4).join(", ") + (p.authors.length > 4 ? " et al." : "");
@@ -465,7 +465,7 @@ async function findPapers(start) {
     const params = new URLSearchParams({ q: found.q, start: String(start) });
     if (found.newest) params.set("newest", "true");
     const body = await call("/api/arxiv/search?" + params.toString(), { headers: tokenHeaders() });
-    $("found").append(...body.results.map(foundItem));
+    $("found").append(...body.results.map((p) => foundItem(p, findSays)));
     found.next = body.next;
     $("more").hidden = body.next === null;
     const shown = $("found").children.length;

@@ -4,6 +4,7 @@ The Atom fixture is hand-built in the arXiv API format from the real abs pages o
 unavailable when it was made); it is not a byte-for-byte recording.
 """
 import gzip
+import http.client
 import io
 import json
 import tarfile
@@ -84,6 +85,44 @@ def test_download_single_tex_is_source_gz(tmp_path, meta, monkeypatch):
     monkeypatch.setattr(arxiv, "_http_get", lambda url: next(b for k, b in bodies.items() if k in url))
     folder = arxiv.download(meta, tmp_path)
     assert (folder / "source.gz").exists() and not (folder / "source.tar.gz").exists()
+
+
+def test_a_page_in_place_of_the_pdf_is_refused_and_not_kept(tmp_path, meta, monkeypatch):
+    monkeypatch.setattr(arxiv, "_http_get", lambda url: make_tar_gz() if "/e-print/" in url else b"<html>slow down</html>")
+    with pytest.raises(arxiv.FetchError, match="PDF for 1511.06279"):
+        arxiv.download(meta, tmp_path)
+    assert not (tmp_path / "papers" / meta.id / "paper.pdf").exists()
+    monkeypatch.setattr(arxiv, "_http_get", lambda url: b"%PDF-1.5 real")  # only the PDF is asked for again
+    assert (arxiv.download(meta, tmp_path) / "paper.pdf").read_bytes() == b"%PDF-1.5 real"
+
+
+def test_details_are_saved_last_so_a_paper_with_details_is_complete(tmp_path, meta, monkeypatch):
+    def no_pdf(url):
+        if "/pdf/" in url:
+            raise OSError("reset")
+        return make_tar_gz()
+
+    monkeypatch.setattr(arxiv, "_http_get", no_pdf)
+    with pytest.raises(OSError):
+        arxiv.download(meta, tmp_path)
+    assert {f.name for f in (tmp_path / "papers" / meta.id).iterdir()} == {"source.tar.gz"}
+
+
+def test_a_connection_lost_mid_download_is_a_fetch_error(monkeypatch):
+    class Cut:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *exc):
+            return False
+
+        def read(self):
+            raise http.client.IncompleteRead(b"%PDF", 1000)
+
+    monkeypatch.setattr(arxiv, "_last_request", None)
+    monkeypatch.setattr(arxiv.urllib.request, "urlopen", lambda req, timeout: Cut())
+    with pytest.raises(arxiv.FetchError, match="cut off"):
+        arxiv._http_get("https://example.test/a")
 
 
 def test_download_skips_existing_files(tmp_path, meta, fake_http):
