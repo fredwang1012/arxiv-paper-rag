@@ -1,0 +1,83 @@
+name: retrieval eval
+
+# The free retrieval eval (eval/README.md, "Running it"): no model is called. It needs the reading list from arXiv
+# and the embedder and reranker from Hugging Face, which a runner can reach. It runs when a pull request changes
+# what the chunks or their ranking are made from: once on the pull request's code and once on the code it would
+# replace, and it lists every question whose rank moved. It can also be started by hand on any branch.
+on:
+  pull_request:
+    paths:
+      - app/latex.py
+      - app/pdftext.py
+      - app/sections.py
+      - app/chunks.py
+      - app/corpus.py
+      - app/retrieval.py
+      - app/embedder.py
+      - app/reranker.py
+      - app/evaluate.py
+      - eval/questions.jsonl
+      - readinglist.toml
+      - .github/eval_ranks.py
+      - .github/workflows/eval.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# the docker workflow's group: both ask arXiv for the reading list, and arXiv should see one polite client
+concurrency:
+  group: docker
+  cancel-in-progress: false
+  queue: max
+
+jobs:
+  retrieval:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      DATA_DIR: ${{ github.workspace }}/data
+      HF_HOME: ${{ github.workspace }}/.cache/huggingface
+    defaults:
+      run:
+        shell: bash  # named, so a step fails when the eval does and not only when tee does
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v7
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Papers and models kept from earlier runs
+        uses: actions/cache@v6
+        with:
+          path: |
+            data/papers
+            .cache/huggingface
+          key: eval-${{ hashFiles('readinglist.toml', 'app/embedder.py', 'app/config.py') }}
+      - name: Install dependencies
+        run: uv sync --locked --extra embed
+      - name: Download the reading list (3 s between arXiv requests; nothing when the cache had it)
+        run: uv run python -m app.cli fetch
+      - name: Retrieval eval on this code
+        run: |
+          echo "### This code" >> "$GITHUB_STEP_SUMMARY"
+          uv run python -m app.evaluate --json eval-head.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Retrieval eval on the code this would replace
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        # the base's app/ and eval/ with this run's packages and papers; its index goes to the same data folder
+        run: |
+          git fetch --depth 1 origin "$BASE"
+          git worktree add ../base "$BASE"
+          cd ../base
+          echo "### Base" >> "$GITHUB_STEP_SUMMARY"
+          "$GITHUB_WORKSPACE/.venv/bin/python" -m app.evaluate --json "$GITHUB_WORKSPACE/eval-base.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Questions whose rank moved
+        if: github.event_name == 'pull_request'
+        run: python3 .github/eval_ranks.py eval-base.json eval-head.json | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Keep the reports
+        uses: actions/upload-artifact@v7
+        with:
+          name: retrieval-eval
+          path: eval-*.json

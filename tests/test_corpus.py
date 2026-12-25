@@ -318,7 +318,7 @@ def test_manifest_records_schema_and_a_mismatch_rebuilds(monkeypatch):
     monkeypatch.setattr(corpus, "chunk_sections", lambda s: calls.append(1) or real(s))
     corpus.build()
     manifest_path = settings.data_dir / "index" / "manifest.json"
-    assert json.loads(manifest_path.read_text())["schema"] == corpus.SCHEMA == 3
+    assert json.loads(manifest_path.read_text())["schema"] == corpus.SCHEMA == 4
     corpus.build()
     assert len(calls) == 1
     manifest = json.loads(manifest_path.read_text())

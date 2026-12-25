@@ -98,6 +98,12 @@ py -3.12 -m uv run python -m app.evaluate --source pdf --answers --json out-pdf.
 py -3.12 -m uv run python -m app.judge out.json --json judge.json                     # grade stored answers again
 ```
 
+The `retrieval eval` workflow (`.github/workflows/eval.yml`) makes the first of these runs on GitHub, with the
+embedder and the reranker. It starts when a pull request changes the parser, the chunker or the search, runs the
+pull request's code and the code it would replace over the same downloaded papers, and lists every question whose
+rank moved; both reports are kept with the run. It can also be started by hand. It calls no model and costs
+nothing on a public repository.
+
 The retrieval table always tries the `+rerank` rows, whatever `RERANK` says, and loading the reranker loads
 PyTorch (a few GB of memory). `--no-rerank` leaves those rows out and never loads it; with `EMBED=off` and
 `RERANK=off` as well, nothing in the run does, and it peaks at about 0.2 GB. `RERANK` still decides whether the
