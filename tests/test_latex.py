@@ -6,6 +6,7 @@ import time
 
 from app import latex
 from app.latex import latex_sections
+from app.retrieval import tokenize
 
 
 def make_tar(folder, files: dict[str, str | bytes]):
@@ -379,3 +380,133 @@ def test_box_arguments_do_not_leak(tmp_path):
             "\\begin{multicols}{2}y\\end{multicols} \\begin{adjustbox}{width=\\textwidth}z\\end{adjustbox}")
     t = _text(tmp_path, body)
     assert t == "x y z"
+
+
+# ---------- commands that used to leak into the text ----------
+
+def clean(body: str, tmp_path) -> str:
+    """The text of a one-section paper with this body."""
+    return by_path(latex_sections(make_tar(tmp_path, {"a.tex": doc("\\section{S}\n" + body)})))["1 S"]
+
+
+def test_old_font_switches_and_sizes_are_unwrapped(tmp_path):
+    body = (r"We {\bf strongly} prefer {\it this}, {\em that} and {\sc Name}; un{\it der}lined. "
+            r"{\small small} {\Large big} \normalsize text \bfseries bold. \item is not {\itshape \it}.")
+    assert clean(body, tmp_path) == ("We strongly prefer this, that and Name; underlined. small big text bold. "
+                                    "- is not .")
+
+
+def test_accents_become_letters(tmp_path):
+    body = (r"Sch\"olkopf, Erd\H{o}s, Poincar\'e, Ha\v{c}ek, Fran\c{c}ois, G\"{o}del, na\"\i ve, Mart\'{\i}n, "
+            r"Espa\~na, {\'E}cole, t\d{\^a}p, \t{oo}, stra\ss e, \O{}rsted, Sm\o rrebr\o d, \AA ngstr\"om, \L\'od\'z.")
+    assert clean(body, tmp_path) == ("Schölkopf, Erdős, Poincaré, Haček, François, Gödel, naïve, Martín, España, "
+                                    "École, tập, oo, straße, Ørsted, Smørrebrød, Ångström, Łódź.")
+
+
+def test_an_accent_command_on_no_real_letter_keeps_the_letter(tmp_path):
+    # \v{x} is no letter of any alphabet: more likely the paper's own macro than a caron
+    assert clean(r"the vector \v{x} and a line break\\'s end", tmp_path) == "the vector x and a line break 's end"
+
+
+def test_dots_symbols_and_spacing_commands(tmp_path):
+    body = (r"and so on\ldots{} then \dots more \ldots, 5\,cm, e.g.\ robots, a\quad b, hyper\-parameter, "
+            r"\LaTeX{} and \TeX, \S 3, 20\textdegree, \copyright\ 2020, a\textasciitilde{}b, C:\textbackslash{}dir.")
+    assert clean(body, tmp_path) == ("and so on... then ... more ..., 5 cm, e.g. robots, a b, hyperparameter, "
+                                    "LaTeX and TeX, § 3, 20°, © 2020, a~b, C:\\dir.")
+
+
+def test_superscript_subscript_and_colour(tmp_path):
+    body = (r"the 1\textsuperscript{st} run, H\textsubscript{2}O, \textcolor{red}{important}, "
+            r"\textcolor[rgb]{1,0,0}{\textbf{bold red}}, The \color{OliveGreen}green \color{black}and {\color{blue} blue} "
+            r"areas, \colorbox{yellow}{boxed}, \fcolorbox{red}{white}{framed}.")
+    assert clean(body, tmp_path) == ("the 1st run, H2O, important, bold red, The green and blue areas, boxed, "
+                                    "framed.")
+
+
+def test_nested_emphasis_unwraps_around_braces_of_any_kind(tmp_path):
+    body = (r"\emph{outer \emph{inner} more}, \emph{Erd\H{o}s and {\bf bold}}, \textbf{a {plain group} b}, "
+            r"\emph{a \textcolor{red}{red \textit{word}}}, \textbf{{\Large Supplementary} Information}.")
+    assert clean(body, tmp_path) == ("outer inner more, Erdős and bold, a plain group b, a red word, "
+                                    "Supplementary Information.")
+
+
+def test_a_footnote_stands_apart_from_the_word_before_it(tmp_path):
+    body = (r"we use\footnote{See the appendix.} the method. Also here\footnote[2]{With \emph{emphasis}, a "
+            r"{group} and \figref{pull}.}, next. Later\footnotemark{} on. \footnotetext{The late one.} "
+            r"Empty\footnote{} one.")
+    text = clean(body, tmp_path)
+    assert text == ("we use (See the appendix.) the method. Also here (With emphasis, a group and \\figref pull.), "
+                    "next. Later on. (The late one.) Empty one.")
+    assert {"use", "see", "here", "with"} <= set(tokenize(text))
+
+
+def test_boxes_links_and_two_argument_commands_keep_only_their_text(tmp_path):
+    body = (r"\href{https://example.org/ntp/}{example.org/ntp/}, \href{https://x.y}{\textbf{link}}, "
+            r"\hyperref[sec:a]{Section A}, \fbox{\parbox{\textwidth}{Please \begin{center}help\end{center} us}}, "
+            r"\textcircled{\raisebox{-0.9pt}{1}} push, \foreignlanguage{russian}{epizod}, \makebox[1cm][c]{mb}, "
+            r"\resizebox{\width}{!}{sized}, \texorpdfstring{$\alpha$-NPI}{alpha-NPI}, \enquote{quoted}, "
+            r"a\phantom{xx}b, \ensuremath{\pi_{\theta}}-policy.")
+    assert clean(body, tmp_path) == ("example.org/ntp/, link, Section A, Please help us, 1 push, epizod, mb, sized, "
+                                    "$\\alpha$-NPI, \"quoted\", a b, $\\pi_{\\theta}$-policy.")
+
+
+def test_an_unknown_command_stays_apart_from_its_arguments(tmp_path):
+    text = clean(r"As in \figref{pull}(C), at \SI{20}{\hertz}, the \ac{MDP}s.", tmp_path)
+    assert text == r"As in \figref pull(C), at \SI 20 \hertz, the \ac MDPs."
+    assert {"pull", "20", "mdps"} <= set(tokenize(text))
+
+
+def test_lengths_counters_and_definitions_in_the_body_print_nothing(tmp_path):
+    body = (r"Questions. \setlength\itemsep{-0.20em} \setlength{\textfloatsep}{5pt} \setcounter{footnote}{0} "
+            r"\definecolor{mine}{rgb}{1,0,0} \renewcommand*{\small}{\footnotesize} Answers.")
+    assert clean(body, tmp_path) == "Questions. Answers."
+
+
+def test_pseudocode_reads_as_the_pdf_prints_it(tmp_path):
+    body = r"""Text. \begin{algorithm}[t]
+\caption{Neural programming inference}
+\begin{algorithmic}[1]
+\State Inputs: program id $i$
+\Function{Run}{$i, a$}
+\State $r \gets 0$ \Comment{Init LSTM.}
+\While{$r < \alpha$}
+\If{$i ==$ ACT} $e \gets f(e)$ \Else Run($i_2$) \EndIf
+\EndWhile
+\EndFunction
+\FOR{$k = 1$} \STATE step \ENDFOR
+\ForAll{items in \textbf{S}} \Return x
+\end{algorithmic}
+\end{algorithm} After. A \State of the art \If{} outside."""
+    assert clean(body, tmp_path) == (
+        "Text. Neural programming inference Inputs: program id $i$ function Run($i, a$) $r \\gets 0$ ▷ Init LSTM. "
+        "while $r < \\alpha$ do if $i ==$ ACT then $e \\gets f(e)$ else Run($i_2$) end if end while end function "
+        "for $k = 1$ do step end for for all items in S return x After. A \\State of the art \\If outside.")
+
+
+def test_text_the_author_switched_off_is_left_out(tmp_path):
+    body = (r"\section{S} Shown. \iffalse Hidden \figref{x} words. \fi Shown too. \begin{comment} Also hidden."
+            r"\end{comment} \iffalse no \else yes \fi End. \iffalsey stays.")
+    s = by_path(latex_sections(make_tar(tmp_path, {"a.tex": doc(body)})))
+    assert s == {"1 S": r"Shown. Shown too. yes End. \iffalsey stays."}
+
+
+def test_a_line_break_before_a_word_is_not_a_command(tmp_path):
+    assert clean(r"first\\bf second\\[2pt] third \\* fourth \{set\}", tmp_path) == "first bf second third fourth set"
+
+
+def test_unclosed_footnotes_groups_and_wrappers_are_fast(tmp_path):
+    for piece in ("\\footnote{a ", "\\textcolor{red}{ ", "{\\bf x ", "\\ensuremath{ ", "\\iffalse x ", "\\'{ ",
+                  "\\emph{\\textcolor{a}{{", "\\begin{algorithmic} \\If{ "):
+        body = "\\section{S}\nBefore. " + piece * 40_000 + " After."
+        start = time.perf_counter()
+        s = latex_sections(make_tar(tmp_path / str(abs(hash(piece))), {"a.tex": doc(body)}))
+        assert time.perf_counter() - start < 3
+        assert len(s) == 1 and len(s[0][1]) < len(body) + 100_000
+
+
+def test_deeply_nested_groups_are_fast(tmp_path):
+    body = "\\section{S}\n" + "{\\bf " * 20_000 + "deep" + "}" * 20_000 + " After."
+    start = time.perf_counter()
+    s = latex_sections(make_tar(tmp_path, {"a.tex": doc(body)}))
+    assert time.perf_counter() - start < 3
+    assert s[0][1].endswith("After.")

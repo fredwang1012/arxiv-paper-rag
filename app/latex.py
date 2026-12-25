@@ -4,6 +4,7 @@ import logging
 import posixpath
 import re
 import tarfile
+import unicodedata
 import zlib
 from pathlib import Path, PurePosixPath
 
@@ -285,6 +286,29 @@ def _expand_macros(text: str) -> str:
     return text
 
 
+_COMMENT_OPEN = re.compile(r"\\begin\{comment\}")
+_IFFALSE = re.compile(r"\\iffalse(?![A-Za-z])")
+_FI = re.compile(r"\\fi(?![A-Za-z])")
+
+
+def _drop_hidden(text: str) -> str:
+    """Remove what the author switched off and the PDF does not show: \\iffalse ... \\fi and the comment
+    environment. Linear: an \\iffalse with no \\fi after it is left alone and ends the search."""
+    text = _replace_pairs(text, _COMMENT_OPEN, lambda m: "\\end{comment}", lambda m, inner: " ")
+    out, pos = [], 0
+    for m in _IFFALSE.finditer(text):
+        if m.start() < pos:
+            continue
+        end = _FI.search(text, m.end())
+        if end is None:
+            break
+        shown = text[m.end():end.start()].partition("\\else")[2]  # \iffalse hidden \else shown \fi
+        out += [text[pos:m.start()], " ", shown, " "]
+        pos = end.end()
+    out.append(text[pos:])
+    return "".join(out)
+
+
 def _body(text: str) -> str:
     """Text between \\begin{document} and \\end{document} without the bibliography (appendices after it stay)."""
     start = re.search(r"\\begin\{document\}", text)
@@ -293,10 +317,11 @@ def _body(text: str) -> str:
     end = text.find("\\end{document}")
     if end >= 0:
         text = text[:end]
-    text = re.sub(r"\\bibliography(?:style)?\s*\{[^{}]*\}", "", text)
+    text = re.sub(r"\\bibliography(?:style)?\s*\{[^{}]*\}|\\printbibliography(?![A-Za-z])(?:\s*" + _OPT + ")?",
+                  "", text)
     text = _replace_pairs(text, re.compile(r"\\begin\{thebibliography\}"),
                           lambda m: "\\end{thebibliography}", lambda m, inner: "")
-    return text[:MAX_BODY_CHARS]
+    return _drop_hidden(text[:MAX_BODY_CHARS])
 
 
 # ---------- splitting into sections ----------
@@ -370,8 +395,25 @@ _MATH_ENVS = "equation|align|gather|multline|eqnarray|displaymath|math"
 _MATH_OPEN = re.compile(rf"\\\[|\\\(|\\begin\{{({_MATH_ENVS}\*?)\}}")
 _MATH_DOLLARS = re.compile(r"\$\$.+?\$\$|(?<!\\)\$.+?(?<!\\)\$", re.S)
 _FLOAT_OPEN = re.compile(r"\\begin\{((?:figure|table|wrapfigure|wraptable|sidewaysfigure|sidewaystable)\*?)\}")
-_FORMATTING = ("textbf|textit|emph|texttt|textsc|textrm|textsf|textsl|textup|underline|mbox|footnote|footnotetext"
-               "|url|texorpdfstring|textnormal|uppercase|lowercase|centerline|paragraph|subparagraph")
+# Commands with one text argument, which stays: \textbf{X} is X. \caption is here for the ones outside a float
+# (an algorithm's); a float's own are taken out with it before this.
+_FORMATTING = ("textbf|textit|emph|texttt|textsc|textrm|textsf|textsl|textup|textmd|underline|mbox|hbox|fbox"
+               "|makebox|framebox|url|nolinkurl|hyperref|textnormal|uppercase|lowercase|MakeUppercase|MakeLowercase"
+               "|centerline|paragraph|subparagraph|textsuperscript|textsubscript|textcircled|hl|ul|st|sout|uline"
+               "|uwave|caption")
+# Commands whose last argument is the text and whose one or two before it are a colour, a link, a size or a
+# language: \textcolor{red}{X}, \href{https://...}{X}, \raisebox{-1pt}{X}, \resizebox{\width}{!}{X} are X.
+_WRAP_ONE = "textcolor|colorbox|href|hyperlink|hypertarget|foreignlanguage|scalebox|raisebox|parbox|rotatebox|adjustbox"
+_WRAP_TWO = "resizebox|fcolorbox"
+# Old-style switches that change the font or its size until the group ends: {\bf X} and {\small X} are X.
+_SWITCHES = ("bf|it|em|sc|tt|rm|sl|sf|bfseries|mdseries|itshape|upshape|scshape|slshape|rmfamily|sffamily|ttfamily"
+             "|normalfont|tiny|scriptsize|footnotesize|small|normalsize|large|Large|LARGE|huge|Huge|raggedright"
+             "|raggedleft|sloppy|protect")
+_NOTES = re.compile(r"\\(?:footnote|footnotetext|thanks)(?![A-Za-z])(?:\s*" + _OPT + r")?\s*\{")
+_ENSUREMATH = re.compile(r"\\ensuremath\s*\{")
+MAX_NOTE_CHARS = 5_000  # one footnote's text
+MAX_ENSUREMATH_CHARS = 500
+MAX_GROUP_MISSES = 5  # openers with no closing brace in reach that are looked at: each costs a scan
 _CITE = r"\\(?:cite[a-zA-Z]*|nocite|parencite|textcite)\*?(?:\s*" + _OPT + r"){0,4}\s*\{[^{}]*\}"
 _REF = r"\\(?:ref|eqref|autoref|cref|Cref|pageref|nameref|vref)\*?\s*\{[^{}]*\}"
 
@@ -528,9 +570,151 @@ _BOXES = re.compile(r"\\begin\s*\{(?:minipage|multicols\*?|adjustbox|subfigure|s
                     r"\s*\{[^{}]{0,200}(?:\{[^{}]{0,200}\}[^{}]{0,200}){0,5}\}")
 
 
+# ---------- accents, symbols, footnotes and pseudocode ----------
+
+_COMBINING = {"`": "\u0300", "'": "\u0301", "^": "\u0302", "~": "\u0303", '"': "\u0308", "=": "\u0304",
+              ".": "\u0307", "u": "\u0306", "v": "\u030c", "H": "\u030b", "c": "\u0327", "k": "\u0328",
+              "r": "\u030a", "d": "\u0323", "b": "\u0331"}
+_DOTLESS = r"\\[ij](?![A-Za-z])"
+_LETTER = r"[^\W\d_]"
+# \"o, \"{o}, \'{\i}, \"\i (which takes the space after it) and \v{c}; a letter-named accent needs its braces, so
+# that a macro of the paper's own called \c or \d is left alone. \t{oo} is a tie: the letters stay.
+_ACCENT = re.compile(
+    r"\\(?:([`'^~\"=.])(?:\{\s*(" + _DOTLESS + "|" + _LETTER + r")\s*\}|(" + _DOTLESS + r")[ \t]?"
+    r"|(" + _LETTER + r"))"
+    r"|([uvHckrdb])\s*\{\s*(" + _DOTLESS + "|" + _LETTER + r")\s*\}"
+    r"|t\s*\{\s*([A-Za-z]{2})\s*\})")
+
+
+def _accented(m: re.Match) -> str:
+    """The accented letter as one character; the bare letter when Unicode has no such letter."""
+    if m.group(7):
+        return m.group(7)
+    base = (m.group(2) or m.group(3) or m.group(4) or m.group(6)).strip().lstrip("\\")  # \i and \j lose their dot
+    made = unicodedata.normalize("NFC", base + _COMBINING[m.group(1) or m.group(5)])
+    return made if len(made) == 1 else base
+
+
+_TILDE, _BACKSLASH = "\x03", "\x04"  # stand-ins for a literal ~ and \, put back when the cleanup is over
+# Letters: like TeX, they take the space after them (stra\ss e is one word); \ss{} keeps it.
+_LETTERS = {"o": "ø", "O": "Ø", "ae": "æ", "AE": "Æ", "oe": "œ", "OE": "Œ", "aa": "å", "AA": "Å", "ss": "ß",
+            "l": "ł", "L": "Ł", "i": "i", "j": "j"}
+# Symbols and logos. The space after one is kept: "\LaTeX is" reads better as two words than as TeX would set it.
+_SYMBOLS = {"ldots": "...", "dots": "...", "textellipsis": "...", "S": "§", "P": "¶", "dag": "†", "textdagger": "†",
+            "ddag": "‡", "textdaggerdbl": "‡", "copyright": "©", "textcopyright": "©", "pounds": "£",
+            "textsterling": "£", "texteuro": "€", "euro": "€", "textregistered": "®", "texttrademark": "™",
+            "textdegree": "°", "textpercent": "%", "textbullet": "•", "textendash": "–", "textemdash": "—",
+            "textquoteleft": "'", "textquoteright": "'", "textquotesingle": "'", "lq": "'", "rq": "'",
+            "textquotedblleft": '"', "textquotedblright": '"', "textasciicircum": "^", "textbar": "|",
+            "textless": "<", "textgreater": ">", "textunderscore": "_", "textdollar": "$", "slash": "/",
+            "LaTeX": "LaTeX", "TeX": "TeX", "BibTeX": "BibTeX", "textasciitilde": _TILDE,
+            "textbackslash": _BACKSLASH}
+_SYMBOL = re.compile(r"\\(" + "|".join(sorted(_SYMBOLS | _LETTERS, key=len, reverse=True))
+                     + r")(?![A-Za-z])(\{\}|[ \t]*)")
+
+
+def _symbol(m: re.Match) -> str:
+    if m.group(1) in _LETTERS:
+        return _LETTERS[m.group(1)]
+    return _SYMBOLS[m.group(1)] + ("" if m.group(2) == "{}" else m.group(2))
+
+
+def _note(inner: str, after: str) -> str:
+    """A footnote's text in brackets, apart from the word before it: "use\\footnote{See the appendix.}" is
+    "use (See the appendix.)", where joined on it made "useSee" and neither word could be searched for."""
+    inner = inner.strip()
+    if not inner:
+        return " "
+    return f" ({inner})" + ("" if after and after in ".,;:!?)" else " ")
+
+
+def _groups(text: str, opener: re.Pattern, limit: int, fn) -> str:
+    """Each opener{X} replaced by fn(X, the character after it), whatever X holds: the closing brace is found by
+    counting. Bounded: a group that does not close within limit characters stays, and a few of those end it."""
+    out, pos, misses = [], 0, 0
+    for m in opener.finditer(text):
+        if m.start() < pos:
+            continue
+        end = _group_end(text, m.end() - 1, limit)
+        if end is None:
+            misses += 1
+            if misses >= MAX_GROUP_MISSES:
+                break
+            continue
+        out += [text[pos:m.start()], fn(text[m.end():end], text[end + 1:end + 2])]
+        pos = end + 1
+    out.append(text[pos:])
+    return "".join(out)
+
+
+# Pseudocode of the algorithmicx and algorithmic packages (\If{..} and \IF{..}), worded as the PDF prints it.
+_ALGO_OPEN = re.compile(r"\\begin\{algorithmic\}(?:\s*" + _OPT + r")?")
+_ALGO_WORDS = {"State": "", "Statex": "", "Require": "Require:", "Ensure": "Ensure:", "If": "if",
+               "ElsIf": "else if", "Else": "else", "EndIf": "end if", "While": "while", "EndWhile": "end while",
+               "For": "for", "ForAll": "for all", "EndFor": "end for", "Loop": "loop", "EndLoop": "end loop",
+               "Repeat": "repeat", "Until": "until", "Function": "function", "EndFunction": "end function",
+               "Procedure": "procedure", "EndProcedure": "end procedure", "Return": "return", "Comment": "▷",
+               "Call": ""}
+_ALGO_AFTER = {"If": " then", "ElsIf": " then", "While": " do", "For": " do", "ForAll": " do"}
+_ALGO_KEY = {spelling: name for name in _ALGO_WORDS for spelling in (name, name.upper())}
+_ALGO_CONDITION = re.compile(r"\\(" + "|".join(s for s, n in _ALGO_KEY.items() if n in _ALGO_AFTER)
+                             + r")(?![A-Za-z])\s*\{([^{}]*)\}")
+_ALGO_NAMED = re.compile(r"\\(Function|FUNCTION|Procedure|PROCEDURE|Call|CALL)(?![A-Za-z])\s*\{([^{}]*)\}"
+                         r"\s*\{([^{}]*)\}")
+_ALGO_WORD = re.compile(r"\\(" + "|".join(sorted(_ALGO_KEY, key=len, reverse=True)) + r")(?![A-Za-z])")
+
+
+def _pseudocode(inner: str) -> str:
+    """\\If{c} is "if c then", \\Function{Run}{x} is "function Run(x)", \\EndWhile is "end while" and
+    \\Comment{c} is "▷ c". A condition that holds braces of its own keeps its keyword and goes without the
+    closing word."""
+    inner = _ALGO_CONDITION.sub(
+        lambda m: f" {_ALGO_WORDS[_ALGO_KEY[m.group(1)]]} {m.group(2)}{_ALGO_AFTER[_ALGO_KEY[m.group(1)]]} ", inner)
+    inner = _ALGO_NAMED.sub(lambda m: f" {_ALGO_WORDS[_ALGO_KEY[m.group(1)]]} {m.group(2)}({m.group(3)}) ", inner)
+    return " " + _ALGO_WORD.sub(lambda m: f" {_ALGO_WORDS[_ALGO_KEY[m.group(1)]]} ", inner) + " "
+
+
+_LINE_BREAK = re.compile(r"\\\\\*?(?:[ \t]*\[-?[\d.]+\s*(?:pt|em|ex|mm|cm|in|bp|pc)\])?")  # \\ and \\[2pt]
+_GAPS = re.compile(r"\\(?:noindent|xspace|centering|maketitle|newpage|clearpage|pagebreak|bigskip|medskip|smallskip"
+                   r"|par|indent|newline|linebreak|break|relax|quad|qquad|enspace|enskip|thinspace|hfill|vfill)"
+                   r"(?![A-Za-z])\s*")
+_SWITCH = re.compile(rf"\\(?:{_SWITCHES})(?![A-Za-z])\s*")
+_MARK = re.compile(r"\\footnotemark(?![A-Za-z])(?:\s*" + _OPT + r")?")
+# Commands that print nothing, with their arguments: spacing, colour changes, lengths and counters.
+_SILENT = re.compile(
+    r"\\(?:vspace|hspace|vskip|hskip|[hv]?phantom)\*?\s*\{[^{}]*\}"
+    r"|\\(?:color|pagecolor)\s*(?:" + _OPT + r")?\s*\{[^{}]*\}"
+    r"|\\(?:setlength|addtolength)\s*(?:\{\s*\\[A-Za-z@]+\s*\}|\\[A-Za-z@]+)\s*\{[^{}]*\}"
+    r"|\\(?:setcounter|addtocounter)\s*\{[^{}]*\}\s*\{[^{}]*\}"
+    r"|\\definecolor\s*(?:\{[^{}]*\}\s*){3}")
+# A macro (re)defined in the body, like \renewcommand*{\small}{\footnotesize}: the definition prints nothing.
+_DEFINITION = re.compile(r"\\(?:re)?newcommand\*?\s*(?:\{\s*\\[A-Za-z@]+\s*\}|\\[A-Za-z@]+)(?:\s*" + _OPT
+                         + r"){0,2}\s*\{[^{}]*\}")
+_ARG = r"\s*\{[^{}]*\}"
+_OPTS = r"(?:\s*" + _OPT + r"){0,2}"
+_UNWRAP = re.compile(rf"\\(?:{_FORMATTING})\*?{_OPTS}\s*\{{([^{{}}]*)\}}")
+_UNWRAP_ONE = re.compile(rf"\\(?:{_WRAP_ONE})\*?{_OPTS}{_ARG}{_OPTS}\s*\{{([^{{}}]*)\}}")
+_UNWRAP_TWO = re.compile(rf"\\(?:{_WRAP_TWO})\*?{_OPTS}{_ARG}{_ARG}\s*\{{([^{{}}]*)\}}")
+_TEX_OR_PDF = re.compile(r"\\texorpdfstring\s*\{([^{}]*)\}" + _ARG)  # the first is what the paper prints
+_ENQUOTE = re.compile(r"\\enquote\*?\s*\{([^{}]*)\}")
+_NOTE_INNER = re.compile(_NOTES.pattern + r"([^{}]*)\}")
+_GROUP = re.compile(r"\{([^{}]*)\}")
+_ARG_BEFORE = re.compile(r"(?:\\[A-Za-z@]+\*?|[\]}])\s*$")  # what comes before a group that is an argument
+_ARG_REACH = 60  # how far back from a "{" a command name is looked for
+_GLUED = re.compile(r"(\\[A-Za-z@]+\*?(?:" + _OPT + r")?)(?=\{)")
+_THIN_SPACE = re.compile(r"\\[ \t\n,;:]")
+_NO_SPACE = re.compile(r"\\[!/@-]")
+
+
+def _bare(m: re.Match) -> str:
+    """A group that is no command's argument, like {\\bf X} once the \\bf is gone, is its contents."""
+    before = m.string[max(0, m.start() - _ARG_REACH):m.start()]
+    return m.group(0) if _ARG_BEFORE.search(before) else m.group(1)
+
+
 def clean_text(raw: str) -> str:
-    """Light LaTeX-to-text: math kept as $...$, citations and refs replaced, formatting macros unwrapped, tables as
-    rows of words."""
+    """Light LaTeX-to-text: math kept as $...$, citations and refs replaced, accents and symbols as characters,
+    formatting, font and colour commands unwrapped, footnotes in brackets, tables as rows of words."""
     text = _replace_pairs(_tables(raw), _FLOAT_OPEN, lambda m: "\\end{" + m.group(1) + "}", _captions)
     text = text.replace(_ROWS_OPEN, " ").replace(_ROWS_CLOSE, " ")  # a table outside a float keeps its rows
     maths: list[str] = []
@@ -543,26 +727,39 @@ def clean_text(raw: str) -> str:
     text = _replace_pairs(text, _MATH_OPEN, _math_closer, lambda m, inner: stash(inner))
     text = _MATH_DOLLARS.sub(lambda m: stash(m.group(0).strip("$") if m.group(0).startswith("$$") else m.group(0)[1:-1]),
                              text)
+    text = _groups(text, _ENSUREMATH, MAX_ENSUREMATH_CHARS, lambda inner, after: stash(inner))
+    # line breaks and escaped braces go first: after this a backslash starts a command and a brace opens a group
+    text = re.sub(r"\\[{}]", "", _LINE_BREAK.sub(" ", text))
+    text = _replace_pairs(text, _ALGO_OPEN, lambda m: "\\end{algorithmic}", lambda m, inner: _pseudocode(inner))
     text = re.sub(r"\\label\s*\{[^{}]*\}", "", text)
     text = re.sub(_CITE, "[cite]", text)
     text = re.sub(_REF, "?", text)
-    text = re.sub(r"\\href\s*\{[^{}]*\}\s*\{([^{}]*)\}", r"\1", text)
-    text = re.sub(r"\\(?:noindent|xspace|centering|maketitle|newpage|clearpage|bigskip|medskip|smallskip|par)\b\s*", " ", text)
-    unwrap = re.compile(rf"\\(?:{_FORMATTING})\*?\s*\{{([^{{}}]*)\}}")
-    for _ in range(MAX_UNWRAP_PASSES):  # innermost first, so nested macros unwrap
-        new = unwrap.sub(r"\1", text)
-        if new == text:
-            break
-        text = new
-    text = re.sub(r"\\(?:vspace|hspace|vskip|hskip)\*?\s*\{[^{}]*\}", " ", text)
+    text = _DEFINITION.sub(" ", text)
+    for _ in range(2):  # twice: an accent on an accented letter, \d{\^a}
+        text = _ACCENT.sub(_accented, text)
+    text = text.replace("\\~{}", _TILDE).replace("\\^{}", "^")
+    text = _SYMBOL.sub(_symbol, text)
+    text = _SWITCH.sub("", _GAPS.sub(" ", text))
+    text = _SILENT.sub(" ", _MARK.sub("", text))
     text = re.sub(r"\\item\b\s*(?:" + _OPT_ML + r")?", "\n- ", text)
     text = _BOXES.sub(" ", text)
     text = re.sub(r"\\(?:begin|end)\s*\{[^{}]*\}(?:" + _OPT_ML + r")?", " ", text)
-    text = text.replace("\\\\", " ").replace("~", " ").replace("``", '"').replace("''", '"')
+    text = _groups(text, _NOTES, MAX_NOTE_CHARS, _note)
+    for _ in range(MAX_UNWRAP_PASSES):  # innermost first, so nested macros unwrap
+        new = _UNWRAP_TWO.sub(r"\1", _UNWRAP_ONE.sub(r"\1", _UNWRAP.sub(r"\1", text)))
+        new = _ENQUOTE.sub(r'"\1"', _TEX_OR_PDF.sub(r"\1", new))
+        new = _NOTE_INNER.sub(lambda m: _note(m.group(1), m.string[m.end():m.end() + 1]), new)
+        new = _GROUP.sub(_bare, new)
+        if new == text:
+            break
+        text = new
+    text = text.replace("~", " ").replace("``", '"').replace("''", '"')
+    text = _NO_SPACE.sub("", _THIN_SPACE.sub(" ", text))
     text = re.sub(r"\\([%&_#$])", r"\1", text)
-    text = re.sub(r"\\([{}])", r"\1", text).replace("{", "").replace("}", "")
+    # a command this does not know keeps its name, apart from its arguments' words: \figref{pull} is "\figref pull"
+    text = _GLUED.sub(r"\1 ", text).replace("}{", " ").replace("{", "").replace("}", "")
     text = re.sub(r"\x00(\d+)\x00", lambda m: maths[int(m.group(1))], text)
-    return " ".join(text.split())
+    return " ".join(text.replace(_TILDE, "~").replace(_BACKSLASH, "\\").split())
 
 
 # ---------- entry point ----------

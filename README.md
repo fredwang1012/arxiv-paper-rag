@@ -296,7 +296,7 @@ py -3.12 -m uv run python -m app.judge data/eval/answers.json                 # 
 `--systems paperqa2` runs PaperQA2 on the same questions and metrics; the command and the settings it needs are in
 [eval/README.md](eval/README.md).
 
-Baseline, run on 2026-12-03 over 380 chunks (all parsed from LaTeX), hybrid with `intfloat/multilingual-e5-small`,
+Baseline, run on 2026-12-25 over 384 chunks (all parsed from LaTeX), hybrid with `intfloat/multilingual-e5-small`,
 `+rerank` with `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` over the top 30:
 
 | Retriever | Level | R@1 | R@3 | R@5 | R@8 | MRR |
@@ -306,7 +306,7 @@ Baseline, run on 2026-12-03 over 380 chunks (all parsed from LaTeX), hybrid with
 | bm25 | all gold papers (7 cross) | 0.00 | 0.71 | 0.86 | 0.86 | n/a |
 | hybrid | paper | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 | hybrid | section | 0.66 | 0.94 | 0.97 | 1.00 | 0.79 |
-| hybrid | all gold papers (7 cross) | 0.00 | 0.71 | 0.86 | 0.86 | n/a |
+| hybrid | all gold papers (7 cross) | 0.00 | 0.71 | 0.86 | 1.00 | n/a |
 | bm25+rerank | paper | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 | bm25+rerank | section | 0.81 | 0.94 | 1.00 | 1.00 | 0.88 |
 | bm25+rerank | all gold papers (7 cross) | 0.00 | 0.86 | 0.86 | 0.86 | n/a |

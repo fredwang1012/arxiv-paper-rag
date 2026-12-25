@@ -98,6 +98,12 @@ py -3.12 -m uv run python -m app.evaluate --source pdf --answers --json out-pdf.
 py -3.12 -m uv run python -m app.judge out.json --json judge.json                     # grade stored answers again
 ```
 
+The `retrieval eval` workflow (`.github/workflows/eval.yml`) makes the first of these runs on GitHub, with the
+embedder and the reranker. It starts when a pull request changes the parser, the chunker or the search, runs the
+pull request's code and the code it would replace over the same downloaded papers, and lists every question whose
+rank moved; both reports are kept with the run, and the pull request's is also printed in the log. It can also be
+started by hand. It calls no model and costs nothing on a public repository.
+
 The retrieval table always tries the `+rerank` rows, whatever `RERANK` says, and loading the reranker loads
 PyTorch (a few GB of memory). `--no-rerank` leaves those rows out and never loads it; with `EMBED=off` and
 `RERANK=off` as well, nothing in the run does, and it peaks at about 0.2 GB. `RERANK` still decides whether the
@@ -208,13 +214,18 @@ Second grader (`app.judge`):
 
 ## Baseline (retrieval)
 
-Run on 2026-12-03 over 380 chunks from the 5 papers (all parsed from LaTeX), with the `embed` extra installed
-(`intfloat/multilingual-e5-small`; `+rerank` rows use `cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` over the top 30).
-The bm25 and hybrid rows are unchanged from the 2026-10-25 run:
+Run on 2026-12-25 over 384 chunks from the 5 papers (all parsed from LaTeX), by the `retrieval eval` workflow on a
+GitHub runner, with the `embed` extra installed (`intfloat/multilingual-e5-small`; `+rerank` rows use
+`cross-encoder/mmarco-mMiniLMv2-L12-H384-v1` over the top 30):
 
 ```bash
 py -3.12 -m uv run python -m app.evaluate --json eval/baseline.json
 ```
+
+This run follows the LaTeX cleanup that turned accents, symbols, font switches, colours and footnotes into plain
+text (index `SCHEMA` 4). Against the code before it (386 chunks, same run), one rank moved in the four retrievers:
+hybrid now finds every gold paper of `x-behavioral-cloning` in its top 8. Every other number in the table is also
+what the 2026-12-03 run gave over 380 chunks.
 
 | Retriever | Level | R@1 | R@3 | R@5 | R@8 | MRR |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -223,7 +234,7 @@ py -3.12 -m uv run python -m app.evaluate --json eval/baseline.json
 | bm25 | all gold papers (7 cross) | 0.00 | 0.71 | 0.86 | 0.86 | n/a |
 | hybrid | paper | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 | hybrid | section | 0.66 | 0.94 | 0.97 | 1.00 | 0.79 |
-| hybrid | all gold papers (7 cross) | 0.00 | 0.71 | 0.86 | 0.86 | n/a |
+| hybrid | all gold papers (7 cross) | 0.00 | 0.71 | 0.86 | 1.00 | n/a |
 | bm25+rerank | paper | 1.00 | 1.00 | 1.00 | 1.00 | 1.00 |
 | bm25+rerank | section | 0.81 | 0.94 | 1.00 | 1.00 | 0.88 |
 | bm25+rerank | all gold papers (7 cross) | 0.00 | 0.86 | 0.86 | 0.86 | n/a |
@@ -231,17 +242,20 @@ py -3.12 -m uv run python -m app.evaluate --json eval/baseline.json
 | hybrid+rerank | section | 0.81 | 0.97 | 1.00 | 1.00 | 0.89 |
 | hybrid+rerank | all gold papers (7 cross) | 0.00 | 0.86 | 0.86 | 0.86 | n/a |
 
-Per-question ranks and hits are in `baseline.json`. It was written before the gold-text level existed; on these
-chunks that level gives the same ranks as the section rows. Answer-level numbers are in
-[Baseline (answers)](#baseline-answers).
+Per-question ranks and hits are in `baseline.json`. The gold-text level gives the same ranks as the section rows on
+these chunks, so its rows are left out of the table. Answer-level numbers are in
+[Baseline (answers)](#baseline-answers); they and the tables after them were run on 2026-12-03, on that day's 380
+chunks, and have not been run again.
 
 How to read it:
 
 - Paper recall is close to 1 because most questions name their paper ("NPI", "TACO", "VPT") and the paper's acronym
   appears throughout its own chunks. It says little about retrieval quality; section recall@1 is the number to watch.
-- All gold papers@1 is 0 by construction: one hit cannot come from two papers. In the top 8, 6 of the 7 cross-paper
-  questions find every gold paper. "How do TACO, GTI and VPT each use behavioral cloning?" never surfaces TACO,
-  probably because TACO always writes "behavioural", which BM25 treats as a different word.
+- All gold papers@1 is 0 by construction: one hit cannot come from two papers. In the top 8, BM25 finds every gold
+  paper for 6 of the 7 cross-paper questions. "How do TACO, GTI and VPT each use behavioral cloning?" never surfaces
+  TACO, probably because TACO always writes "behavioural", which BM25 treats as a different word. Hybrid search
+  reaches TACO for it at rank 8, and so finds every gold paper for all 7. With reranking TACO is found and GTI falls
+  out of the top 8, so the `+rerank` rows stay at 6 of 7.
 - Weak spots:
   - `npi-act` (what is the ACT program?) has no gold section in BM25's top 8 and only reaches rank 8 with hybrid. NPI's
     introduction and NTP's summary of NPI outrank NPI's own definition, which sits in the middle of the long
@@ -558,7 +572,7 @@ Every chunk is looked up twice, the two ways a citation is:
 `--quotes` adds the quotes a model chose: every quoted citation in an `--answers` report is looked up alone in its
 paper's PDF (**quote**), without the passage to fall back on.
 
-Run on 2026-12-03 over the same 380 chunks:
+Run on 2026-12-03 over that day's 380 chunks:
 
 | Paper | Lookup | Lookups | Page found | Page confirmed | Highlight found | Whole quote |
 | --- | --- | --- | --- | --- | --- | --- |
